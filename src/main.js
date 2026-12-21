@@ -4,8 +4,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 
-export const VERSION = '0.1.2';
+export const VERSION = '0.1.3';
 const CHANGES = [
+  ['0.1.3', ['The pointer stays visible on menus; it hides only in play once a controller or light gun is used.']],
   ['0.1.2 Reload Button', ['A big Reload button bottom right and a Pause button top left on phones and tablets.', 'Reloading a full magazine now says Already Full instead of doing nothing.', 'The game checks for a newer version when it opens and updates itself.']],
   ['0.1.1 Reload And Sound', ['Reload without a light gun: pull the trigger on an empty gun, right click, R or Space, or tap the rounds (top right) on a phone.', 'Sound starts on the first tap or click on every device (it could stay silent before).', 'Bigger steel: 40 cm plates, bigger gongs and a closer view. Shots that just miss an edge still count.']],
   ['0.1.0 Steel Plates', ['First look at Gun Range: the Steel Plates range on a sunny outdoor range.', 'Falling-plate rack at 10 m and three swinging steel gongs at 18 and 24 m.', 'Shot timer, medals, best times, accuracy.', 'Light gun ready: shoot off screen or right click to reload, optional Sinden border (B).']]
@@ -341,7 +342,7 @@ function buildMenus() {
   $('rounds').innerHTML = Array.from({ length: MAG }, () => '<i></i>').join('');
   $('tBest').textContent = best ? 'Best ' + fmt(best) : 'Best --';
 }
-const screen = id => { for (const s of ['title', 'res', 'pause', 'settings', 'changes']) $(s).classList.toggle('on', s === id) };
+const screen = id => { window.jssCursor && jssCursor.play(id == null); for (const s of ['title', 'res', 'pause', 'settings', 'changes']) $(s).classList.toggle('on', s === id) };
 const hud = on => $('hud').classList.toggle('on', on);
 function prompt(txt, ms, or) { const p = $('prompt'); p.textContent = txt; p.classList.toggle('or', !!or); p.classList.add('on'); clearTimeout(prompt.h); if (ms) prompt.h = setTimeout(() => p.classList.remove('on'), ms) }
 function hudAmmo() { const r = $('rounds').children; for (let i = 0; i < r.length; i++) r[i].classList.toggle('spent', i >= G.mag); $('reloadTip').classList.toggle('on', G.mag === 0 && G.rel <= 0 && G.state === 'play') }

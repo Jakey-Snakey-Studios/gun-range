@@ -1,5 +1,8 @@
 # Gun Range Changelog
 
+## 0.1.3 (21 Dec 2026)
+- Pointer stays visible on menus; hides only in play once a controller or light gun is used (Jacob, 21 Dec).
+
 ## 0.1.2 Reload Button (20 Dec 2026)
 - Big Reload button bottom right and a Pause button top left on phones and tablets.
 - Reloading a full magazine says Already Full.
