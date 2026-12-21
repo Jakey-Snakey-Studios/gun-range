@@ -4,8 +4,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.1.1';
 const CHANGES = [
+  ['0.1.1 Reload And Sound', ['Reload without a light gun: pull the trigger on an empty gun, right click, R or Space, or tap the rounds (top right) on a phone.', 'Sound starts on the first tap or click on every device (it could stay silent before).', 'Bigger steel: 40 cm plates, bigger gongs and a closer view. Shots that just miss an edge still count.']],
   ['0.1.0 Steel Plates', ['First look at Gun Range: the Steel Plates range on a sunny outdoor range.', 'Falling-plate rack at 10 m and three swinging steel gongs at 18 and 24 m.', 'Shot timer, medals, best times, accuracy.', 'Light gun ready: shoot off screen or right click to reload, optional Sinden border (B).']]
 ];
 const $ = id => document.getElementById(id);
@@ -22,7 +23,7 @@ R.toneMapping = THREE.AgXToneMapping; R.toneMappingExposure = 1.05;
 R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
 const S = new THREE.Scene();
 S.fog = new THREE.Fog(0xb9c7cf, 45, 260);
-const cam = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.05, 800);
+const cam = new THREE.PerspectiveCamera(33, innerWidth / innerHeight, 0.05, 800);
 const EYE = new THREE.Vector3(0, 1.6, 0.15), LOOK = new THREE.Vector3(0, 1.02, -14);
 if (Q.get('cam')) { const c = Q.get('cam').split(',').map(Number); EYE.set(c[0], c[1], c[2]); LOOK.set(c[3], c[4], c[5]) }   /* QA close-ups */
 function fit() { R.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); if (VM.cam) { VM.cam.aspect = cam.aspect; VM.cam.updateProjectionMatrix() } }
@@ -104,7 +105,7 @@ function buildRange() {
   // the shooter's mat (rubber) on the slab
   // distance boards: stencilled on painted wood
   /* distance boards stand at the foot of each target stand */
-  for (const [d, x, z, y] of [[10, -2.25, -9.7, 0.42], [18, -5.45, -17.8, 0.42], [24, -1.1, -23.93, 1.62]]) distBoard(d, x, z, y);
+  for (const [d, x, z, y] of [[10, -2.25, -9.7, 0.42], [18, -5.45, -17.8, 0.42], [24, -1.2, -23.93, 1.62]]) distBoard(d, x, z, y);
   rangeFlag(-12.5, -30.5);
 }
 function distBoard(d, x, z, y) {
@@ -163,13 +164,13 @@ function buildTargets() {
   }
   addSolid(mesh(new THREE.BoxGeometry(3.4, 0.04, 0.04), rust, 0, BEAM_Y - 0.09, Z - 0.27), 'steel');
   for (const sx of [-1.6, 1.6]) mesh(new THREE.BoxGeometry(0.04, 0.04, 0.3), rust, sx, BEAM_Y - 0.09, Z - 0.13);
-  const pg = plateGeo(0.15, 0.012);
+  const pg = plateGeo(0.2, 0.012);   /* 0.1.1: 40 cm plates (were 30) */
   for (let i = 0; i < 6; i++) {
     const x = -1.3 + i * 0.52, pivot = new THREE.Group(); pivot.position.set(x, BEAM_Y + 0.03, Z + 0.035); S.add(pivot);
     const stem = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.1, 0.012), rust); stem.position.set(0, 0.05, 0); stem.castShadow = true; pivot.add(stem);
-    const m = new THREE.Mesh(pg, plateM); m.position.set(0, 0.24, 0); m.castShadow = m.receiveShadow = true; pivot.add(m);
+    const m = new THREE.Mesh(pg, plateM); m.position.set(0, 0.29, 0); m.castShadow = m.receiveShadow = true; pivot.add(m);
     const hinge = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.08, 8), rust); hinge.rotation.z = Math.PI / 2; pivot.add(hinge);
-    TARGETS.push({ kind: 'plate', mesh: m, pivot, a: 0, w: 0, down: false, r: 0.15, ping: 1.32 + i * 0.025 }); m.userData.tgt = TARGETS[TARGETS.length - 1];
+    TARGETS.push({ kind: 'plate', mesh: m, pivot, a: 0, w: 0, down: false, r: 0.2, ping: 1.32 + i * 0.025 }); m.userData.tgt = TARGETS[TARGETS.length - 1];
   }
   // gong stands: two timber posts, a steel pipe, gongs hung on chain
   const chainG = new THREE.TorusGeometry(0.012, 0.0035, 6, 10), chainM = new THREE.MeshStandardMaterial({ color: 0x8d8a84, metalness: 0.9, roughness: 0.45 });
@@ -187,9 +188,9 @@ function buildTargets() {
     }
   };
   /* laid out so nothing hides behind the rack: a gong either side at 18 m, the big one hung high behind the centre at 24 m */
-  stand(-5.0, -3.4, -18, [[-4.2, 0.2, 'disc']]);
-  stand(3.3, 4.9, -18, [[4.1, 0.22, 'sq']]);
-  stand(-1.1, 1.1, -24, [[0, 0.3, 'disc']], 2.75);
+  stand(-4.6, -2.8, -18, [[-3.7, 0.3, 'disc']]);
+  stand(2.8, 4.6, -18, [[3.7, 0.3, 'sq']]);
+  stand(-1.2, 1.2, -24, [[0, 0.42, 'disc']], 2.95);
   SPLAT.tex = fxT('assets/fx/scorch_01.webp');
   SPLAT.mat = new THREE.MeshStandardMaterial({ map: SPLAT.tex, color: 0x6f6c68, metalness: 0.7, roughness: 0.38, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, alphaTest: 0.05 });
 }
@@ -229,13 +230,17 @@ function stepParts(dt) {
 // ---------- audio (recorded sounds only) ----------
 const AU = { ctx: null, buf: {}, vol: store.get('vol', 1), master: null, amb: null };
 const SFX = ['pistol', 'tail1', 'tail2', 'tail3', 'tail4', 'ping', 'rico1', 'rico2', 'rico3', 'hitmetal1', 'hitmetal2', 'hitmetal3', 'hitstone1', 'hitstone2', 'hitstone3', 'shell1', 'shell2', 'shell3', 'shell4', 'reload', 'rack', 'click', 'beep', 'amb_meadow', 'swish'];
-function unlock() {
-  if (AU.ctx) { if (AU.ctx.state !== 'running') AU.ctx.resume(); return }
-  const C = window.AudioContext || window.webkitAudioContext; if (!C) return; AU.ctx = new C(); AU.master = AU.ctx.createGain(); AU.master.gain.value = AU.vol; AU.master.connect(AU.ctx.destination);
-  for (const n of SFX) fetch('sfx/' + n + '.mp3').then(r => r.arrayBuffer()).then(b => AU.ctx.decodeAudioData(b)).then(d => { AU.buf[n] = d; if (n === 'amb_meadow') startAmb() }).catch(() => {});
+/* 0.1.1: the context is made at load and every sound decoded straight away; any click, key, tap or trigger pull resumes it
+   (0.1.0 made it on the first pointerdown, which some setups don't count as a gesture, and left the game silent) */
+function audioInit() {
+  const C = window.AudioContext || window.webkitAudioContext; if (!C || AU.ctx) return; AU.ctx = new C(); AU.master = AU.ctx.createGain(); AU.master.gain.value = AU.vol; AU.master.connect(AU.ctx.destination);
+  for (const n of SFX) fetch('sfx/' + n + '.mp3').then(r => r.arrayBuffer()).then(b => AU.ctx.decodeAudioData(b)).then(d => { AU.buf[n] = d; if (n === 'amb_meadow') startAmb() }).catch(e => console.warn('sound', n, e));
 }
+function unlock() { if (!AU.ctx) audioInit(); if (AU.ctx && AU.ctx.state !== 'running') AU.ctx.resume().catch(() => {}) }
+audioInit();
+for (const ev of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'keydown', 'touchend']) addEventListener(ev, unlock, true);
 function play(n, o = {}) {
-  const c = AU.ctx, b = AU.buf[n]; if (!c || !b) return; const s = c.createBufferSource(); s.buffer = b; s.playbackRate.value = o.rate || 1;
+  const c = AU.ctx, b = AU.buf[n]; if (!c || !b) return; if (c.state !== 'running') c.resume().catch(() => {}); const s = c.createBufferSource(); s.buffer = b; s.playbackRate.value = o.rate || 1;
   const g = c.createGain(); g.gain.value = o.vol ?? 1; let out = g;
   if (o.pan) { const p = c.createStereoPanner(); p.pan.value = clamp(o.pan, -1, 1); g.connect(p); out = p }
   s.connect(g); out.connect(AU.master); s.start(c.currentTime + (o.delay || 0));
@@ -279,7 +284,7 @@ function vmReload(t) { const V = VM; if (!V.on || !V.act.reload) return; const a
 
 // ---------- input: the cursor is the aim (mouse or light gun). Off screen or right click reloads ----------
 const AIM = { x: innerWidth / 2, y: innerHeight * 0.5, out: false, fresh: false };
-const XH = $('xh'), edge = (x, y) => x <= 1 || y <= 1 || x >= innerWidth - 2 || y >= innerHeight - 2;
+const XH = $('xh'), EDGE = 6, edge = (x, y) => x <= EDGE || y <= EDGE || x >= innerWidth - 1 - EDGE || y >= innerHeight - 1 - EDGE;
 const inMenu = () => G.state !== 'play' && G.state !== 'stand' || G.paused;
 addEventListener('pointermove', e => { if (G.bot && e.isTrusted) return; AIM.x = e.clientX; AIM.y = e.clientY; AIM.out = edge(e.clientX, e.clientY) });
 addEventListener('pointerdown', e => {
@@ -287,7 +292,8 @@ addEventListener('pointerdown', e => {
   AIM.x = e.clientX; AIM.y = e.clientY; AIM.out = edge(e.clientX, e.clientY);
   if (G.state === 'done' && G.shootReset && e.button === 0 && !e.target.closest('.btn')) { again(); return }
   if (inMenu()) return;
-  if (e.button === 2 || AIM.out) { startReload(); return }
+  const ar = $('ammo').getBoundingClientRect();   /* 0.1.1: tapping the rounds (top right) reloads, for phones and tablets */
+  if (e.button === 2 || AIM.out || (e.clientX >= ar.left - 30 && e.clientY <= ar.bottom + 30)) { startReload(); return }
   if (e.button === 0) AIM.fresh = true;
 });
 document.addEventListener('mouseleave', () => { AIM.out = true });
@@ -296,7 +302,7 @@ addEventListener('keydown', e => {
   if (e.repeat) return; const k = e.key.toLowerCase(); unlock();
   if (k === 'b') { setBorder(!OPT.border); return }
   if (k === 'escape' || k === 'p') { if (G.state === 'play' || G.state === 'stand') G.paused ? resume() : pause(); return }
-  if (k === 'r' && !inMenu()) startReload();
+  if ((k === 'r' || k === ' ') && !inMenu()) { e.preventDefault(); startReload() }
 });
 addEventListener('blur', () => { if ((G.state === 'play' || G.state === 'stand') && !G.paused && !G.bot) pause() });
 
@@ -359,13 +365,20 @@ function startReload() { if (G.rel > 0 || G.mag === MAG || G.state !== 'play' &&
 const RC = new THREE.Raycaster(), NDC = new THREE.Vector2();
 function fire() {
   if (G.rel > 0 || G.cd > 0) return;
-  if (G.mag <= 0) { play('click', { vol: 0.8 }); G.cd = 0.18; $('reloadTip').classList.add('on'); return }
+  if (G.mag <= 0) { play('click', { vol: 0.8 }); G.cd = 0.18; startReload(); return }   /* 0.1.1: a pull on an empty gun reloads (mouse players can't shoot off screen) */
   if (G.state === 'stand') { prompt('Wait For The Beep', 900, true); return }
   G.mag--; G.cd = 0.11; G.shots++; hudAmmo(); vmFire(); G.camKick = 1;
   play('pistol', { vol: 0.85, rate: rnd(0.97, 1.03) }); play(pick(['tail1', 'tail2', 'tail3', 'tail4']), { vol: 0.5, delay: 0.02 }); play(pick(['shell1', 'shell2', 'shell3', 'shell4']), { vol: 0.35, delay: rnd(0.45, 0.6), pan: 0.4 });
   NDC.set(AIM.x / innerWidth * 2 - 1, -(AIM.y / innerHeight) * 2 + 1); RC.setFromCamera(NDC, cam);
   const hits = RC.intersectObjects([...TARGETS.map(t => t.mesh), ...SOLID], false);
-  const h = hits[0]; if (!h) return;
+  let h = hits[0];
+  /* 0.1.1 forgiveness: a shot that misses a target's edge by up to 14 screen pixels still counts (light guns and mice both wobble) */
+  if (!h || !h.object.userData.tgt) { let best = null, bd = 1e9;
+    for (const t of TARGETS) { const c = t.mesh.getWorldPosition(new THREE.Vector3()), sc = c.clone().project(cam), ed = c.clone().add(_n.set(0, 1, 0).multiplyScalar(t.r)).project(cam);
+      const sx = (sc.x + 1) / 2 * innerWidth, sy = (1 - sc.y) / 2 * innerHeight, rad = Math.abs((ed.y - sc.y) / 2 * innerHeight), d = Math.hypot(AIM.x - sx, AIM.y - sy);
+      if (d < rad + 14 && d < bd && (!h || c.distanceTo(cam.position) < h.distance + 0.5)) { bd = d; best = { object: t.mesh, point: c.clone().lerp(RC.ray.at(c.distanceTo(cam.position), new THREE.Vector3()), 0.5), distance: c.distanceTo(cam.position) } } }
+    if (best) h = best }
+  if (!h) return;
   const t = h.object.userData.tgt;
   const dist = h.distance, delay = dist / 343, pan = clamp(h.point.x / 8, -0.8, 0.8);
   if (t) {
@@ -489,4 +502,4 @@ async function boot() {
 }
 MAN.onStart = () => { MAN.busy = true }; MAN.onLoad = () => { MAN.busy = false };
 boot();
-window.__G = G; window.__T = TARGETS; window.__AIM = AIM; window.__cam = cam; window.__THREE = THREE;
+window.__AU = AU; window.__G = G; window.__T = TARGETS; window.__AIM = AIM; window.__cam = cam; window.__THREE = THREE;

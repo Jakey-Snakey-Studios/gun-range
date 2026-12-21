@@ -7,10 +7,11 @@ const srv = http.createServer((q, r) => { const p = decodeURIComponent(q.url.spl
 const [name, query = '', wait = '1500', acts = '[]'] = process.argv.slice(2);
 const br = await chromium.launch({ channel: 'msedge', headless: true, args: ['--mute-audio', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] });
 try {
-  const pg = await br.newPage({ viewport: { width: 1920, height: 1080 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.text()) });
+  const PH = process.env.PHONE; const pg = await br.newPage(PH ? { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1920, height: 1080 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.text()) });
   await pg.goto(`http://localhost:${srv.address().port}/index.html${query}`); await pg.waitForFunction(() => window.__ready, null, { timeout: 60000 });
   await pg.waitForTimeout(+wait);
   for (const a of JSON.parse(acts)) {
+    if (a.tap) await pg.touchscreen.tap(a.tap[0], a.tap[1]);
     if (a.click) { await pg.mouse.move(a.click[0], a.click[1], { steps: 4 }); await pg.mouse.down({ button: a.btn || 'left' }); await pg.mouse.up({ button: a.btn || 'left' }) }
     if (a.move) await pg.mouse.move(a.move[0], a.move[1], { steps: 6 });
     if (a.wait) await pg.waitForTimeout(a.wait);

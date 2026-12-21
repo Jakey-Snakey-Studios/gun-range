@@ -1,5 +1,11 @@
 # Gun Range Changelog
 
+## 0.1.1 Reload And Sound (20 Dec 2026)
+- Reload without a light gun: an empty gun reloads on the next trigger pull; right click, R or Space; tap the rounds (top right) on a phone.
+- Sound: the audio starts on any first tap, click or key on every device (phones could stay silent).
+- Bigger targets: 40 cm plates, 60 cm and 84 cm gongs, a tighter 33 degree view; shots that just miss an edge by up to 14 px still count.
+- Phone landscape layout for the title and HUD.
+
 ## 0.1.0 Steel Plates (style frame, 20 Dec 2026)
 - First look: an outdoor range in a meadow, a covered firing point, dirt berms, a red range flag.
 - Steel Plates range: six-plate falling rack at 10 m, gongs at 18 m and a big gong hung high at 24 m.

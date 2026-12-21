@@ -99,13 +99,15 @@ html.border .foot{bottom:calc(var(--bw) + 16px)}
 #load .logo{font-size:84px}
 #lbar{width:340px;height:6px;background:rgba(236,230,218,.12)}#lbar i{display:block;height:100%;width:0;background:var(--or);transition:width .2s}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:15}
+
+@media (max-height:500px){.safe{padding:10px 14px}#zoneTag h2{font-size:22px}#zoneTag p{display:none}#timer b{font-size:36px}#rounds{height:28px}#rounds i{width:8px;height:26px}#ammo p{font-size:12px}#prompt{font-size:30px}#title .col{left:4vw;width:62vw}.logo{font-size:56px}.tagline{font-size:13px;letter-spacing:1px;margin:6px 0 10px}.zone{min-height:0;padding:7px 8px}.zone h3{font-size:16px}.zone p,.zone .st{display:none}.btn{font-size:15px;padding:8px 12px}.row{margin-top:8px}.foot{display:none}.card{min-width:0;padding:14px 20px}.big b{font-size:52px}.card h2{font-size:30px}.stats b{font-size:20px}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="flash"></div>
 <div id="hud"><div class="safe">
   <div id="zoneTag"><h2 id="zName">Steel Plates</h2><p id="zSub">Plate Rack 10 M · Gongs 18 And 24 M</p></div>
   <div id="timer"><b id="tVal">0.00</b><span id="tBest">Best --</span><div id="pips"></div></div>
-  <div id="ammo"><div id="rounds"></div><p id="ammoTip">Shoot Off Screen To Reload</p></div>
+  <div id="ammo"><div id="rounds"></div><p id="ammoTip">Tap Here, Right Click Or R To Reload</p></div>
   <div id="prompt"></div><div id="reloadTip">Reload</div>
 </div></div>
 
@@ -114,7 +116,7 @@ html.border .foot{bottom:calc(var(--bw) + 16px)}
   <div class="tagline">Six Ranges · One Shot Timer · Beat The Clock</div>
   <div id="zones"></div>
   <div class="row"><button class="btn go" id="bPlay">Start Steel Plates</button><button class="btn ghost" id="bSet">Settings</button><button class="btn ghost" id="bChg">Changes</button></div>
-</div><div class="foot" id="foot">Light Gun Or Mouse · Trigger Fires · Shoot Off Screen Or Right Click To Reload</div></div>
+</div><div class="foot" id="foot">Light Gun Or Mouse · Trigger Fires · Empty Gun, Right Click, R Or Off Screen Reloads</div></div>
 
 <div id="res" class="screen"><div class="card">
   <h2 id="rTitle">Steel Plates</h2><div class="sub" id="rSub">Round Complete</div>
