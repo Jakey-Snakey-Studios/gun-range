@@ -2,6 +2,17 @@
 
 PC first (RTX laptop, desktop browser, 1920x1080, light gun or mouse, 60 fps).
 
+**Quick win (Jacob, Dec 20, 2026).** Gun Range is the small light gun game to take to 1.0 alongside Steel Badge. It doubles as the arcade cabinet's gun test: a calibration range that checks both guns. It is cabinet-first: built for Jacob's 2-player cabinet (two light guns, two joysticks, RTX 3050 desktop, TV), then mouse on PC and touch on iPad. Cabinet spec: `steel-badge/docs/cabinet-layer.md`.
+
+## 1.0 Checklist (Locked Dec 20, 2026; anything new goes to 1.1)
+- [ ] Three ranges: Steel Plates, Plinking, Pop-Ups, with medals and a range-select screen
+- [ ] Calibration range: corner and centre targets for each gun, off-screen reload and button check, Sinden border toggle
+- [ ] Two players side by side (P1 and P2 lanes or a shared range, scored separately), using the shared cabinet layer
+- [ ] Coin/start keys, Free Play, attract mode, top 10 with initials per range
+- [ ] 60 fps on the cabinet's RTX 3050; mouse on PC and touch on iPad still work
+- [ ] Showcase entry
+- [ ] Jacob's sign-off on the cabinet
+
 ## Now
 - [ ] Jacob's verdict on the 0.1.0 Steel Plates style frame.
 - [ ] GitHub repo Jakey-Snakey-Studios/gun-range and Pages, then push.
