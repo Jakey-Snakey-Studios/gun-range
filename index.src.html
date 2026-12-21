@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" class="sc-wait-maybe"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<!--FIT-->
+<title>Gun Range</title>
+<meta name="theme-color" content="#14130f">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:'Saira Stencil';src:url(assets/fonts/saira-stencil.woff2) format('woff2');font-display:block}
+@font-face{font-family:'Barlow SC';src:url(assets/fonts/barlow-sc-500.woff2) format('woff2');font-weight:500;font-display:block}
+@font-face{font-family:'Barlow SC';src:url(assets/fonts/barlow-sc-700.woff2) format('woff2');font-weight:700;font-display:block}
+:root{--or:#ff6b1a;--or2:#ffb347;--steel:#ece6da;--ink:#14130f;--olive:#3b4130;--panel:rgba(20,19,15,.82);--fh:'Saira Stencil',Impact,sans-serif;--fb:'Barlow SC','Arial Narrow',sans-serif;--bw:3vmin}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#14130f;color:var(--steel);font-family:var(--fb);font-weight:500;user-select:none;-webkit-user-select:none;cursor:none;touch-action:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hide{display:none!important}
+/* crosshair: our own, always drawn (mouse and light gun alike); the OS cursor is hidden */
+#xh{position:fixed;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;z-index:60;will-change:transform}
+#xh svg{width:100%;height:100%;overflow:visible}
+#xh .r{fill:none;stroke:#fff;stroke-width:2;opacity:.95}#xh .s{fill:none;stroke:rgba(0,0,0,.55);stroke-width:4}
+#xh .d{fill:var(--or)}
+#xh.hit .r{stroke:var(--or2)}#xh.out{opacity:.35}
+/* Sinden border */
+#border{position:fixed;inset:0;border:var(--bw) solid #fff;pointer-events:none;z-index:70;display:none}
+html.border #border{display:block}
+html.border .safe{padding:calc(var(--bw) + 14px)}
+/* HUD */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:20;opacity:0;transition:opacity .35s}
+#hud.on{opacity:1}
+.safe{position:absolute;inset:0;padding:22px 30px}
+#zoneTag{position:absolute;left:30px;top:22px}
+html.border #zoneTag{left:calc(var(--bw) + 22px);top:calc(var(--bw) + 16px)}
+#zoneTag h2{font-family:var(--fh);font-size:34px;letter-spacing:1px;line-height:1;color:var(--steel);text-shadow:0 2px 0 rgba(0,0,0,.45)}
+#zoneTag p{font-size:16px;letter-spacing:.5px;color:#d8cfbd;margin-top:4px;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+#timer{position:absolute;left:50%;top:18px;transform:translateX(-50%);text-align:center}
+html.border #timer{top:calc(var(--bw) + 12px)}
+#timer b{display:block;font-family:var(--fb);font-weight:700;font-size:58px;line-height:1;letter-spacing:1px;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 3px 0 rgba(0,0,0,.4),0 0 18px rgba(0,0,0,.35)}
+#timer span{font-size:15px;letter-spacing:2px;color:#e9dcc4;text-shadow:0 1px 2px rgba(0,0,0,.9)}
+#pips{display:flex;gap:6px;justify-content:center;margin-top:6px}
+#pips i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(0,0,0,.25)}
+#pips i.on{background:var(--or);border-color:var(--or2)}
+#ammo{position:absolute;right:30px;top:22px;text-align:right}
+html.border #ammo{right:calc(var(--bw) + 22px);top:calc(var(--bw) + 16px)}
+#rounds{display:flex;gap:5px;justify-content:flex-end;height:42px;align-items:flex-end}
+#rounds i{width:11px;height:38px;border-radius:5px 5px 2px 2px;background:linear-gradient(90deg,#8a5a1c,#e9b85a 45%,#fff0c0 55%,#b07a2a);box-shadow:0 2px 0 rgba(0,0,0,.4);transition:opacity .1s,transform .1s}
+#rounds i.spent{opacity:.18;transform:translateY(4px)}
+#ammo p{font-size:15px;letter-spacing:1px;margin-top:6px;color:#e9dcc4;text-shadow:0 1px 2px rgba(0,0,0,.9)}
+#prompt{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);font-family:var(--fh);font-size:46px;letter-spacing:2px;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.45),0 0 24px rgba(0,0,0,.4);opacity:0;transition:opacity .15s;white-space:nowrap}
+#prompt.on{opacity:1}#prompt.or{color:var(--or)}
+#reloadTip{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);font-weight:700;font-size:22px;letter-spacing:2px;color:var(--or);text-shadow:0 2px 0 rgba(0,0,0,.6);opacity:0;transition:opacity .15s}
+#reloadTip.on{opacity:1;animation:blink .5s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+/* screens */
+.screen{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center}
+.screen.on{display:flex}
+#title{background:linear-gradient(90deg,rgba(14,13,10,.9) 0%,rgba(14,13,10,.62) 46%,rgba(14,13,10,0) 78%)}
+#title .col{position:absolute;left:7vw;top:50%;transform:translateY(-50%);width:min(620px,52vw)}
+.logo{font-family:var(--fh);font-size:clamp(64px,8.6vw,138px);line-height:.86;color:var(--steel);letter-spacing:1px;text-shadow:0 5px 0 rgba(0,0,0,.4)}
+.logo em{font-style:normal;color:var(--or)}
+.tagline{font-size:20px;letter-spacing:3px;color:#d9cdb5;margin:14px 0 26px;padding-left:4px;border-left:4px solid var(--or);padding:2px 0 2px 12px}
+#zones{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.zone{position:relative;background:rgba(31,30,24,.88);border:2px solid rgba(236,230,218,.16);padding:12px 12px 11px;min-height:92px;cursor:none;transition:border-color .12s,transform .12s;pointer-events:auto}
+.zone h3{font-family:var(--fh);font-size:22px;letter-spacing:.5px;color:var(--steel);line-height:1.05}
+.zone p{font-size:14px;color:#b9ae98;margin-top:5px;letter-spacing:.3px}
+.zone .st{position:absolute;right:10px;top:10px;font-weight:700;font-size:12px;letter-spacing:1.5px;color:#8f8673}
+.zone.ready{border-color:rgba(255,107,26,.55)}.zone.ready .st{color:var(--or)}
+.zone.ready:hover,.zone.ready.ph{border-color:var(--or);transform:translateY(-2px)}
+.zone.locked{opacity:.55}
+.zone .medal{position:absolute;right:10px;bottom:9px;font-weight:700;font-size:13px;letter-spacing:1px}
+.row{display:flex;gap:10px;margin-top:16px}
+.btn{pointer-events:auto;font-family:var(--fb);font-weight:700;font-size:20px;letter-spacing:2px;color:var(--ink);background:var(--steel);border:0;padding:12px 22px;cursor:none;transition:background .12s,transform .12s}
+.btn:hover,.btn.ph{background:#fff;transform:translateY(-2px)}
+.btn.go{background:var(--or);color:#1a0d04}.btn.go:hover,.btn.go.ph{background:#ff8a45}
+.btn.ghost{background:rgba(236,230,218,.12);color:var(--steel)}.btn.ghost:hover{background:rgba(236,230,218,.24)}
+.foot{position:absolute;left:7vw;bottom:24px;font-size:14px;color:#9b917c;letter-spacing:1px}
+html.border .foot{bottom:calc(var(--bw) + 16px)}
+/* results */
+#res{background:rgba(10,10,8,.35)}
+.card{background:var(--panel);border-top:5px solid var(--or);padding:26px 34px 24px;min-width:520px;box-shadow:0 18px 60px rgba(0,0,0,.5)}
+.card h2{font-family:var(--fh);font-size:44px;line-height:1;color:var(--steel)}
+.card .sub{font-size:16px;letter-spacing:2px;color:#cbbf9f;margin-top:4px}
+.big{display:flex;align-items:flex-end;gap:22px;margin:18px 0 10px}
+.big b{font-weight:700;font-size:84px;line-height:.9;color:#fff;font-variant-numeric:tabular-nums}
+.medalBadge{font-family:var(--fh);font-size:30px;padding:6px 14px 4px;border:3px solid currentColor;line-height:1;margin-bottom:6px}
+.m-gold{color:#f2c14e}.m-silver{color:#d7dde3}.m-bronze{color:#d08a4c}.m-none{color:#8f8673}
+.stats{display:grid;grid-template-columns:repeat(4,auto);gap:4px 26px;font-size:16px;letter-spacing:1px;color:#cbbf9f;margin-top:6px}
+.stats b{display:block;font-size:30px;color:var(--steel);font-weight:700;font-variant-numeric:tabular-nums}
+.goals{font-size:14px;color:#9b917c;letter-spacing:1px;margin-top:12px}
+.newbest{color:var(--or);font-weight:700;letter-spacing:2px;font-size:16px;margin-top:8px}
+/* settings / pause / changes */
+.panel{background:var(--panel);border-top:5px solid var(--or);padding:24px 30px;min-width:460px;max-width:620px}
+.panel h2{font-family:var(--fh);font-size:38px;margin-bottom:14px}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:18px;font-size:19px;letter-spacing:1px;padding:8px 0;border-bottom:1px solid rgba(236,230,218,.1)}
+.opt .btn{font-size:16px;padding:8px 14px}
+.chg{max-height:52vh;overflow:auto;font-size:16px;line-height:1.45;color:#d6ccb6}
+.chg h4{font-weight:700;color:var(--or);letter-spacing:1px;margin:10px 0 2px}
+#load{position:fixed;inset:0;z-index:80;background:#14130f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .5s}
+#load.gone{opacity:0;pointer-events:none}
+#load .logo{font-size:84px}
+#lbar{width:340px;height:6px;background:rgba(236,230,218,.12)}#lbar i{display:block;height:100%;width:0;background:var(--or);transition:width .2s}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:15}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="flash"></div>
+<div id="hud"><div class="safe">
+  <div id="zoneTag"><h2 id="zName">Steel Plates</h2><p id="zSub">Plate Rack 10 M · Gongs 18 And 24 M</p></div>
+  <div id="timer"><b id="tVal">0.00</b><span id="tBest">Best --</span><div id="pips"></div></div>
+  <div id="ammo"><div id="rounds"></div><p id="ammoTip">Shoot Off Screen To Reload</p></div>
+  <div id="prompt"></div><div id="reloadTip">Reload</div>
+</div></div>
+
+<div id="title" class="screen"><div class="col">
+  <div class="logo">Gun<br><em>Range</em></div>
+  <div class="tagline">Six Ranges · One Shot Timer · Beat The Clock</div>
+  <div id="zones"></div>
+  <div class="row"><button class="btn go" id="bPlay">Start Steel Plates</button><button class="btn ghost" id="bSet">Settings</button><button class="btn ghost" id="bChg">Changes</button></div>
+</div><div class="foot" id="foot">Light Gun Or Mouse · Trigger Fires · Shoot Off Screen Or Right Click To Reload</div></div>
+
+<div id="res" class="screen"><div class="card">
+  <h2 id="rTitle">Steel Plates</h2><div class="sub" id="rSub">Round Complete</div>
+  <div class="big"><b id="rTime">0.00</b><div class="medalBadge" id="rMedal">Gold</div></div>
+  <div class="stats"><div>Shots<b id="rShots">0</b></div><div>Hits<b id="rHits">0</b></div><div>Accuracy<b id="rAcc">0%</b></div><div>Best<b id="rBest">--</b></div></div>
+  <div class="newbest hide" id="rNew">New Best Time</div>
+  <div class="goals" id="rGoals"></div>
+  <div class="row"><button class="btn go" id="bAgain">Shoot Again</button><button class="btn ghost" id="bZones">Ranges</button></div>
+</div></div>
+
+<div id="pause" class="screen"><div class="panel">
+  <h2>Paused</h2>
+  <div class="row"><button class="btn go" id="bResume">Resume</button><button class="btn ghost" id="bRestart">Restart</button><button class="btn ghost" id="bQuit">Ranges</button></div>
+</div></div>
+
+<div id="settings" class="screen"><div class="panel">
+  <h2>Settings</h2>
+  <div class="opt">Sinden Border<button class="btn" id="oBorder">Off</button></div>
+  <div class="opt">Border Width<button class="btn" id="oBw">3</button></div>
+  <div class="opt">Sound<button class="btn" id="oVol">100%</button></div>
+  <div class="opt">Crosshair<button class="btn" id="oXh">On</button></div>
+  <div class="row"><button class="btn go" id="bSetDone">Done</button></div>
+  <p class="goals">B toggles the border any time. Light guns: set the gun to absolute mouse, left click trigger, right click off screen.</p>
+</div></div>
+
+<div id="changes" class="screen"><div class="panel"><h2>Changes</h2><div class="chg" id="chgList"></div><div class="row"><button class="btn go" id="bChgDone">Done</button></div></div></div>
+
+<div id="load"><div class="logo">Gun <em>Range</em></div><div id="lbar"><i></i></div></div>
+<div id="border"></div>
+<div id="xh"><svg viewBox="-22 -22 44 44"><circle class="s" r="13"/><circle class="r" r="13"/><path class="s" d="M-21 0h7M14 0h7M0 -21v7M0 14v7"/><path class="r" d="M-21 0h7M14 0h7M0 -21v7M0 14v7"/><circle class="d" r="2.2"/></svg></div>
+
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
+<script src="jss-pad.js"></script>
+<script type="module" src="src/main.js?v=__V__"></script>
+<script>window.JSS_CFG={slug:'gun-range',title:'#title.on',orient:'landscape',uiSfx:true}</script>
+<!--SHELL-->
+</body></html>
