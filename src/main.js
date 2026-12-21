@@ -4,8 +4,9 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 
-export const VERSION = '0.1.1';
+export const VERSION = '0.1.2';
 const CHANGES = [
+  ['0.1.2 Reload Button', ['A big Reload button bottom right and a Pause button top left on phones and tablets.', 'Reloading a full magazine now says Already Full instead of doing nothing.', 'The game checks for a newer version when it opens and updates itself.']],
   ['0.1.1 Reload And Sound', ['Reload without a light gun: pull the trigger on an empty gun, right click, R or Space, or tap the rounds (top right) on a phone.', 'Sound starts on the first tap or click on every device (it could stay silent before).', 'Bigger steel: 40 cm plates, bigger gongs and a closer view. Shots that just miss an edge still count.']],
   ['0.1.0 Steel Plates', ['First look at Gun Range: the Steel Plates range on a sunny outdoor range.', 'Falling-plate rack at 10 m and three swinging steel gongs at 18 and 24 m.', 'Shot timer, medals, best times, accuracy.', 'Light gun ready: shoot off screen or right click to reload, optional Sinden border (B).']]
 ];
@@ -287,7 +288,11 @@ const AIM = { x: innerWidth / 2, y: innerHeight * 0.5, out: false, fresh: false 
 const XH = $('xh'), EDGE = 6, edge = (x, y) => x <= EDGE || y <= EDGE || x >= innerWidth - 1 - EDGE || y >= innerHeight - 1 - EDGE;
 const inMenu = () => G.state !== 'play' && G.state !== 'stand' || G.paused;
 addEventListener('pointermove', e => { if (G.bot && e.isTrusted) return; AIM.x = e.clientX; AIM.y = e.clientY; AIM.out = edge(e.clientX, e.clientY) });
+const TOUCHY = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window; document.documentElement.classList.toggle('touch', TOUCHY);
 addEventListener('pointerdown', e => {
+  /* 0.1.2: big on-screen Reload and Pause buttons (phones and tablets; they also work with a mouse) */
+  if (e.target.closest && e.target.closest('#tReload')) { unlock(); startReload(true); return }
+  if (e.target.closest && e.target.closest('#tPause')) { if (G.state === 'play' || G.state === 'stand') pause(); return }
   unlock(); if (G.bot && e.isTrusted && !SHOWCASE) stopBot();
   AIM.x = e.clientX; AIM.y = e.clientY; AIM.out = edge(e.clientX, e.clientY);
   if (G.state === 'done' && G.shootReset && e.button === 0 && !e.target.closest('.btn')) { again(); return }
@@ -331,7 +336,7 @@ function buildMenus() {
   const best = store.get('best.plates', null);
   $('zones').innerHTML = ZONES.map(z => `<div class="zone ${z.ready ? 'ready' : 'locked'}" data-z="${z.id}"><span class="st">${z.ready ? 'Open' : 'Coming Soon'}</span><h3>${z.name}</h3><p>${z.sub}</p>${z.ready && best ? `<span class="medal m-${medalOf(best, z.goals)}">${fmt(best)} S</span>` : ''}</div>`).join('');
   document.querySelectorAll('.zone.ready').forEach(el => el.onclick = () => { unlock(); start() });
-  $('chgList').innerHTML = CHANGES.map(([h, l]) => `<h4>${h}</h4>` + l.map(x => `<div>${x}</div>`).join('')).join('');
+  $('ver').textContent = 'Version ' + VERSION; $('chgList').innerHTML = CHANGES.map(([h, l]) => `<h4>${h}</h4>` + l.map(x => `<div>${x}</div>`).join('')).join('');
   if (!$('pips').children.length) $('pips').innerHTML = TARGETS.map(() => '<i></i>').join('');
   $('rounds').innerHTML = Array.from({ length: MAG }, () => '<i></i>').join('');
   $('tBest').textContent = best ? 'Best ' + fmt(best) : 'Best --';
@@ -361,7 +366,7 @@ function toTitle() { G.state = 'title'; G.paused = false; hud(false); screen('ti
 function pause() { G.paused = true; screen('pause') }
 function resume() { G.paused = false; screen(null) }
 
-function startReload() { if (G.rel > 0 || G.mag === MAG || G.state !== 'play' && G.state !== 'stand') return; G.rel = RELOAD_T; vmReload(RELOAD_T); play('reload', { vol: 0.9 }); setTimeout(() => play('rack', { vol: 0.7 }), RELOAD_T * 800); $('reloadTip').classList.remove('on') }
+function startReload(loud) { if (G.state !== 'play' && G.state !== 'stand') return; if (G.rel > 0) return; if (G.mag === MAG) { if (loud) prompt('Already Full', 700); return }   /* 0.1.2: say so when the magazine is already full */ G.rel = RELOAD_T; vmReload(RELOAD_T); play('reload', { vol: 0.9 }); setTimeout(() => play('rack', { vol: 0.7 }), RELOAD_T * 800); $('reloadTip').classList.remove('on') }
 const RC = new THREE.Raycaster(), NDC = new THREE.Vector2();
 function fire() {
   if (G.rel > 0 || G.cd > 0) return;
@@ -500,6 +505,10 @@ async function boot() {
   requestAnimationFrame(frame);
   setTimeout(() => { $('load').classList.add('gone'); document.documentElement.classList.remove('sc-wait'); if (BOT) { G.bot = true; BOTS.wait = 0.8; } else toTitle(); if (BOT) { screen(null); hud(true) } window.__ready = true }, 250);
 }
+/* 0.1.2: self-update. Phones keep the old page cached for a while; if the live page names a newer version, load it */
+function checkUpdate() { if (BOT) return; fetch('index.html?u=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/main\.js\?v=([0-9.]+)/);
+  if (m && m[1] !== VERSION && G.state !== 'play' && G.state !== 'stand' && !sessionStorage.getItem('gr.up' + m[1])) { sessionStorage.setItem('gr.up' + m[1], 1); location.replace(location.pathname + '?v=' + m[1] + location.hash) } }).catch(() => {}) }
+checkUpdate(); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate() });
 MAN.onStart = () => { MAN.busy = true }; MAN.onLoad = () => { MAN.busy = false };
 boot();
 window.__AU = AU; window.__G = G; window.__T = TARGETS; window.__AIM = AIM; window.__cam = cam; window.__THREE = THREE;

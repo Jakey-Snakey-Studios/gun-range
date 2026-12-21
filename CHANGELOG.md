@@ -1,5 +1,10 @@
 # Gun Range Changelog
 
+## 0.1.2 Reload Button (20 Dec 2026)
+- Big Reload button bottom right and a Pause button top left on phones and tablets.
+- Reloading a full magazine says Already Full.
+- The game checks for a newer live version when opened and updates itself.
+
 ## 0.1.1 Reload And Sound (20 Dec 2026)
 - Reload without a light gun: an empty gun reloads on the next trigger pull; right click, R or Space; tap the rounds (top right) on a phone.
 - Sound: the audio starts on any first tap, click or key on every device (phones could stay silent).

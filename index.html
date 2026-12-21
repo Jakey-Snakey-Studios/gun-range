@@ -142,6 +142,13 @@ html.border .foot{bottom:calc(var(--bw) + 16px)}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:15}
 
 @media (max-height:500px){.safe{padding:10px 14px}#zoneTag h2{font-size:22px}#zoneTag p{display:none}#timer b{font-size:36px}#rounds{height:28px}#rounds i{width:8px;height:26px}#ammo p{font-size:12px}#prompt{font-size:30px}#title .col{left:4vw;width:62vw}.logo{font-size:56px}.tagline{font-size:13px;letter-spacing:1px;margin:6px 0 10px}.zone{min-height:0;padding:7px 8px}.zone h3{font-size:16px}.zone p,.zone .st{display:none}.btn{font-size:15px;padding:8px 12px}.row{margin-top:8px}.foot{display:none}.card{min-width:0;padding:14px 20px}.big b{font-size:52px}.card h2{font-size:30px}.stats b{font-size:20px}}
+#tReload,#tPause{display:none;position:absolute;pointer-events:auto;font-family:var(--fb);font-weight:700;letter-spacing:2px;border:0;cursor:none}
+html.touch #tReload,html.touch #tPause{display:block}
+html.touch #ammo p{display:none}
+#tReload{right:24px;bottom:24px;width:150px;height:150px;border-radius:50%;background:rgba(255,107,26,.85);color:#1a0d04;font-size:24px;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+#tReload:active{transform:scale(.94)}
+#tPause{left:24px;top:84px;padding:10px 16px;background:rgba(20,19,15,.75);color:var(--steel);font-size:15px}
+@media (max-height:500px){#tReload{width:96px;height:96px;font-size:17px;right:14px;bottom:14px}#tPause{top:44px;left:14px;font-size:12px;padding:7px 10px}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="flash"></div>
@@ -150,6 +157,7 @@ html.border .foot{bottom:calc(var(--bw) + 16px)}
   <div id="timer"><b id="tVal">0.00</b><span id="tBest">Best --</span><div id="pips"></div></div>
   <div id="ammo"><div id="rounds"></div><p id="ammoTip">Tap Here, Right Click Or R To Reload</p></div>
   <div id="prompt"></div><div id="reloadTip">Reload</div>
+  <button id="tReload">Reload</button><button id="tPause">Pause</button>
 </div></div>
 
 <div id="title" class="screen"><div class="col">
@@ -157,7 +165,7 @@ html.border .foot{bottom:calc(var(--bw) + 16px)}
   <div class="tagline">Six Ranges · One Shot Timer · Beat The Clock</div>
   <div id="zones"></div>
   <div class="row"><button class="btn go" id="bPlay">Start Steel Plates</button><button class="btn ghost" id="bSet">Settings</button><button class="btn ghost" id="bChg">Changes</button></div>
-</div><div class="foot" id="foot">Light Gun Or Mouse · Trigger Fires · Empty Gun, Right Click, R Or Off Screen Reloads</div></div>
+</div><div class="foot" id="foot"><span id="ver"></span> · Light Gun Or Mouse · Trigger Fires · Empty Gun, Right Click, R Or Off Screen Reloads</div></div>
 
 <div id="res" class="screen"><div class="card">
   <h2 id="rTitle">Steel Plates</h2><div class="sub" id="rSub">Round Complete</div>
@@ -191,7 +199,7 @@ html.border .foot{bottom:calc(var(--bw) + 16px)}
 
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
 <script src="jss-pad.js"></script>
-<script type="module" src="src/main.js?v=0.1.1"></script>
+<script type="module" src="src/main.js?v=0.1.2"></script>
 <script>window.JSS_CFG={slug:'gun-range',title:'#title.on',orient:'landscape',uiSfx:true}</script>
 <!-- JSS-SHELL v2 (Jakey Snakey Studios, Dec 9 2026). The same block in every studio game; only JSS_CFG changes.
      1) Showcase chip: always top-right, title screen only, studio site only.
