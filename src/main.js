@@ -3,9 +3,11 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { HANDHELD, PHONE, fitModels } from './lowmem.js';
 
-export const VERSION = '0.1.3';
+export const VERSION = '0.1.4';
 const CHANGES = [
+  ['0.1.4 Phone And iPad', ['Phones and iPads load smaller pictures and shadows, so the game should no longer run out of memory and close.', 'PC graphics are unchanged, and a touchscreen PC now counts as a PC.']],
   ['0.1.3', ['The pointer stays visible on menus; it hides only in play once a controller or light gun is used.']],
   ['0.1.2 Reload Button', ['A big Reload button bottom right and a Pause button top left on phones and tablets.', 'Reloading a full magazine now says Already Full instead of doing nothing.', 'The game checks for a newer version when it opens and updates itself.']],
   ['0.1.1 Reload And Sound', ['Reload without a light gun: pull the trigger on an empty gun, right click, R or Space, or tap the rounds (top right) on a phone.', 'Sound starts on the first tap or click on every device (it could stay silent before).', 'Bigger steel: 40 cm plates, bigger gongs and a closer view. Shots that just miss an edge still count.']],
@@ -34,7 +36,7 @@ addEventListener('resize', fit);
 // ---------- loading ----------
 const MAN = new THREE.LoadingManager();
 MAN.onProgress = (u, a, b) => { $('lbar').firstChild.style.width = (100 * a / b).toFixed(0) + '%' };
-const GL = new GLTFLoader(MAN), TL = new THREE.TextureLoader(MAN);
+const GL = fitModels(new GLTFLoader(MAN)), TL = new THREE.TextureLoader(MAN);
 const glb = p => GL.loadAsync(p).catch(e => { console.warn('skip', p, e); return null });
 const TEX = {};
 function tx(n, rep, srgb) { const k = n + rep; let t = TEX[k]; if (!t) { t = TEX[k] = TL.load('assets/tex/' + n + '.webp'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace } return t }
@@ -52,7 +54,7 @@ const pm = new THREE.PMREMGenerator(R);
 new RGBELoader(MAN).load('assets/hdri/meadow_2_1k.hdr', t => { t.mapping = THREE.EquirectangularReflectionMapping; S.environment = pm.fromEquirectangular(t).texture; S.environmentIntensity = 0.85; t.dispose() });
 const sun = new THREE.DirectionalLight(0xfff0d8, 3.4);
 sun.position.copy(SUN_DIR).multiplyScalar(60).add(new THREE.Vector3(0, 0, -14)); sun.target.position.set(0, 0, -14); S.add(sun, sun.target);
-sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+sun.castShadow = true; sun.shadow.mapSize.setScalar(PHONE ? 1024 : HANDHELD ? 2048 : 4096);
 Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 5, far: 140 }); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.025;
 
 // ---------- range ----------
@@ -289,7 +291,7 @@ const AIM = { x: innerWidth / 2, y: innerHeight * 0.5, out: false, fresh: false 
 const XH = $('xh'), EDGE = 6, edge = (x, y) => x <= EDGE || y <= EDGE || x >= innerWidth - 1 - EDGE || y >= innerHeight - 1 - EDGE;
 const inMenu = () => G.state !== 'play' && G.state !== 'stand' || G.paused;
 addEventListener('pointermove', e => { if (G.bot && e.isTrusted) return; AIM.x = e.clientX; AIM.y = e.clientY; AIM.out = edge(e.clientX, e.clientY) });
-const TOUCHY = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window; document.documentElement.classList.toggle('touch', TOUCHY);
+const TOUCHY = HANDHELD; document.documentElement.classList.toggle('touch', TOUCHY);
 addEventListener('pointerdown', e => {
   /* 0.1.2: big on-screen Reload and Pause buttons (phones and tablets; they also work with a mouse) */
   if (e.target.closest && e.target.closest('#tReload')) { unlock(); startReload(true); return }
@@ -507,7 +509,7 @@ async function boot() {
   setTimeout(() => { $('load').classList.add('gone'); document.documentElement.classList.remove('sc-wait'); if (BOT) { G.bot = true; BOTS.wait = 0.8; } else toTitle(); if (BOT) { screen(null); hud(true) } window.__ready = true }, 250);
 }
 /* 0.1.2: self-update. Phones keep the old page cached for a while; if the live page names a newer version, load it */
-function checkUpdate() { if (BOT) return; fetch('index.html?u=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/main\.js\?v=([0-9.]+)/);
+function checkUpdate() { if (BOT) return; fetch(location.pathname + '?u=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/main\.js\?v=([0-9.]+)/);
   if (m && m[1] !== VERSION && G.state !== 'play' && G.state !== 'stand' && !sessionStorage.getItem('gr.up' + m[1])) { sessionStorage.setItem('gr.up' + m[1], 1); location.replace(location.pathname + '?v=' + m[1] + location.hash) } }).catch(() => {}) }
 checkUpdate(); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate() });
 MAN.onStart = () => { MAN.busy = true }; MAN.onLoad = () => { MAN.busy = false };

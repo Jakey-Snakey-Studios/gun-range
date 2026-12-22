@@ -1,14 +1,14 @@
 # Gun Range Changelog
 
-## 0.1.4 (22 Dec 2026, test page) Phone And iPad
+## 0.1.4 (22 Dec 2026) Phone And iPad
 - **Why.** Dead Man's Hand ran on the phone and the other shooters closed. It was the only one that shrank its pictures for phones; iOS closes a page that uses too much graphics memory.
 - **How.** `next/src/lowmem.js` shrinks each picture as it is decoded, on phones and tablets only: models 256 px on phones and 384 px on iPads, the held gun and tiles 512, signs and sprite sheets 1024, skies 2048. `?tier=phone` or `?tier=touch` tests it on a PC.
 - Sun shadow map 1024 on phones and 2048 on iPads (PC keeps 4096).
 - **Measured** (simulated iPhone 844x390 and iPad mini 1133x744, headless Chrome), peak graphics memory: phone 608 to 120 MB, iPad 144 MB.
 - **PC unchanged.** Same picture sizes and graphics memory as before at 1920x1080. Windows is always treated as a PC, touchscreen or not.
 - The self-update check reads its own page, so the test page no longer compares itself with the live game.
-- New `next/` test page. To go live: copy `next/src/` over `src/`, then run `python tools/build_index.py 0.1.4`.
-- Not yet confirmed on a real iPhone or iPad.
+- New `next/` test page.
+- Played on Jacob's phone and promoted live, Dec 22, 2026. Not yet checked on a real iPad.
 
 ## 0.1.3 (21 Dec 2026)
 - Pointer stays visible on menus; hides only in play once a controller or light gun is used (Jacob, 21 Dec).
