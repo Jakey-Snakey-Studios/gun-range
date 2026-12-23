@@ -15,6 +15,8 @@ PC first (RTX laptop, desktop browser, 1920x1080, light gun or mouse, 60 fps).
 - [ ] Jacob's sign-off on the cabinet
 
 ## Now
+- [x] 0.2.0 UI and menu design pass on the test page — Dec 23, 2026
+- [ ] Jacob: play 0.2.0 on the test page with the light gun, then promote it. The root is built from `index.src.html`, which `next/` does not have: carry the new page back into it first. — Dec 23, 2026
 - [ ] Jacob's verdict on the 0.1.0 Steel Plates style frame.
 - [ ] GitHub repo Jakey-Snakey-Studios/gun-range and Pages, then push.
 

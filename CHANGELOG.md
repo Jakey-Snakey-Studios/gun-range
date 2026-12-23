@@ -1,5 +1,15 @@
 # Gun Range Changelog
 
+## 0.2.0 (23 Dec 2026) New Menus And HUD (Test Page)
+Design pass on every screen, on `next/` only. The live game is unchanged.
+- **Look.** Every menu is a painted steel range sign bolted up at the left, with the real range beside it.
+- **Title.** One Start button, the medal times and your best. The five zones that don't exist yet are one Coming Soon line instead of five locked cards.
+- **HUD.** The clock is the biggest thing on screen, the dots under it are the targets, and a clear Reload sign shows when the gun is empty.
+- **Results.** Your time, then the medal, then how far off the next one you were.
+- How To Play, Settings, What's New and Credits each have their own screen, over the title and over the pause screen.
+- Arrow keys, Enter and Esc work in every menu (`jss-menu.js`).
+- A controller works in the menus.
+
 ## 0.1.4 (22 Dec 2026) Phone And iPad
 - **Why.** Dead Man's Hand ran on the phone and the other shooters closed. It was the only one that shrank its pictures for phones; iOS closes a page that uses too much graphics memory.
 - **How.** `next/src/lowmem.js` shrinks each picture as it is decoded, on phones and tablets only: models 256 px on phones and 384 px on iPads, the held gun and tiles 512, signs and sprite sheets 1024, skies 2048. `?tier=phone` or `?tier=touch` tests it on a PC.
