@@ -40,6 +40,12 @@ Each theme is its own place with its own light, sounds and 4 to 5 levels that bu
 | Winter Biathlon | Five-plate knockdown lanes, hanging ice, distant steel | Five lanes in one run |
 Suggested first: Old West or Carnival, since their targets reuse the most and look the most different from the real range.
 
+### Foam Blaster Stage (Idea From Jacob, 23 Dec 2026; Name Is His Call)
+Jacob played the Raw Thrills NERF Arcade cabinet: "Lots of colours lots of sound". Borrow the feel only: no Nerf name, logo, blaster shapes or level copies.
+- Reported by search summaries (fan wiki, review, dealer listings; the wiki and review pages could not be opened): point values shown on the targets, still and moving targets, about 45 seconds a round, hold to fire with no reload, blasters that appear mid-round (one faster, one wide spread), a bonus for reaching a set score, four stages (Drone Hangar, Army Base, Zombie Graveyard, Zombie Lagoon).
+- Our version (proposal): short loud rounds, big bright targets with points on them, hold the one trigger to fire, power-ups work by shooting them, a score bar that sets off a bonus finish.
+- Needs: foam dart sounds and colourful target assets (recorded sounds and real assets only).
+
 ## Later
 - [ ] Controller aiming (Studio Pad Kit), as in Steel Badge.
 - [x] Grass tufts read as dashes: the grass picture had lost its transparency. Fixed in 0.3.0 (`tools/fix_leaf_alpha.py`); the live 0.2.0 still has it.
