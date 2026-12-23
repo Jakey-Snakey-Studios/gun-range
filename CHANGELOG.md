@@ -1,6 +1,6 @@
 # Gun Range Changelog
 
-## 0.4.0 The First Themed Stage (23 Dec 2026, Branch Only)
+## 0.4.0 The First Themed Stage (23 Dec 2026, Test Page Only)
 - **Foam arena** (working title Foam Frenzy, name is Jacob's call), four levels: bullseyes on three shelves, monsters that pop up and march, a turning wheel with flyers, and everything at once with a giant. 40 to 55 seconds a round.
 - **Firing.** Hold the one trigger; no reload. Foam darts really fly, bounce and pile up on the shelves.
 - **Power-ups** work by shooting them: Rapid and Spread, 7 seconds each.

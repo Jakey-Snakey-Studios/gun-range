@@ -1,0 +1,8 @@
+// Loads the hosted test page and sounds page, starts one foam and one steel level, and reports anything missing. node tools/qa/hosted.mjs
+import { chromium } from '../node_modules/playwright-core/index.mjs';
+const U = 'https://jakey-snakey-studios.github.io/gun-range/', br = await chromium.launch({ channel: 'msedge', headless: true, args: ['--mute-audio', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] }), k = setTimeout(() => { console.log('TIME LIMIT'); br.close(); process.exit(1) }, 58000), er = [];
+try { const go = async u => { const p = await br.newPage({ viewport: { width: 1920, height: 1080 } }); p.on('pageerror', e => er.push(e.message)); p.on('response', r => r.status() >= 400 && er.push(r.status() + ' ' + r.url())); await p.goto(U + u); return p };
+  const t = Date.now(), p = await go('next/?cap=60&bot&hold'); await p.waitForFunction(() => window.__ready, null, { timeout: 45000 }); console.log('game ready in', ((Date.now() - t) / 1000).toFixed(1) + 's');
+  for (const [c, l] of [[6, 3], [0, 0]]) { await p.evaluate(([c, l]) => __begin(c, l), [c, l]); await p.waitForTimeout(6500); console.log(await p.evaluate(() => [__G.state, __G.gun, 'hits ' + __G.hits, 'sounds ' + __AU.on + '/' + __AU.need].join('  '))) } await p.close();
+  const s = await go('next/sounds/'); await s.waitForTimeout(500); await s.locator('button', { hasText: /^Play$/ }).first().click(); await s.waitForTimeout(700); console.log('sounds page rows', await s.locator('button', { hasText: /^Play$/ }).count()); console.log('problems', er.length ? er : 'none');
+} catch (e) { console.log('FAIL', e.message.slice(0, 200), er) } finally { clearTimeout(k); await br.close() }
