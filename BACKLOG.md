@@ -1,12 +1,12 @@
 # Gun Range Backlog
 
-PC first (RTX laptop, desktop browser, 1920x1080, light gun or mouse, 60 fps).
+PC first (RTX laptop, desktop browser, 1920x1080, light gun or mouse, aim for 100+ fps).
 
 **Quick win (Jacob, Dec 20, 2026).** Gun Range is the small light gun game to take to 1.0 alongside Steel Badge. It doubles as the arcade cabinet's gun test: a calibration range that checks both guns. It is cabinet-first: built for Jacob's 2-player cabinet (two light guns, two joysticks, RTX 3050 desktop, TV), then mouse on PC and touch on iPad. Cabinet spec: `steel-badge/docs/cabinet-layer.md`.
 
 ## 1.0 Checklist (Locked Dec 20, 2026; anything new goes to 1.1)
 - [x] 0.1.4 phone and iPad memory fix: works on Jacob's phone, live. Still to check on a real iPad — Dec 22, 2026
-- [ ] Three ranges: Steel Plates, Plinking, Pop-Ups, with medals and a range-select screen
+- [ ] Three ranges: Steel Plates, Plinking, Pop-Ups, with medals and a range-select screen. Built in 0.3.0 with three more (test page), waits on Jacob's sign-off
 - [ ] Calibration range: corner and centre targets for each gun, off-screen reload and button check, Sinden border toggle
 - [ ] Two players side by side (P1 and P2 lanes or a shared range, scored separately), using the shared cabinet layer
 - [ ] Coin/start keys, Free Play, attract mode, top 10 with initials per range
@@ -20,13 +20,26 @@ PC first (RTX laptop, desktop browser, 1920x1080, light gun or mouse, 60 fps).
 - [ ] Jacob's verdict on the 0.1.0 Steel Plates style frame.
 - [ ] GitHub repo Jakey-Snakey-Studios/gun-range and Pages, then push.
 
-## Next (after the style frame is approved)
-- [ ] Plinking range: cans and bottles on a fence rail (Poly Haven russian_food_cans_01, can_rusted, wine_bottles_01 are downloaded), cans that jump and roll.
-- [ ] Pop-Ups range: friend or foe silhouettes on turning stands, shrinking time per round.
-- [ ] Medal unlocks between ranges; a range-select screen with a photo of each range.
-- [ ] Showcase entry (GAMES line, sw.js slug, marquee and title art), #showcase attract captions checked in the gallery.
+## 0.3.0 The Full Range (Test Page, 23 Dec 2026)
+Jacob, 23 Dec: hard sound pass first, then graphics and details with assets, then expand stages, starting with a set that matches a real gun range, then themed stages with several levels each.
+- [x] Sound pass: 104 recorded sounds built by `tools/audio/build_sfx.py`, own reverbs, far lanes. Audition page: `next/sounds/`.
+- [x] Graphics pass on the outdoor bay; new indoor lane and trap field.
+- [x] Real range set: 6 ranges x 3 levels = 18 levels.
+- [ ] Jacob: listen on the sounds page and send picks; play the 18 levels; say if medals are too easy or too hard.
+- [ ] Then: promote to live, Showcase entry.
+
+## Next: Themed Stages (Plan, Not Started; Names Are Jacob's Call)
+Each theme is its own place with its own light, sounds and 4 to 5 levels that build to a finale. All reuse the target kit in `courses.js` (hinged steel, swinging, turning cards, cans, bottles, movers, clays).
+| Theme | What You Shoot | Finale |
+|---|---|---|
+| Old West Main Street | Bottles on the bar, swinging signs, card outlaws in windows, a lantern line | Bank front: many windows, one clock |
+| Carnival Midway at night | Tin ducks on chains, spinning wheels, balloons, milk bottles, bell | Whole gallery wall lights up |
+| Scrapyard | Hubcaps, oil drums, windscreens, cans on a crusher belt | Crane drops junk past you |
+| Night Range | Glow targets, tracer, floodlights that cut out, clays under lights | Power cut: only muzzle flash and glow |
+| Training House | Card rooms, doors that open, hold-fire cards, runners | Full house against the clock |
+| Winter Biathlon | Five-plate knockdown lanes, hanging ice, distant steel | Five lanes in one run |
+Suggested first: Old West or Carnival, since their targets reuse the most and look the most different from the real range.
 
 ## Later
-- [ ] Bullseye (indoor lane, paper target on a carrier), Clay Pigeons, Quick Draw.
 - [ ] Controller aiming (Studio Pad Kit), as in Steel Badge.
-- [ ] Grass tufts read as dashes when seen close up (only from QA close-up cameras, not the player's view).
+- [x] Grass tufts read as dashes: the grass picture had lost its transparency. Fixed in 0.3.0 (`tools/fix_leaf_alpha.py`); the live 0.2.0 still has it.

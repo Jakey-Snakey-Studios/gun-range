@@ -1,5 +1,14 @@
 # Gun Range Changelog
 
+## 0.3.0 The Full Range (23 Dec 2026, Test Page Only)
+- **Ranges.** Six ranges, three levels each: Steel Plates (rack and gongs, dueling tree, Texas star), Plinking (cans, bottles, pyramid and swinging bottles), Bullseye (7 m, 11 m, retreating target), Pop-Ups (tan to shoot, white to spare, a runner on a rail), Clay Pigeons (singles, crossers, doubles, with a shotgun) and Quick Draw (one, three and five cards). All open from the start, medal for each.
+- **Places.** Outdoor bay rebuilt; new indoor lane; new trap field.
+- **Sound.** 104 recorded sounds, 3 to 6 takes of each shot and hit. Outdoor and indoor echoes come from real gunshot decays. Steel rings after the bullet's flight and the sound's return. Birds and air drop away after a shot and come back. Other shooters fire on the far lanes.
+- **Bullseye** punches real holes in the paper and the target rides home so you can read your group.
+- **Fixes.** The muzzle flash drew its whole 16-frame sheet; now one frame per shot. Grass and brush had lost their transparency and were almost invisible.
+- **Code.** Split into core, audio, venues, courses and main. `tools/qa/play.mjs` plays any level headless; `ALL=1` runs all 18.
+- **Not checked:** by ear, with a real light gun, or on a phone or iPad.
+
 ## 0.2.0 (23 Dec 2026) New Menus And HUD (Live)
 Design pass on every screen. Went live on 23 Dec 2026; `index.src.html` is rebuilt to match.
 - **Look.** Every menu is a painted steel range sign bolted up at the left, with the real range beside it.
