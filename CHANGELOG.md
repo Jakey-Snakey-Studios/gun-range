@@ -1,12 +1,13 @@
 # Gun Range Changelog
 
-## 0.2.0 (23 Dec 2026) New Menus And HUD (Test Page)
-Design pass on every screen, on `next/` only. The live game is unchanged.
+## 0.2.0 (23 Dec 2026) New Menus And HUD (Live)
+Design pass on every screen. Went live on 23 Dec 2026; `index.src.html` is rebuilt to match.
 - **Look.** Every menu is a painted steel range sign bolted up at the left, with the real range beside it.
 - **Title.** One Start button, the medal times and your best. The five zones that don't exist yet are one Coming Soon line instead of five locked cards.
 - **HUD.** The clock is the biggest thing on screen, the dots under it are the targets, and a clear Reload sign shows when the gun is empty.
 - **Results.** Your time, then the medal, then how far off the next one you were.
 - How To Play, Settings, What's New and Credits each have their own screen, over the title and over the pause screen.
+- The title and its buttons fit in a short browser window.
 - Arrow keys, Enter and Esc work in every menu (`jss-menu.js`).
 - A controller works in the menus.
 

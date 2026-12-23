@@ -5,8 +5,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { HANDHELD, PHONE, fitModels } from './lowmem.js';
 
-export const VERSION = '0.1.4';
+export const VERSION = '0.2.0';
 const CHANGES = [
+  ['0.2.0 New Menus And HUD', ['Every menu is now a painted range sign, with the real range in view beside it.', 'The medal times and your best time are on the title screen.', 'How To Play and Credits have their own screens, and Settings opens from the pause screen too.', 'A clear Reload sign when the gun is empty.', 'The dots under the clock are the targets: white while they stand, dark when they are down.', 'The HUD grows with your screen. Arrow keys, Enter and a controller work in every menu.']],
   ['0.1.4 Phone And iPad', ['Phones and iPads load smaller pictures and shadows, so the game should no longer run out of memory and close.', 'PC graphics are unchanged, and a touchscreen PC now counts as a PC.']],
   ['0.1.3', ['The pointer stays visible on menus; it hides only in play once a controller or light gun is used.']],
   ['0.1.2 Reload Button', ['A big Reload button bottom right and a Pause button top left on phones and tablets.', 'Reloading a full magazine now says Already Full instead of doing nothing.', 'The game checks for a newer version when it opens and updates itself.']],
@@ -298,7 +299,7 @@ addEventListener('pointerdown', e => {
   if (e.target.closest && e.target.closest('#tPause')) { if (G.state === 'play' || G.state === 'stand') pause(); return }
   unlock(); if (G.bot && e.isTrusted && !SHOWCASE) stopBot();
   AIM.x = e.clientX; AIM.y = e.clientY; AIM.out = edge(e.clientX, e.clientY);
-  if (G.state === 'done' && G.shootReset && e.button === 0 && !e.target.closest('.btn')) { again(); return }
+  if (G.state === 'done' && G.shootReset && e.button === 0 && !e.target.closest('.btn')) { if (!document.querySelector('.sheet.on') && G.t - G.doneAt > 1.8) again(); return }
   if (inMenu()) return;
   const ar = $('ammo').getBoundingClientRect();   /* 0.1.1: tapping the rounds (top right) reloads, for phones and tablets */
   if (e.button === 2 || AIM.out || (e.clientX >= ar.left - 30 && e.clientY <= ar.bottom + 30)) { startReload(); return }
@@ -307,7 +308,7 @@ addEventListener('pointerdown', e => {
 document.addEventListener('mouseleave', () => { AIM.out = true });
 addEventListener('contextmenu', e => e.preventDefault()); addEventListener('auxclick', e => e.preventDefault());
 addEventListener('keydown', e => {
-  if (e.repeat) return; const k = e.key.toLowerCase(); unlock();
+  if (e.repeat) return; const k = e.key.toLowerCase(); unlock(); if ((k === 'escape' || k === 'p') && sheet()) return;
   if (k === 'b') { setBorder(!OPT.border); return }
   if (k === 'escape' || k === 'p') { if (G.state === 'play' || G.state === 'stand') G.paused ? resume() : pause(); return }
   if ((k === 'r' || k === ' ') && !inMenu()) { e.preventDefault(); startReload() }
@@ -337,12 +338,12 @@ const medalOf = (t, goals) => t <= goals[0] ? 'gold' : t <= goals[1] ? 'silver' 
 const MEDAL_NAME = { gold: 'Gold', silver: 'Silver', bronze: 'Bronze', none: 'No Medal' };
 function buildMenus() {
   const best = store.get('best.plates', null);
-  $('zones').innerHTML = ZONES.map(z => `<div class="zone ${z.ready ? 'ready' : 'locked'}" data-z="${z.id}"><span class="st">${z.ready ? 'Open' : 'Coming Soon'}</span><h3>${z.name}</h3><p>${z.sub}</p>${z.ready && best ? `<span class="medal m-${medalOf(best, z.goals)}">${fmt(best)} S</span>` : ''}</div>`).join('');
-  document.querySelectorAll('.zone.ready').forEach(el => el.onclick = () => { unlock(); start() });
+  $('medals').innerHTML = ['gold', 'silver', 'bronze'].map((m, i) => `<div class="pl p-${m}"><b>${fmt(Z.goals[i])}</b>${MEDAL_NAME[m]}</div>`).join('') + (best ? `<div class="yb">Your Best<b>${fmt(best)}</b></div>` : '');
+  $('zones').innerHTML = '<b>Coming Soon:</b> ' + ZONES.filter(z => !z.ready).map(z => z.name).join(', ');
   $('ver').textContent = 'Version ' + VERSION; $('chgList').innerHTML = CHANGES.map(([h, l]) => `<h4>${h}</h4>` + l.map(x => `<div>${x}</div>`).join('')).join('');
   if (!$('pips').children.length) $('pips').innerHTML = TARGETS.map(() => '<i></i>').join('');
   $('rounds').innerHTML = Array.from({ length: MAG }, () => '<i></i>').join('');
-  $('tBest').textContent = best ? 'Best ' + fmt(best) : 'Best --';
+  $('tBest').textContent = best ? 'Best ' + fmt(best) : '';
 }
 const screen = id => { window.jssCursor && jssCursor.play(id == null); for (const s of ['title', 'res', 'pause', 'settings', 'changes']) $(s).classList.toggle('on', s === id) };
 const hud = on => $('hud').classList.toggle('on', on);
@@ -361,7 +362,7 @@ function showResults() {
   $('rTime').textContent = fmt(t); const mb = $('rMedal'); mb.textContent = MEDAL_NAME[med]; mb.className = 'medalBadge m-' + med;
   $('rShots').textContent = G.shots; $('rHits').textContent = G.hits; $('rAcc').textContent = Math.round(100 * G.hits / Math.max(1, G.shots)) + '%';
   $('rBest').textContent = fmt(nb && !G.bot ? t : best ?? t); $('rNew').classList.toggle('hide', !(nb && !G.bot && best != null));
-  $('rGoals').textContent = `Gold ${fmt(Z.goals[0])} · Silver ${fmt(Z.goals[1])} · Bronze ${fmt(Z.goals[2])} · Shoot The Range To Go Again`;
+  const up = { none: [2, 'Bronze'], bronze: [1, 'Silver'], silver: [0, 'Gold'] }[med]; $('rGoals').textContent = (up ? `${fmt(t - Z.goals[up[0]])} seconds off ${up[1]}. ` : '') + 'Shoot anywhere to go again.';
   screen('res'); G.shootReset = true; buildMenus(); post(`Cleared In ${fmt(t)} Seconds · ${MEDAL_NAME[med]}`);
   if (G.bot) setTimeout(() => { if (G.bot && G.state === 'done') again() }, 3200);
 }
@@ -470,8 +471,12 @@ $('bZones').onclick = () => toTitle();
 $('bResume').onclick = () => resume();
 $('bRestart').onclick = () => { G.paused = false; start() };
 $('bQuit').onclick = () => toTitle();
-$('bSet').onclick = () => screen('settings'); $('bSetDone').onclick = () => screen('title');
-$('bChg').onclick = () => screen('changes'); $('bChgDone').onclick = () => screen('title');
+/* sheets open over the title or the pause screen; Back or Esc closes the one on top */
+function sheet() { const s = document.querySelector('.sheet.on'); if (!s) return false; s.classList.remove('on'); return true }
+window.__sheet = sheet; const openS = id => () => { sheet(); $(id).classList.add('on'); const c = $(id).querySelector('.chg'); if (c) c.scrollTop = 0 };
+$('bSet').onclick = $('bPSet').onclick = openS('settings'); $('bHow').onclick = $('bPHow').onclick = openS('how'); $('bChg').onclick = openS('changes'); $('bCred').onclick = openS('cred');
+document.querySelectorAll('[data-back]').forEach(b => b.onclick = sheet);
+if (TOUCHY) { $('hPau').textContent = 'Tap Pause at the top left.'; $('rtH').textContent = 'Tap The Reload Button'; $('hAim').textContent = 'Tap to shoot.'; $('hRel').textContent = 'Tap the Reload button or the rounds at the top right.' }
 $('oBorder').onclick = () => setBorder(!OPT.border);
 $('oBw').onclick = () => setBw(OPT.bw >= 5 ? 2 : OPT.bw + 1);
 $('oXh').onclick = () => { OPT.xh = !OPT.xh; store.set('xh', OPT.xh); $('oXh').textContent = OPT.xh ? 'On' : 'Off' };

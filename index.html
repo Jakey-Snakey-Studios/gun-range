@@ -61,147 +61,157 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #xh svg{width:100%;height:100%;overflow:visible}
 #xh .r{fill:none;stroke:#fff;stroke-width:2;opacity:.95}#xh .s{fill:none;stroke:rgba(0,0,0,.55);stroke-width:4}
 #xh .d{fill:var(--or)}
+html.touch body:has(.screen.on) #xh{display:none}
 #xh.hit .r{stroke:var(--or2)}#xh.out{opacity:.35}
 /* Sinden border */
 #border{position:fixed;inset:0;border:var(--bw) solid #fff;pointer-events:none;z-index:70;display:none}
 html.border #border{display:block}
 html.border .safe{padding:calc(var(--bw) + 14px)}
-/* HUD */
+/* 0.2.0: menus are painted range signs: off-white steel, black stencil, safety orange, four bolts. --u is 16 px at 1080p and grows with the screen */
+:root{--u:clamp(11px,1.481vh,40px);--paint:#ece6da;--oro:#c8420a;--dk:#1b1a15}
+/* HUD: white figures with a dark edge, no plates, so nothing hides a target */
 #hud{position:fixed;inset:0;pointer-events:none;z-index:20;opacity:0;transition:opacity .35s}
 #hud.on{opacity:1}
-.safe{position:absolute;inset:0;padding:22px 30px}
-#zoneTag{position:absolute;left:30px;top:22px}
-html.border #zoneTag{left:calc(var(--bw) + 22px);top:calc(var(--bw) + 16px)}
-#zoneTag h2{font-family:var(--fh);font-size:34px;letter-spacing:1px;line-height:1;color:var(--steel);text-shadow:0 2px 0 rgba(0,0,0,.45)}
-#zoneTag p{font-size:16px;letter-spacing:.5px;color:#d8cfbd;margin-top:4px;text-shadow:0 1px 2px rgba(0,0,0,.8)}
-#timer{position:absolute;left:50%;top:18px;transform:translateX(-50%);text-align:center}
-html.border #timer{top:calc(var(--bw) + 12px)}
-#timer b{display:block;font-family:var(--fb);font-weight:700;font-size:58px;line-height:1;letter-spacing:1px;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 3px 0 rgba(0,0,0,.4),0 0 18px rgba(0,0,0,.35)}
-#timer span{font-size:15px;letter-spacing:2px;color:#e9dcc4;text-shadow:0 1px 2px rgba(0,0,0,.9)}
-#pips{display:flex;gap:6px;justify-content:center;margin-top:6px}
-#pips i{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.85);background:rgba(0,0,0,.25)}
-#pips i.on{background:var(--or);border-color:var(--or2)}
-#ammo{position:absolute;right:30px;top:22px;text-align:right}
-html.border #ammo{right:calc(var(--bw) + 22px);top:calc(var(--bw) + 16px)}
-#rounds{display:flex;gap:5px;justify-content:flex-end;height:42px;align-items:flex-end}
-#rounds i{width:11px;height:38px;border-radius:5px 5px 2px 2px;background:linear-gradient(90deg,#8a5a1c,#e9b85a 45%,#fff0c0 55%,#b07a2a);box-shadow:0 2px 0 rgba(0,0,0,.4);transition:opacity .1s,transform .1s}
-#rounds i.spent{opacity:.18;transform:translateY(4px)}
-#ammo p{font-size:15px;letter-spacing:1px;margin-top:6px;color:#e9dcc4;text-shadow:0 1px 2px rgba(0,0,0,.9)}
-#prompt{position:absolute;left:50%;bottom:16%;transform:translateX(-50%);font-family:var(--fh);font-size:46px;letter-spacing:2px;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.45),0 0 24px rgba(0,0,0,.4);opacity:0;transition:opacity .15s;white-space:nowrap}
-#prompt.on{opacity:1}#prompt.or{color:var(--or)}
-#reloadTip{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);font-weight:700;font-size:22px;letter-spacing:2px;color:var(--or);text-shadow:0 2px 0 rgba(0,0,0,.6);opacity:0;transition:opacity .15s}
-#reloadTip.on{opacity:1;animation:blink .5s steps(2) infinite}
-@keyframes blink{50%{opacity:.35}}
-/* screens */
-.screen{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center}
-.screen.on{display:flex}
-#title{background:linear-gradient(90deg,rgba(14,13,10,.9) 0%,rgba(14,13,10,.62) 46%,rgba(14,13,10,0) 78%)}
-#title .col{position:absolute;left:7vw;top:50%;transform:translateY(-50%);width:min(620px,52vw)}
-.logo{font-family:var(--fh);font-size:clamp(64px,8.6vw,138px);line-height:.86;color:var(--steel);letter-spacing:1px;text-shadow:0 5px 0 rgba(0,0,0,.4)}
-.logo em{font-style:normal;color:var(--or)}
-.tagline{font-size:20px;letter-spacing:3px;color:#d9cdb5;margin:14px 0 26px;padding-left:4px;border-left:4px solid var(--or);padding:2px 0 2px 12px}
-#zones{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.zone{position:relative;background:rgba(31,30,24,.88);border:2px solid rgba(236,230,218,.16);padding:12px 12px 11px;min-height:92px;transition:border-color .12s,transform .12s;pointer-events:auto}
-.zone h3{font-family:var(--fh);font-size:22px;letter-spacing:.5px;color:var(--steel);line-height:1.05}
-.zone p{font-size:14px;color:#b9ae98;margin-top:5px;letter-spacing:.3px}
-.zone .st{position:absolute;right:10px;top:10px;font-weight:700;font-size:12px;letter-spacing:1.5px;color:#8f8673}
-.zone.ready{border-color:rgba(255,107,26,.55)}.zone.ready .st{color:var(--or)}
-.zone.ready:hover,.zone.ready.ph{border-color:var(--or);transform:translateY(-2px)}
-.zone.locked{opacity:.55}
-.zone .medal{position:absolute;right:10px;bottom:9px;font-weight:700;font-size:13px;letter-spacing:1px}
-.row{display:flex;gap:10px;margin-top:16px}
-.btn{pointer-events:auto;font-family:var(--fb);font-weight:700;font-size:20px;letter-spacing:2px;color:var(--ink);background:var(--steel);border:0;padding:12px 22px;transition:background .12s,transform .12s}
-.btn:hover,.btn.ph{background:#fff;transform:translateY(-2px)}
-.btn.go{background:var(--or);color:#1a0d04}.btn.go:hover,.btn.go.ph{background:#ff8a45}
-.btn.ghost{background:rgba(236,230,218,.12);color:var(--steel)}.btn.ghost:hover{background:rgba(236,230,218,.24)}
-.foot{position:absolute;left:7vw;bottom:24px;font-size:14px;color:#9b917c;letter-spacing:1px}
-html.border .foot{bottom:calc(var(--bw) + 16px)}
+body:has(.screen.on) #hud{opacity:0}
+.safe{position:absolute;inset:0}
+#hud{--e:calc(1.7*var(--u));text-shadow:0 0 3px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.65)}html.border #hud{--e:calc(var(--bw) + 1.2*var(--u))}
+#zoneTag{position:absolute;left:max(var(--e),env(safe-area-inset-left));top:max(var(--e),env(safe-area-inset-top))}
+#zoneTag h2{font-family:var(--fh);font-weight:400;font-size:calc(2.2*var(--u));line-height:1;color:#fff}
+#zoneTag p{font-weight:700;font-size:calc(1.2*var(--u));color:#fff;margin-top:calc(.35*var(--u))}
+#timer{position:absolute;left:50%;top:max(var(--e),env(safe-area-inset-top));transform:translateX(-50%);text-align:center}
+#timer b{display:block;font-weight:700;font-size:calc(4.6*var(--u));line-height:.9;color:#fff;font-variant-numeric:tabular-nums}
+#timer span{display:block;font-weight:700;font-size:calc(1.3*var(--u));color:#ffd9a8;margin-top:calc(.4*var(--u));font-variant-numeric:tabular-nums}#timer span:empty{display:none}
+/* the pips are the plates: white while they stand, dark when they fall */
+#pips{display:flex;gap:calc(.4*var(--u));justify-content:center;margin-top:calc(.6*var(--u))}
+#pips i{width:calc(1.15*var(--u));height:calc(1.15*var(--u));border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(20,19,15,.75);transition:background .1s}
+#pips i.on{background:rgba(20,19,15,.55);box-shadow:0 0 0 2px var(--or)}
+#ammo{position:absolute;right:max(var(--e),env(safe-area-inset-right));top:max(var(--e),env(safe-area-inset-top));text-align:right}
+#rounds{display:flex;gap:calc(.35*var(--u));justify-content:flex-end}
+#rounds i{width:calc(.9*var(--u));height:calc(3*var(--u));clip-path:polygon(50% 0,80% 7%,100% 26%,100% 89%,88% 89%,88% 93%,100% 93%,100% 100%,0 100%,0 93%,12% 93%,12% 89%,0 89%,0 26%,20% 7%);background:linear-gradient(180deg,#b9763e 0 30%,transparent 30%),linear-gradient(90deg,#8a5a1c,#e9b85a 40%,#fff0c0 54%,#a26c20);transition:opacity .1s}
+#rounds i.spent{background:#14130f;opacity:.55}
+#ammo p{font-weight:700;font-size:calc(1.2*var(--u));margin-top:calc(.5*var(--u));color:#fff}
+#prompt{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%);font-family:var(--fh);font-size:clamp(36px,calc(5.4*var(--u)),190px);line-height:1;color:#fff;opacity:0;transition:opacity .12s;white-space:nowrap}
+#prompt.on{opacity:1}#prompt.or{color:#ff8a3a}
+#reloadTip{position:absolute;left:50%;top:63%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;text-shadow:none;color:var(--dk);background:var(--or);padding:calc(.8*var(--u)) calc(2.6*var(--u)) calc(.9*var(--u));opacity:0;transition:opacity .1s}
+#reloadTip b{display:block;font-family:var(--fh);font-weight:400;font-size:calc(3.2*var(--u));line-height:1}#reloadTip span{display:block;font-weight:700;font-size:calc(1.4*var(--u));line-height:1.2;margin-top:calc(.3*var(--u))}
+#reloadTip.on{opacity:1}#reloadTip.on b{animation:blink .6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.4}}
+/* ---------- signs ---------- */
+.screen{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(14,13,10,.38)}
+.screen.on{display:flex}body:has(.sheet.on) .screen:not(.sheet){visibility:hidden}.sheet{z-index:45}
+#title{justify-content:flex-start;padding-left:max(5vw,env(safe-area-inset-left));background:linear-gradient(90deg,rgba(14,13,10,.45),rgba(14,13,10,0) 65%)}
+.sign{--b:radial-gradient(circle at 42% 38%,#d8d2c4 0 18%,#8d8778 34%,#4b473c 46%,rgba(0,0,0,.25) 50%,transparent 54%);position:relative;color:var(--dk);background:var(--b) calc(.9*var(--u)) calc(.9*var(--u))/calc(1.5*var(--u)) calc(1.5*var(--u)) no-repeat,var(--b) calc(100% - .9*var(--u)) calc(.9*var(--u))/calc(1.5*var(--u)) calc(1.5*var(--u)) no-repeat,var(--b) calc(.9*var(--u)) calc(100% - .9*var(--u))/calc(1.5*var(--u)) calc(1.5*var(--u)) no-repeat,var(--b) calc(100% - .9*var(--u)) calc(100% - .9*var(--u))/calc(1.5*var(--u)) calc(1.5*var(--u)) no-repeat,linear-gradient(165deg,rgba(240,236,226,.72),rgba(214,207,192,.62)),url(assets/tex/SteelWhite_c.webp) center/calc(48*var(--u)),var(--paint);border-radius:calc(.5*var(--u));box-shadow:inset 0 0 0 1px rgba(255,255,255,.6),inset 0 -2px 0 rgba(60,52,36,.4),0 calc(1.4*var(--u)) calc(3*var(--u)) rgba(0,0,0,.5);padding:calc(3*var(--u)) calc(4*var(--u));width:calc(46*var(--u));max-width:92vw;max-height:95vh;max-height:95dvh;display:flex;flex-direction:column}
+.logo{font-family:var(--fh);font-weight:400;font-size:calc(10*var(--u));line-height:.84;color:var(--dk)}.logo em{font-style:normal;color:var(--oro)}
+.tagline{font-weight:700;font-size:calc(1.6*var(--u));color:#4a4639;margin:calc(1.1*var(--u)) 0 calc(2*var(--u))}
+.sign h2{font-family:var(--fh);font-weight:400;font-size:calc(4*var(--u));line-height:1;margin-bottom:calc(1.2*var(--u))}
+.btn{pointer-events:auto;font-family:var(--fb);font-weight:700;font-size:calc(1.6*var(--u));line-height:1;color:var(--paint);background:#35322a;border:0;border-radius:calc(.25*var(--u));min-height:max(46px,calc(3.5*var(--u)));padding:0 calc(1.7*var(--u));cursor:pointer;white-space:nowrap;transition-property:background-color,color,scale;transition-duration:.1s}
+.btn.go{background:var(--or);color:#1a0d04;font-family:var(--fh);font-weight:400;font-size:calc(2.5*var(--u));min-height:calc(5.2*var(--u));padding:0 calc(2.6*var(--u))}
+.btn:hover,.btn.ph,.btn.padf,.btn:focus-visible{background:#ffb35e;color:#1a0d04;outline:3px solid #1b1a15;outline-offset:2px}.btn:active{scale:.98}
+.row{display:flex;flex-wrap:wrap;gap:calc(.9*var(--u));margin-top:calc(1.7*var(--u));align-items:center}
+/* the open range: name and distance, the medal times as three painted plates, then the way in */
+.lane h3{font-family:var(--fh);font-weight:400;font-size:calc(2.9*var(--u));line-height:1}.lane p{font-weight:700;font-size:calc(1.4*var(--u));color:#4a4639;margin-top:calc(.4*var(--u))}
+.plates{display:flex;gap:calc(1.3*var(--u));margin-top:calc(1.4*var(--u));align-items:center}
+.pl{width:calc(6.6*var(--u));height:calc(6.6*var(--u));border-radius:50%;display:grid;place-content:center;text-align:center;font-weight:700;font-size:calc(1.15*var(--u));line-height:1.15;color:#221c0c;box-shadow:inset 0 0 0 calc(.28*var(--u)) rgba(27,26,21,.75),0 calc(.35*var(--u)) calc(.6*var(--u)) rgba(40,34,20,.4)}.pl b{display:block;font-size:calc(1.9*var(--u));line-height:1;font-variant-numeric:tabular-nums}
+.p-gold{background:linear-gradient(150deg,#ffe08a,#e0a92c)}.p-silver{background:linear-gradient(150deg,#fbfcfd,#aab4bd)}.p-bronze{background:linear-gradient(150deg,#eeb37e,#bd7434)}.p-none{background:linear-gradient(150deg,#d8d2c4,#a29b8a)}
+.yb{margin-left:calc(.8*var(--u));font-weight:700;font-size:calc(1.3*var(--u));color:#4a4639}.yb b{display:block;font-size:calc(3*var(--u));line-height:1;color:var(--dk);font-variant-numeric:tabular-nums}
+.nav{margin-top:calc(.9*var(--u));gap:calc(.6*var(--u));flex-wrap:nowrap}.nav .btn{font-size:calc(1.5*var(--u));padding:0 calc(1.15*var(--u))}
+.soon{font-weight:700;font-size:calc(1.35*var(--u));line-height:1.45;color:#4a4639;border-top:2px solid rgba(27,26,21,.3);margin-top:calc(1.9*var(--u));padding-top:calc(1*var(--u));text-wrap:pretty}.soon b{color:var(--dk)}
+#ver{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));font-weight:700;font-size:14px;color:#fff;text-shadow:0 0 4px #000}
 /* results */
-#res{background:rgba(10,10,8,.35)}
-.card{background:var(--panel);border-top:5px solid var(--or);padding:26px 34px 24px;min-width:520px;box-shadow:0 18px 60px rgba(0,0,0,.5)}
-.card h2{font-family:var(--fh);font-size:44px;line-height:1;color:var(--steel)}
-.card .sub{font-size:16px;letter-spacing:2px;color:#cbbf9f;margin-top:4px}
-.big{display:flex;align-items:flex-end;gap:22px;margin:18px 0 10px}
-.big b{font-weight:700;font-size:84px;line-height:.9;color:#fff;font-variant-numeric:tabular-nums}
-.medalBadge{font-family:var(--fh);font-size:30px;padding:6px 14px 4px;border:3px solid currentColor;line-height:1;margin-bottom:6px}
-.m-gold{color:#f2c14e}.m-silver{color:#d7dde3}.m-bronze{color:#d08a4c}.m-none{color:#8f8673}
-.stats{display:grid;grid-template-columns:repeat(4,auto);gap:4px 26px;font-size:16px;letter-spacing:1px;color:#cbbf9f;margin-top:6px}
-.stats b{display:block;font-size:30px;color:var(--steel);font-weight:700;font-variant-numeric:tabular-nums}
-.goals{font-size:14px;color:#9b917c;letter-spacing:1px;margin-top:12px}
-.newbest{color:var(--or);font-weight:700;letter-spacing:2px;font-size:16px;margin-top:8px}
-/* settings / pause / changes */
-.panel{background:var(--panel);border-top:5px solid var(--or);padding:24px 30px;min-width:460px;max-width:620px}
-.panel h2{font-family:var(--fh);font-size:38px;margin-bottom:14px}
-.opt{display:flex;justify-content:space-between;align-items:center;gap:18px;font-size:19px;letter-spacing:1px;padding:8px 0;border-bottom:1px solid rgba(236,230,218,.1)}
-.opt .btn{font-size:16px;padding:8px 14px}
-.chg{max-height:52vh;overflow:auto;font-size:16px;line-height:1.45;color:#d6ccb6}
-.chg h4{font-weight:700;color:var(--or);letter-spacing:1px;margin:10px 0 2px}
-#load{position:fixed;inset:0;z-index:80;background:#14130f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .5s}
+.big{display:flex;align-items:center;justify-content:space-between;gap:calc(2*var(--u))}
+.big b#rTime{font-weight:700;font-size:calc(8.6*var(--u));line-height:.9;font-variant-numeric:tabular-nums}
+.medalBadge{width:calc(10*var(--u));height:calc(10*var(--u));flex:none;border-radius:50%;display:grid;place-content:center;text-align:center;font-family:var(--fh);font-size:calc(2.1*var(--u));line-height:1;color:#221c0c;box-shadow:inset 0 0 0 calc(.4*var(--u)) rgba(27,26,21,.75),0 calc(.5*var(--u)) calc(1*var(--u)) rgba(40,34,20,.45)}
+.m-gold{background:linear-gradient(150deg,#ffe08a,#e0a92c)}.m-silver{background:linear-gradient(150deg,#fbfcfd,#aab4bd)}.m-bronze{background:linear-gradient(150deg,#eeb37e,#bd7434)}.m-none{background:linear-gradient(150deg,#d8d2c4,#a29b8a)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(1*var(--u));font-weight:700;font-size:calc(1.35*var(--u));color:#4a4639;margin-top:calc(1.5*var(--u));border-top:2px solid rgba(27,26,21,.3);padding-top:calc(1.1*var(--u))}
+.stats b{display:block;font-size:calc(2.5*var(--u));line-height:1.1;color:var(--dk);font-variant-numeric:tabular-nums}
+.goals{font-weight:700;font-size:calc(1.35*var(--u));line-height:1.4;color:#4a4639;margin-top:calc(1.2*var(--u))}
+.newbest{color:var(--oro);font-weight:700;font-size:calc(1.7*var(--u));margin-top:calc(.8*var(--u))}
+#pause .sign{width:calc(32*var(--u))}#pause .btn{text-align:left}#pause .row{flex-direction:column;align-items:stretch;margin-top:0}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:calc(1.6*var(--u));padding:calc(.8*var(--u)) 0;border-bottom:2px solid rgba(27,26,21,.22);font-weight:700}.opt b{display:block;font-size:calc(1.75*var(--u));line-height:1.1}.opt span{display:block;font-size:max(14px,calc(1.3*var(--u)));line-height:1.35;color:#4a4639;margin-top:2px}.opt .btn{flex:none;min-width:calc(7*var(--u))}
+.chg{overflow:auto;min-height:0;touch-action:pan-y;overscroll-behavior:contain;padding-right:calc(1*var(--u));font-weight:700;font-size:max(15px,calc(1.4*var(--u)));line-height:1.45;color:#38352b;scrollbar-color:#8d8778 transparent}
+.chg div{margin-bottom:calc(.3*var(--u));max-width:74ch;text-wrap:pretty}.chg h4{font-family:var(--fh);font-weight:400;font-size:calc(1.6*var(--u));color:var(--oro);margin:calc(1.1*var(--u)) 0 calc(.3*var(--u))}.chg h4:first-child{margin-top:0}.chg a{color:var(--oro)}
+.how{display:grid;grid-template-columns:auto 1fr;gap:calc(1.1*var(--u)) calc(1.6*var(--u));align-items:center}.how svg{width:calc(3.8*var(--u));height:calc(3.8*var(--u))}.how b{display:block;font-size:calc(1.75*var(--u));line-height:1.1;color:var(--dk)}.how span{font-size:max(14px,calc(1.35*var(--u)));line-height:1.4}
+#load{position:fixed;inset:0;z-index:80;background:#14130f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(1.6*var(--u));transition:opacity .5s}
 #load.gone{opacity:0;pointer-events:none}
-#load .logo{font-size:84px}
-#lbar{width:340px;height:6px;background:rgba(236,230,218,.12)}#lbar i{display:block;height:100%;width:0;background:var(--or);transition:width .2s}
+#load .logo{font-size:calc(6*var(--u));color:var(--paint)}#load .logo em{color:var(--or)}
+#lbar{width:calc(22*var(--u));height:6px;background:rgba(236,230,218,.16)}#lbar i{display:block;height:100%;width:0;background:var(--or);transition:width .2s}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:15}
-
-@media (max-height:500px){.safe{padding:10px 14px}#zoneTag h2{font-size:22px}#zoneTag p{display:none}#timer b{font-size:36px}#rounds{height:28px}#rounds i{width:8px;height:26px}#ammo p{font-size:12px}#prompt{font-size:30px}#title .col{left:4vw;width:62vw}.logo{font-size:56px}.tagline{font-size:13px;letter-spacing:1px;margin:6px 0 10px}.zone{min-height:0;padding:7px 8px}.zone h3{font-size:16px}.zone p,.zone .st{display:none}.btn{font-size:15px;padding:8px 12px}.row{margin-top:8px}.foot{display:none}.card{min-width:0;padding:14px 20px}.big b{font-size:52px}.card h2{font-size:30px}.stats b{font-size:20px}}
-#tReload,#tPause{display:none;position:absolute;pointer-events:auto;font-family:var(--fb);font-weight:700;letter-spacing:2px;border:0;cursor:none}
-html.touch #tReload,html.touch #tPause{display:block}
-html.touch #ammo p{display:none}
-#tReload{right:24px;bottom:24px;width:150px;height:150px;border-radius:50%;background:rgba(255,107,26,.85);color:#1a0d04;font-size:24px;box-shadow:0 6px 0 rgba(0,0,0,.35)}
-#tReload:active{transform:scale(.94)}
-#tPause{left:24px;top:84px;padding:10px 16px;background:rgba(20,19,15,.75);color:var(--steel);font-size:15px}
-@media (max-height:500px){#tReload{width:96px;height:96px;font-size:17px;right:14px;bottom:14px}#tPause{top:44px;left:14px;font-size:12px;padding:7px 10px}}
+#tReload,#tPause{display:none;position:absolute;pointer-events:auto;font-family:var(--fh);border:0;cursor:pointer;color:#1a0d04}
+html.touch #tReload,html.touch #tPause{display:block}html.touch #ammo p{display:none}
+#tReload{right:max(24px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));width:calc(9.4*var(--u));height:calc(9.4*var(--u));border-radius:50%;background:var(--or);font-size:calc(1.6*var(--u));box-shadow:0 5px 0 rgba(0,0,0,.4)}
+#tReload:active{transform:translateY(3px)}
+#tPause{left:max(var(--e),env(safe-area-inset-left));top:calc(var(--e) + 6*var(--u));min-height:46px;padding:0 18px;background:var(--paint);font-size:max(16px,calc(1.3*var(--u)))}
+@media (max-height:640px){.sign{padding:14px 34px;width:540px;border-radius:6px}#title{padding-left:max(24px,env(safe-area-inset-left))}#title .sign{width:480px}.logo{font-size:58px}#title .logo br{display:none}#title .logo{font-size:52px}.tagline{display:none}.lane{margin-top:8px}.lane h3{font-size:25px}.lane p{font-size:15px;margin-top:1px}.plates{margin-top:8px;gap:10px}.pl{width:60px;height:60px;font-size:13px}.pl b{font-size:17px}.yb{font-size:14px}.yb b{font-size:26px}.row{margin-top:9px;gap:7px}.btn{font-size:15px;min-height:44px;padding:0 13px}.btn.go{font-size:21px;min-height:46px;padding:0 20px}.soon{font-size:13px;line-height:1.3;margin-top:9px;padding-top:6px}.sign h2{font-size:30px;margin-bottom:6px}.big b#rTime{font-size:70px}.medalBadge{width:92px;height:92px;font-size:19px}.stats{font-size:14px;margin-top:8px;padding-top:6px}.stats b{font-size:22px}.goals{font-size:14px;margin-top:6px}.newbest{font-size:16px;margin-top:4px}.opt{padding:4px 0}.opt b,.how b{font-size:17px}.how{gap:5px 14px}.how svg{width:34px;height:34px}.chg h4{font-size:18px}#pause .sign{width:340px}#ver{display:none}#zoneTag p{display:none}#timer span{font-size:14px}#tReload{width:96px;height:96px;font-size:18px}#tPause{top:44px;min-height:44px}#ammo p{font-size:14px}}
+@media (prefers-reduced-motion:reduce){#reloadTip.on b{animation:none}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="flash"></div>
 <div id="hud"><div class="safe">
-  <div id="zoneTag"><h2 id="zName">Steel Plates</h2><p id="zSub">Plate Rack 10 M · Gongs 18 And 24 M</p></div>
-  <div id="timer"><b id="tVal">0.00</b><span id="tBest">Best --</span><div id="pips"></div></div>
-  <div id="ammo"><div id="rounds"></div><p id="ammoTip">Tap Here, Right Click Or R To Reload</p></div>
-  <div id="prompt"></div><div id="reloadTip">Reload</div>
+  <div id="zoneTag"><h2 id="zName">Steel Plates</h2><p id="zSub">Plates At 10 M, Gongs At 18 And 24 M</p></div>
+  <div id="timer"><b id="tVal">0.00</b><span id="tBest"></span><div id="pips"></div></div>
+  <div id="ammo"><div id="rounds"></div><p id="ammoTip">Right Click Or R To Reload</p></div>
+  <div id="prompt"></div><div id="reloadTip"><b>Reload</b><span id="rtH">Pull The Trigger Again Or Shoot Off The Screen</span></div>
   <button id="tReload">Reload</button><button id="tPause">Pause</button>
 </div></div>
 
-<div id="title" class="screen"><div class="col">
-  <div class="logo">Gun<br><em>Range</em></div>
-  <div class="tagline">Six Ranges · One Shot Timer · Beat The Clock</div>
-  <div id="zones"></div>
-  <div class="row"><button class="btn go" id="bPlay">Start Steel Plates</button><button class="btn ghost" id="bSet">Settings</button><button class="btn ghost" id="bChg">Changes</button></div>
-</div><div class="foot" id="foot"><span id="ver"></span> · Light Gun Or Mouse · Trigger Fires · Empty Gun, Right Click, R Or Off Screen Reloads</div></div>
+<div id="title" class="screen"><div class="sign">
+  <h1 class="logo">Gun<br> <em>Range</em></h1>
+  <div class="tagline">Beat The Shot Timer</div>
+  <div class="lane"><h3>Steel Plates</h3><p>Plates At 10 M, Gongs At 18 And 24 M</p></div>
+  <div class="plates" id="medals"></div>
+  <div class="row"><button class="btn go" id="bPlay" data-first>Start</button></div>
+  <div class="row nav"><button class="btn" id="bHow">How To Play</button><button class="btn" id="bSet">Settings</button><button class="btn" id="bChg">What's New</button><button class="btn" id="bCred">Credits</button></div>
+  <p class="soon" id="zones"></p>
+</div><div id="ver"></div></div>
 
-<div id="res" class="screen"><div class="card">
-  <h2 id="rTitle">Steel Plates</h2><div class="sub" id="rSub">Round Complete</div>
+<div id="res" class="screen"><div class="sign">
+  <h2 id="rTitle">Steel Plates Cleared</h2>
   <div class="big"><b id="rTime">0.00</b><div class="medalBadge" id="rMedal">Gold</div></div>
-  <div class="stats"><div>Shots<b id="rShots">0</b></div><div>Hits<b id="rHits">0</b></div><div>Accuracy<b id="rAcc">0%</b></div><div>Best<b id="rBest">--</b></div></div>
   <div class="newbest hide" id="rNew">New Best Time</div>
+  <div class="stats"><div>Shots<b id="rShots">0</b></div><div>Hits<b id="rHits">0</b></div><div>Accuracy<b id="rAcc">0%</b></div><div>Best<b id="rBest">0.00</b></div></div>
   <div class="goals" id="rGoals"></div>
-  <div class="row"><button class="btn go" id="bAgain">Shoot Again</button><button class="btn ghost" id="bZones">Ranges</button></div>
+  <div class="row"><button class="btn go" id="bAgain" data-first>Shoot Again</button><button class="btn" id="bZones">Title Screen</button></div>
 </div></div>
 
-<div id="pause" class="screen"><div class="panel">
+<div id="pause" class="screen"><div class="sign">
   <h2>Paused</h2>
-  <div class="row"><button class="btn go" id="bResume">Resume</button><button class="btn ghost" id="bRestart">Restart</button><button class="btn ghost" id="bQuit">Ranges</button></div>
+  <div class="row"><button class="btn go" id="bResume" data-first>Resume</button><button class="btn" id="bPSet">Settings</button><button class="btn" id="bPHow">How To Play</button><button class="btn" id="bRestart">Restart</button><button class="btn" id="bQuit">Title Screen</button></div>
 </div></div>
 
-<div id="settings" class="screen"><div class="panel">
-  <h2>Settings</h2>
-  <div class="opt">Sinden Border<button class="btn" id="oBorder">Off</button></div>
-  <div class="opt">Border Width<button class="btn" id="oBw">3</button></div>
-  <div class="opt">Sound<button class="btn" id="oVol">100%</button></div>
-  <div class="opt">Crosshair<button class="btn" id="oXh">On</button></div>
-  <div class="row"><button class="btn go" id="bSetDone">Done</button></div>
-  <p class="goals">B toggles the border any time. Light guns: set the gun to absolute mouse, left click trigger, right click off screen.</p>
+<div id="settings" class="screen sheet"><div class="sign">
+  <h2>Settings</h2><div class="chg scroll">
+  <div class="opt"><div><b>Sound</b></div><button class="btn" id="oVol" data-first>100%</button></div>
+  <div class="opt"><div><b>Crosshair</b><span>Turn it off to aim with a light gun's own sights.</span></div><button class="btn" id="oXh">On</button></div>
+  <div class="opt"><div><b>Light Gun Border</b><span>A white frame for guns that track the screen by camera, such as Sinden. B turns it on and off.</span></div><button class="btn" id="oBorder">Off</button></div>
+  <div class="opt"><div><b>Border Width</b></div><button class="btn" id="oBw">3</button></div></div>
+  <div class="row"><button class="btn" data-back id="bSetDone">Back</button></div>
 </div></div>
 
-<div id="changes" class="screen"><div class="panel"><h2>Changes</h2><div class="chg" id="chgList"></div><div class="row"><button class="btn go" id="bChgDone">Done</button></div></div></div>
+<div id="how" class="screen sheet"><div class="sign"><h2>How To Play</h2><div class="chg scroll"><div class="how">
+  <svg viewBox="0 0 48 48" fill="none" stroke="#c8420a" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M24 5a19 19 0 1 0 .1 0M24 13v11l8 5M19 2h10"/></svg><div><b>Wait For The Beep</b><span>The clock starts when it sounds and stops when the last plate is down.</span></div>
+  <svg viewBox="0 0 48 48" fill="none" stroke="#c8420a" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="13"/><path d="M24 4v12M24 32v12M4 24h12M32 24h12"/></svg><div><b>Knock Down The Plates, Ring The Gongs</b><span id="hAim">Mouse or light gun. One pull, one shot.</span></div>
+  <svg viewBox="0 0 48 48" fill="none" stroke="#c8420a" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 8h29v23H4zM12 39h13M44 16l-9 6 9 6M35 22h9"/></svg><div><b>Reload</b><span id="hRel">Shoot off the screen, right click or press R. An empty gun reloads when you pull the trigger.</span></div>
+  <svg viewBox="0 0 48 48" fill="none" stroke="#c8420a" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="7" y="10" width="34" height="28" rx="3"/><path d="M19 18v12M29 18v12"/></svg><div><b>Pause</b><span id="hPau">Esc or P.</span></div>
+</div></div><div class="row"><button class="btn" data-back data-first>Back</button></div></div></div>
+
+<div id="changes" class="screen sheet"><div class="sign"><h2>What's New</h2><div class="chg scroll" id="chgList"></div><div class="row"><button class="btn" data-back data-first id="bChgDone">Back</button></div></div></div>
+<div id="cred" class="screen sheet"><div class="sign"><h2>Credits</h2><div class="chg scroll">
+  <h4>Hands And Pistol</h4><div>"FPS pistol animations" by Cransh, from Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted for the game</div>
+  <h4>Sky, Props And Surfaces</h4><div>Poly Haven, ambientCG and Kenney, CC0</div>
+  <h4>Sound</h4><div>Sonniss GDC Game Audio Bundles: Pole Position, Justsoundeffects, Rescopic Sound and others</div>
+  <h4>Typefaces</h4><div>Saira Stencil One and Barlow Semi Condensed, SIL Open Font License</div>
+  <h4>Code</h4><div>three.js, MIT licence. Game by Jakey Snakey Studios. <a href="CREDITS.md" target="_blank" rel="noopener">All Credits</a></div>
+</div><div class="row"><button class="btn" data-back data-first>Back</button></div></div></div>
+<script>window.JSS_MENU={playing:function(){return !document.querySelector('.screen.on')},back:function(){return window.__sheet?__sheet():false}};window.JSS_PAD={playing:window.JSS_MENU.playing,back:window.JSS_MENU.back}</script><script src="jss-menu.js?v=0.2.0"></script>
 
 <div id="load"><div class="logo">Gun <em>Range</em></div><div id="lbar"><i></i></div></div>
 <div id="border"></div>
 <div id="xh"><svg viewBox="-22 -22 44 44"><circle class="s" r="13"/><circle class="r" r="13"/><path class="s" d="M-21 0h7M14 0h7M0 -21v7M0 14v7"/><path class="r" d="M-21 0h7M14 0h7M0 -21v7M0 14v7"/><circle class="d" r="2.2"/></svg></div>
 
-<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/","./src/lowmem.js":"./src/lowmem.js?v=0.2.0","./src/main.js":"./src/main.js?v=0.2.0"}}</script>
 <script src="jss-pad.js"></script>
-<script type="module" src="src/main.js?v=0.1.4"></script>
-<script>window.JSS_CFG={slug:'gun-range',title:'#title.on',orient:'landscape',uiSfx:true}</script>
+<script type="module" src="src/main.js?v=0.2.0"></script>
+<script>window.JSS_CFG={slug:'gun-range',title:'#title.on',orient:'landscape',uiSfx:true,uiIn:'.screen'}</script>
 <!-- JSS-SHELL v2 (Jakey Snakey Studios, Dec 9 2026). The same block in every studio game; only JSS_CFG changes.
      1) Showcase chip: always top-right, title screen only, studio site only.
      2) Turn card: shows the instant the phone is the wrong way round, stays up until the screen has finished
