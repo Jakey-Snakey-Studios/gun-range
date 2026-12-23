@@ -1,11 +1,13 @@
 // Gun Range: a light-gun range game. This file: input, guns in hand, the round flow, HUD, menus and the bot.
 import { THREE, HANDHELD, $, Q, rnd, clamp, pick, store, R, cam, glb, img, loaded, fxInit, FX, stepFX, clearFX, spark, puff, chips } from './core.js';
 import { loadProps, buildBay, buildLane, buildField } from './venues.js';
+import { loadToys, buildArena, toyGuns } from './arena.js';
 import { COURSES, warm, prewarm, warmMarks } from './courses.js';
 import { AU, audioInit, unlock, play, at, gunshot, reloadSound, setVol, setVenue, stepFar } from './audio.js';
 
-export const VERSION = '0.3.0';
+export const VERSION = '0.4.0';
 const CHANGES = [
+  ['0.4.0 The First Themed Stage', ['A foam blaster arena with four levels: bullseyes, monsters, a turning wheel with flyers, and a giant to finish.', 'Hold the trigger to keep firing. There is no reloading on this stage.', 'Shoot a floating blaster to use it: Rapid fires faster, Spread fires five darts at once.', 'Hits close together build a multiplier up to five times.', 'Fill the ten dots before time runs out for a Bonus Round.', 'Pick A Range now has two pages: Real Range and Themed Stages.']],
   ['0.3.0 The Full Range', ['Six ranges with three levels each: Steel Plates, Plinking, Bullseye, Pop-Ups, Clay Pigeons and Quick Draw. Everything is open from the start.', 'Three places to shoot: the outdoor bay, a new indoor lane and a new trap field.', 'New steel: a dueling tree, a Texas star that spins as its plates fall, and falling poppers.', 'All new sound: several recorded takes of every shot, separate echoes for outdoors and indoors, brass on the slab, and other shooters on the far lanes.', 'Steel rings after the bullet gets there, so the ping comes back clear of the shot.', 'A shotgun for the clays.', 'The outdoor bay is rebuilt with timber walls, tyres, pines, brush and worn dirt.']],
   ['0.2.0 New Menus And HUD', ['Every menu is now a painted range sign, with the real range in view beside it.', 'The medal times and your best time are on the title screen.', 'How To Play and Credits have their own screens, and Settings opens from the pause screen too.', 'A clear Reload sign when the gun is empty.', 'The dots under the clock are the targets: white while they stand, dark when they are down.', 'The HUD grows with your screen. Arrow keys, Enter and a controller work in every menu.']],
   ['0.1.4 Phone And iPad', ['Phones and iPads load smaller pictures and shadows, so the game should no longer run out of memory and close.', 'PC graphics are unchanged, and a touchscreen PC now counts as a PC.']],
@@ -23,8 +25,8 @@ addEventListener('resize', fit);
 audioInit(store.get('vol', 1));
 
 // ---------- places ----------
-const VEN = {}; let W = null;
-function go(id) { if (W === VEN[id]) return; clearFX(); W = VEN[id]; FX.S = W.S; setVenue(id); if (VM.on) { VM.key.color.set(id === 'lane' ? 0xf4f2ea : 0xfff0d8); VM.key.intensity = id === 'lane' ? 1.7 : 2.6; VM.sky.intensity = id === 'lane' ? 0.75 : 1.35 } }
+const VEN = {}; let W = null; const tone = V => { R.toneMapping = V.tone || THREE.AgXToneMapping; R.toneMappingExposure = V.exp || 1.15 };
+function go(id) { if (W === VEN[id]) return; clearFX(); W = VEN[id]; FX.S = W.S; setVenue(id); tone(W); if (VM.on) { VM.key.color.set(id === 'lane' ? 0xf4f2ea : 0xfff0d8); VM.key.intensity = id === 'lane' ? 1.7 : 2.6; VM.sky.intensity = id === 'lane' ? 0.75 : 1.35 } }
 
 // ---------- viewmodel: "FPS pistol animations" by Cransh and the SPAS-12 by DuqueCD7 (both CC BY 4.0), drawn in their own pass ----------
 const VM = { on: false, S: null, cam: null, hold: null, mx: null, act: {}, flash: null, ft: 0, yaw: 0, pit: 0, kick: 0, shells: [] };
@@ -53,10 +55,11 @@ function stepVM(dt) { const V = VM; if (!V.on) return; V.mx.update(dt);
   V.yaw += (0.02 - nx * 0.06 - V.yaw) * k; V.pit += (ny * 0.05 - V.pit) * k;
   V.hold.rotation.set(V.pit + V.kick * 0.07, V.yaw, -0.04, 'YXZ'); V.hold.position.set(0.028 + nx * 0.01, -0.076 + ny * 0.008 - V.kick * 0.014, V.kick * 0.035);
   if (V.sgHold) { const r = G.rel > 0 && G.gun === 'shotgun' ? Math.sin(clamp(1 - G.rel / RT.shotgun, 0, 1) * Math.PI) ** 0.6 : 0; V.sgHold.rotation.set(0.035 + V.pit * 1.3 + V.kick * 0.13 - r * 0.45, 0.075 + V.yaw * 1.5, -0.05 + r * 0.35, 'YXZ'); V.sgHold.position.set(0.17 + nx * 0.02, -0.14 + ny * 0.012 - r * 0.1, -0.12 + V.kick * 0.06); if (V.sgFlash.visible && V.ft <= dt) V.sgFlash.visible = false; if (V.sgFlash.visible) V.ft -= dt }
+  if (V.foam && G.gun === 'foam') { const rp = G.run && G.run.mode === 'rapid'; V.toyA.visible = !rp; V.toyB.visible = rp; V.foam.rotation.set(0.04 + V.pit * 2.4 + V.kick * 0.09, 0.1 + V.yaw * 2.6, -0.04, 'YXZ'); V.foam.position.set(0.2 + nx * 0.05, -0.205 + ny * 0.03, -0.42 + V.kick * 0.03) }
   if (V.flash.visible && (V.ft -= dt) <= 0) V.flash.visible = false;
   for (let i = V.shells.length - 1; i >= 0; i--) { const s = V.shells[i]; s.t += dt; if (s.smoke) { s.o.position.addScaledVector(s.v, dt); s.o.scale.addScalar(dt * 0.1); s.o.material.opacity = 0.2 * (1 - s.t / 0.7); if (s.t > 0.7) { V.S.remove(s.o); s.o.material.dispose(); V.shells.splice(i, 1) } continue } s.v.y -= 6 * dt; s.o.position.addScaledVector(s.v, dt); s.o.rotation.x += dt * 22; s.o.rotation.z += dt * 9; if (s.t > 0.7) { V.S.remove(s.o); V.shells.splice(i, 1) } }
 }
-function vmFire() { const V = VM; V.kick = 1; if (!V.on) return; vmSmoke(); if (G.gun === 'shotgun') { if (!V.sgHold) return; V.sgFlash.visible = true; cell(V.sgFlash); V.ft = 0.055; V.sgFlash.material.rotation = rnd(0, 6.28); const s = new THREE.Mesh(V.shellG, V.hullM); s.scale.setScalar(2.1); s.position.set(0.02, -0.03, -0.42); V.sgHold.localToWorld(s.position); V.S.add(s); V.shells.push({ o: s, v: new THREE.Vector3(rnd(0.7, 1), rnd(0.6, 0.9), 0.1), t: 0 }); return } if (V.act.fire) { V.act.fire.reset().setEffectiveTimeScale(1.4).play(); if (V.act.idle) V.act.fire.crossFadeFrom(V.act.idle, 0.03, false) }
+function vmFire() { const V = VM; V.kick = 1; if (!V.on || G.gun === 'foam') return; vmSmoke(); if (G.gun === 'shotgun') { if (!V.sgHold) return; V.sgFlash.visible = true; cell(V.sgFlash); V.ft = 0.055; V.sgFlash.material.rotation = rnd(0, 6.28); const s = new THREE.Mesh(V.shellG, V.hullM); s.scale.setScalar(2.1); s.position.set(0.02, -0.03, -0.42); V.sgHold.localToWorld(s.position); V.S.add(s); V.shells.push({ o: s, v: new THREE.Vector3(rnd(0.7, 1), rnd(0.6, 0.9), 0.1), t: 0 }); return } if (V.act.fire) { V.act.fire.reset().setEffectiveTimeScale(1.4).play(); if (V.act.idle) V.act.fire.crossFadeFrom(V.act.idle, 0.03, false) }
   V.flash.visible = true; cell(V.flash); V.ft = 0.045; V.flash.material.rotation = rnd(0, 6.28);
   const s = new THREE.Mesh(V.shellG, V.shellM); s.position.copy(V.eject); V.hold.localToWorld(s.position); V.S.add(s); V.shells.push({ o: s, v: new THREE.Vector3(rnd(0.5, 0.8), rnd(0.7, 1.0), rnd(-0.05, 0.1)), t: 0 }) }
 function vmReload(t) { const V = VM; if (!V.on || !V.act.reload || G.gun === 'shotgun') return; const a = V.act.reload; a.reset().setEffectiveTimeScale(a.getClip().duration / t).play(); a.crossFadeFrom(V.act.fire && V.act.fire.isRunning() ? V.act.fire : V.act.idle, 0.08, false) }
@@ -65,13 +68,16 @@ function vmReload(t) { const V = VM; if (!V.on || !V.act.reload || G.gun === 'sh
 /* the shotgun for the clays: measured, turned so the long axis points downrange, held low on the right */
 function buildShotgun(g) { const V = VM, m = g.scene, h = V.sgHold = new THREE.Group(), i = new THREE.Group(); m.updateMatrixWorld(true); i.add(m); i.rotation.y = SGROT; i.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(i), s = b.getSize(new THREE.Vector3()), k = 0.92 / s.z; i.scale.setScalar(k); i.updateMatrixWorld(true); b.setFromObject(i); const c = b.getCenter(new THREE.Vector3()); i.position.set(-c.x, -b.max.y, -b.max.z); h.add(i); m.traverse(o => { if (o.isMesh) o.frustumCulled = false });
   V.sgFlash = V.flash.clone(); V.sgFlash.material = V.flash.material.clone(); V.sgFlash.position.set(0, -0.035, -0.95); V.sgFlash.scale.setScalar(0.3); V.sgFlash.visible = false; h.add(V.sgFlash); h.visible = false; V.S.add(h); V.hullM = new THREE.MeshStandardMaterial({ color: 0xb3201a, roughness: 0.55 }) }
+/* the toy blasters: recoloured Kenney models, one for each firing mode */
+function buildToys() { const V = VM, q = toyGuns(); if (!q.blaster || !q.repeater) return; V.foam = new THREE.Group(); const one = s => { const o = s.clone(), g = new THREE.Group(); o.rotation.y = Math.PI; g.add(o); g.scale.setScalar(0.092); o.traverse(m => { if (m.isMesh) m.frustumCulled = false }); V.foam.add(g); return g }; V.toyA = one(q.blaster); V.toyB = one(q.repeater); V.foam.visible = false; V.S.add(V.foam) }
 const SGROT = Math.PI;
 /* the flash picture is a 4 by 4 sheet: show one frame of it, a different one each shot */
 const cell = f => { const i = Math.random() * 16 | 0; f.material.map.offset.set((i % 4) * 0.25, (i >> 2) * 0.25) };
 function vmSmoke() { const V = VM, s = new THREE.Sprite(new THREE.SpriteMaterial({ map: FX.smoke, color: 0xcfccc6, transparent: true, opacity: 0.2, depthWrite: false })), sg = G.gun === 'shotgun'; s.position.copy(sg ? V.sgFlash.position : V.muzzle); (sg ? V.sgHold : V.hold).localToWorld(s.position); s.scale.setScalar(0.03); s.material.rotation = rnd(0, 6); V.S.add(s); V.shells.push({ o: s, v: new THREE.Vector3(rnd(-0.03, 0.03), 0.09, -0.12), t: 0, smoke: true }) }
 
 // ---------- input: the cursor is the aim (mouse or light gun). Off screen or right click reloads ----------
-const AIM = { x: innerWidth / 2, y: innerHeight * 0.5, out: false, fresh: false };
+const AIM = { x: innerWidth / 2, y: innerHeight * 0.5, out: false, fresh: false, hold: false };
+addEventListener('pointerup', () => { AIM.hold = false }); addEventListener('pointercancel', () => { AIM.hold = false });
 const XH = $('xh'), EDGE = 6, edge = (x, y) => x <= EDGE || y <= EDGE || x >= innerWidth - 1 - EDGE || y >= innerHeight - 1 - EDGE;
 const PLAY = () => G.state === 'play' || G.state === 'stand', inMenu = () => !PLAY() || G.paused;
 addEventListener('pointermove', e => { if (G.bot && e.isTrusted) return; AIM.x = e.clientX; AIM.y = e.clientY; AIM.out = edge(e.clientX, e.clientY) });
@@ -82,6 +88,7 @@ addEventListener('pointerdown', e => {
   unlock(); if (G.bot && e.isTrusted && !SHOWCASE) stopBot();
   AIM.x = e.clientX; AIM.y = e.clientY; AIM.out = edge(e.clientX, e.clientY);
   if (inMenu()) return;
+  if (G.gun === 'foam') { if (e.button === 0) AIM.fresh = AIM.hold = true; return }
   const ar = $('ammo').getBoundingClientRect();
   if (e.button === 2 || AIM.out || (e.clientX >= ar.left - 30 && e.clientY <= ar.bottom + 30)) { startReload(); return }
   if (e.button === 0) AIM.fresh = true;
@@ -94,7 +101,7 @@ addEventListener('keydown', e => {
   if (k === 'escape' || k === 'p') { if (PLAY()) G.paused ? resume() : pause(); else if (G.state === 'select') toTitle(); return }
   if ((k === 'r' || k === ' ') && !inMenu()) { e.preventDefault(); startReload() }
 });
-addEventListener('blur', () => { if (PLAY() && !G.paused && !G.bot) pause() });
+addEventListener('blur', () => { AIM.hold = false; if (PLAY() && !G.paused && !G.bot) pause() });
 
 // ---------- options ----------
 const OPT = { border: store.get('border', false), bw: store.get('bw', 3), xh: store.get('xh', true) };
@@ -104,7 +111,7 @@ setBorder(OPT.border); setBw(OPT.bw); $('oXh').textContent = OPT.xh ? 'On' : 'Of
 
 // ---------- the game ----------
 const MAG = 8, RT = { pistol: 1.05, shotgun: 1.45 };
-const G = { state: 'title', paused: false, t: 0, shots: 0, hits: 0, mag: MAG, rel: 0, cd: 0, beepAt: 0, bot: false, camKick: 0, hitFlash: 0, ci: 0, li: 0, run: null, gun: 'pistol', flash: 0 };
+const G = { state: 'title', paused: false, t: 0, shots: 0, hits: 0, mag: MAG, rel: 0, cd: 0, beepAt: 0, bot: false, camKick: 0, hitFlash: 0, set: 'real', ci: 0, li: 0, run: null, gun: 'pistol', flash: 0 };
 const C = () => COURSES[G.ci], L = () => C().levels[G.li], pts = c => !!c.points;
 const fmt = (c, v) => pts(c) ? String(Math.round(v)) : v.toFixed(2), better = (c, a, b) => pts(c) ? a > b : a < b;
 const key = (c, l) => `best.${c.id}.${l}`, bestOf = (c, l) => store.get(key(c, l), c.id === 'plates' && l === 0 ? store.get('best.plates', null) : null);
@@ -112,8 +119,9 @@ const medalOf = (c, l, v) => { const g = c.levels[l].goals, ok = q => pts(c) ? v
 const MEDAL_NAME = { gold: 'Gold', silver: 'Silver', bronze: 'Bronze', none: 'No Medal' }, UNIT = c => c.id === 'clays' ? 'Clays' : pts(c) ? 'Points' : c.avg ? 'Second Average' : 'Seconds';
 function buildMenus() {
   $('ver').textContent = 'Version ' + VERSION; $('chgList').innerHTML = CHANGES.map(([h, l]) => `<h4>${h}</h4>` + l.map(x => `<div>${x}</div>`).join('')).join(''); $('rounds').innerHTML = Array.from({ length: MAG }, () => '<i></i>').join('');
-  $('cards').innerHTML = COURSES.map((c, i) => `<div class="card"><div class="ph" style="background-image:url(assets/ui/${c.id}.webp)"></div><h3>${c.name}</h3><p>${c.how}</p><div class="lv">${c.levels.map((l, j) => { const b = bestOf(c, j), m = medalOf(c, j, b) || 'open'; return `<button class="lvb p-${m}" data-c="${i}" data-l="${j}" aria-label="${c.name} Level ${j + 1}"${i + j === 0 ? ' data-first' : ''}><b>${j + 1}</b><span>${b == null ? 'Start' : fmt(c, b)}</span></button>` }).join('')}</div></div>`).join('');
-  $('cards').querySelectorAll('.lvb').forEach(b => { const c = COURSES[b.dataset.c], j = +b.dataset.l; b.onclick = () => { unlock(); begin(+b.dataset.c, j) }; b.onpointerenter = b.onfocus = () => tip(c, j) }); let n = 0, g = 0; for (const c of COURSES) c.levels.forEach((l, j) => { const m = medalOf(c, j, bestOf(c, j)); if (m && m !== 'none') n++; if (m === 'gold') g++ }); $('tally').textContent = `${n} Of 18 Medals, ${g} Gold`; tip(C(), G.li);
+  $('select').classList.toggle('theme', G.set === 'theme'); $('tabR').classList.toggle('on', G.set !== 'theme'); $('tabT').classList.toggle('on', G.set === 'theme');
+  $('cards').innerHTML = COURSES.map((c, i) => (c.set || 'real') !== G.set ? '' : `<div class="card"><div class="ph" style="background-image:url(assets/ui/${c.id}.webp)"></div><h3>${c.name}</h3><p>${c.how}</p><div class="lv">${c.levels.map((l, j) => { const b = bestOf(c, j), m = medalOf(c, j, b) || 'open'; return `<button class="lvb p-${m}" data-c="${i}" data-l="${j}" aria-label="${c.name} Level ${j + 1}"${j === 0 && (i === 0 || c.set) ? ' data-first' : ''}><b>${j + 1}</b><span>${b == null ? 'Start' : fmt(c, b)}</span></button>` }).join('')}</div></div>`).join('');
+  $('cards').querySelectorAll('.lvb').forEach(b => { const c = COURSES[b.dataset.c], j = +b.dataset.l; b.onclick = () => { unlock(); begin(+b.dataset.c, j) }; b.onpointerenter = b.onfocus = () => tip(c, j) }); let n = 0, g = 0; for (const c of COURSES) c.levels.forEach((l, j) => { const m = medalOf(c, j, bestOf(c, j)); if (m && m !== 'none') n++; if (m === 'gold') g++ }); tip.n = 0; $('tally').textContent = `${n} Of ${COURSES.reduce((a, c) => a + c.levels.length, 0)} Medals, ${g} Gold`; const tc = (C().set || 'real') === G.set ? C() : COURSES.find(c => (c.set || 'real') === G.set); tip(tc, tc === C() ? G.li : 0);
 }
 function tip(c, j) { const l = c.levels[j], b = bestOf(c, j); $('tip').innerHTML = `<b>${c.name}, Level ${j + 1}</b><span>${l.sub}</span><em>Gold ${fmt(c, l.goals[0])} &nbsp; Silver ${fmt(c, l.goals[1])} &nbsp; Bronze ${fmt(c, l.goals[2])}${b != null ? ` &nbsp; Your Best ${fmt(c, b)}` : ''}</em>` }
 const SCR = ['title', 'select', 'res', 'pause', 'settings', 'changes', 'how', 'cred'];
@@ -122,23 +130,26 @@ const hud = on => $('hud').classList.toggle('on', on);
 function prompt(txt, ms, or) { const p = $('prompt'); p.textContent = txt; p.classList.toggle('or', !!or); p.classList.toggle('small', txt.length > 9); p.classList.add('on'); clearTimeout(prompt.h); if (ms) prompt.h = setTimeout(() => p.classList.remove('on'), ms) }
 /* a score or a warning that pops where you were aiming */
 function say(txt, bad) { const d = document.createElement('div'); d.className = 'pop' + (bad ? ' bad' : ''); d.textContent = txt; d.style.left = clamp(AIM.x, 120, innerWidth - 120) + 'px'; d.style.top = clamp(AIM.y - 46 * PXK(), 90, innerHeight - 90) + 'px'; $('hud').appendChild(d); setTimeout(() => d.remove(), 900) }
-function hudAmmo() { const r = $('rounds').children; for (let i = 0; i < r.length; i++) r[i].classList.toggle('spent', i >= G.mag); $('rounds').classList.toggle('sg', G.gun === 'shotgun'); $('reloadTip').classList.toggle('on', G.mag === 0 && G.rel <= 0 && G.state === 'play') }
+function hudAmmo() { const r = $('rounds').children; for (let i = 0; i < r.length; i++) r[i].classList.toggle('spent', i >= G.mag); $('rounds').classList.toggle('sg', G.gun === 'shotgun'); $('rounds').classList.toggle('hide', G.gun === 'foam'); $('reloadTip').classList.toggle('on', G.mag === 0 && G.rel <= 0 && G.state === 'play') }
+let foamK = ''; function hudFoam() { const m = G.run.mult(), t = G.run.powTxt(), k = m + t; if (k === foamK) return; foamK = k; $('combo').textContent = 'x' + m; $('combo').classList.toggle('on', m > 1); $('ammoTip').textContent = t }
+/* a score at the target itself, so it reads where you hit */
+function sayAt(x, y, txt, m) { if ($('hud').querySelectorAll('.pop').length > 14) return; const d = document.createElement('div'); d.className = 'pop foamPop m' + m; d.textContent = txt; d.style.left = clamp(x, 0.05, 0.95) * innerWidth + 'px'; d.style.top = clamp(y, 0.12, 0.92) * innerHeight + 'px'; $('hud').appendChild(d); setTimeout(() => d.remove(), 700) }
 let pipKey = ''; function hudPips(force) { const l = G.run ? G.run.pips() : [], k = l.join(''); if (k === pipKey && !force) return; pipKey = k; const p = $('pips'); if (p.children.length !== l.length) p.innerHTML = l.map(() => '<i></i>').join(''); l.forEach((v, i) => p.children[i].classList.toggle('on', !!v)) }
 function hudVal() { const c = C(), r = G.run; $('tVal').textContent = pts(c) ? Math.round(r.value()) : (r.clock ? r.clock() : r.time).toFixed(2); const b = bestOf(c, G.li), x = r.clockTxt ? r.clockTxt() : ''; $('tBest').textContent = x || (b != null ? 'Best ' + fmt(c, b) : pts(c) ? 'Gold ' + L().goals[0] : 'Gold ' + L().goals[0].toFixed(2)) }
 
 function clearRun() { if (G.run) { G.run.end(); G.run = null } clearFX() }
-function begin(ci, li) { G.ci = ci; G.li = li; store.set('last', [ci, li]); const c = C(), l = L(); clearRun(); go(c.venue); G.gun = c.gun; if (VM.on) { VM.hold.visible = G.gun === 'pistol'; if (VM.sgHold) VM.sgHold.visible = G.gun === 'shotgun' }
-  cam.userData.look = null; cam.fov = l.fov; cam.updateProjectionMatrix(); G.run = l.build(W); G.run.say = say; W.S.updateMatrixWorld(true); $('zName').textContent = c.name; $('zSub').textContent = `Level ${li + 1}: ${l.sub}`;
-  screen(null); hud(true); G.paused = false; G.state = 'stand'; G.mag = MAG; G.rel = 0; G.shots = 0; G.hits = 0; hudAmmo(); hudPips(true); hudVal(); G.beepAt = G.t + rnd(1.5, 2.4); prompt('Standby', 0); post(`${c.name}: ${c.how}`) }
-function finish() { G.state = 'ending'; G.endT = 0; G.val = G.run.value(); $('reloadTip').classList.remove('on'); hudVal(); hudPips(); prompt(pts(C()) ? 'Cease Fire' : 'Clear', 900, true) }
+function begin(ci, li) { G.ci = ci; G.li = li; store.set('last', [ci, li]); const c = C(), l = L(); clearRun(); go(c.venue); G.gun = c.gun; if (VM.on) { VM.hold.visible = G.gun === 'pistol'; if (VM.sgHold) VM.sgHold.visible = G.gun === 'shotgun'; if (VM.foam) VM.foam.visible = G.gun === 'foam' } $('hud').classList.toggle('foam', G.gun === 'foam'); G.set = c.set || 'real'; AIM.hold = false;
+  cam.userData.look = null; cam.fov = l.fov; cam.updateProjectionMatrix(); G.run = l.build(W); G.run.say = say; G.run.shout = prompt; G.run.sayAt = sayAt; G.run.onHit = () => { G.hits++; XH.classList.add('hit'); G.hitFlash = 0.08 }; W.S.updateMatrixWorld(true); $('zName').textContent = c.name; $('zSub').textContent = `Level ${li + 1}: ${l.sub}`;
+  screen(null); hud(true); G.paused = false; G.state = 'stand'; G.mag = MAG; G.rel = 0; G.shots = 0; G.hits = 0; hudAmmo(); $('ammoTip').textContent = G.gun === 'foam' ? 'Hold To Fire' : 'Right Click Or R To Reload'; foamK = ''; $('combo').classList.remove('on'); hudPips(true); hudVal(); G.beepAt = G.t + rnd(1.5, 2.4); prompt('Standby', 0); post(`${c.name}: ${c.how}`) }
+function finish() { G.state = 'ending'; G.endT = 0; G.val = G.run.value(); $('reloadTip').classList.remove('on'); hudVal(); hudPips(); prompt(G.run.foam ? 'Time Up' : pts(C()) ? 'Cease Fire' : 'Clear', 900, true); $('combo').classList.remove('on') }
 function showResults() { G.state = 'done';
   const c = C(), v = G.val, med = medalOf(c, G.li, v), best = bestOf(c, G.li), nb = best == null || better(c, v, best); if (nb && !G.bot) store.set(key(c, G.li), v); const g = L().goals;
   $('rTitle').textContent = `${c.name}, Level ${G.li + 1}`; $('rTime').innerHTML = fmt(c, v) + `<small>${G.run.max && pts(c) ? 'Of ' + G.run.max + ' ' : ''}${UNIT(c)}</small>`; const mb = $('rMedal'); mb.textContent = MEDAL_NAME[med]; mb.className = 'medalBadge m-' + med;
   $('rShots').textContent = G.shots; $('rHits').textContent = G.hits; $('rAcc').textContent = Math.round(100 * G.hits / Math.max(1, G.shots)) + '%'; $('rBest').textContent = fmt(c, nb && !G.bot ? v : best ?? v); $('rNew').classList.toggle('hide', !(nb && !G.bot && best != null));
   const up = { none: [2, 'Bronze'], bronze: [1, 'Silver'], silver: [0, 'Gold'] }[med]; $('rGoals').textContent = up ? pts(c) ? `${Math.ceil(g[up[0]] - v)} more for ${up[1]}.` : `${(v - g[up[0]]).toFixed(2)} seconds off ${up[1]}.` : 'Top Medal. Beat Your Own Best Next.';
-  const nx = G.li < 2 ? [G.ci, G.li + 1] : G.ci < COURSES.length - 1 ? [G.ci + 1, 0] : null, bn = $('bNext'); bn.classList.toggle('hide', !nx); if (nx) { bn.textContent = nx[1] ? 'Next Level' : 'Next Range'; bn.onclick = () => begin(...nx) } const good = med !== 'none' && nx; bn.classList.toggle('go', !!good); $('bAgain').classList.toggle('go', !good);
+  const nx = G.li < c.levels.length - 1 ? [G.ci, G.li + 1] : G.ci < COURSES.length - 1 ? [G.ci + 1, 0] : null, bn = $('bNext'); bn.classList.toggle('hide', !nx); if (nx) { bn.textContent = nx[1] ? 'Next Level' : 'Next Range'; bn.onclick = () => begin(...nx) } const good = med !== 'none' && nx; bn.classList.toggle('go', !!good); $('bAgain').classList.toggle('go', !good);
   screen('res'); buildMenus(); post(`${c.name}: ${fmt(c, v)} ${UNIT(c)}, ${MEDAL_NAME[med]}`); if (window.__log) __log.push([c.id, G.li + 1, fmt(c, v), MEDAL_NAME[med], G.shots, G.hits]);
-  if (G.bot) setTimeout(() => { if (G.bot && G.state === 'done' && !Q.has('hold')) { const k = BOTL ? 0 : 1; begin((G.ci + k) % COURSES.length, G.li) } }, 3000);
+  if (G.bot) setTimeout(() => { if (G.bot && G.state === 'done' && !Q.has('hold')) { const k = BOTL ? 0 : 1; { const nc = (G.ci + k) % COURSES.length; begin(nc, Math.min(G.li, COURSES[nc].levels.length - 1)) } } }, 3000);
 }
 function toTitle() { clearRun(); go('bay'); cam.fov = 33; cam.updateProjectionMatrix(); cam.userData.look = null; G.state = 'title'; G.paused = false; hud(false); screen('title'); prompt('', 1); showSet(); buildMenus() }
 function toSelect() { if (G.state !== 'title') { clearRun(); go('bay'); cam.fov = 33; cam.updateProjectionMatrix(); showSet() } G.state = 'select'; G.paused = false; hud(false); buildMenus(); screen('select') }
@@ -146,7 +157,7 @@ function toSelect() { if (G.state !== 'title') { clearRun(); go('bay'); cam.fov 
 function showSet() { G.run = COURSES[0].levels[2].build(VEN.bay) }
 function pause() { G.paused = true; screen('pause') }
 function resume() { G.paused = false; screen(null) }
-function startReload(loud) { if (!PLAY() || G.rel > 0) return; if (G.mag === MAG) { if (loud) prompt('Already Full', 700); return } const T = RT[G.gun]; G.rel = T; vmReload(T); reloadSound(G.gun, T); $('reloadTip').classList.remove('on') }
+function startReload(loud) { if (G.gun === 'foam' || !PLAY() || G.rel > 0) return; if (G.mag === MAG) { if (loud) prompt('Already Full', 700); return } const T = RT[G.gun]; G.rel = T; vmReload(T); reloadSound(G.gun, T); $('reloadTip').classList.remove('on') }
 
 const RC = new THREE.Raycaster(), NDC = new THREE.Vector2(), _c = new THREE.Vector3(), _d = new THREE.Vector3();
 function surface(h) { const k = h.object.userData.kind, p = h.point, d = h.distance, back = RC.ray.direction.clone().negate();
@@ -156,6 +167,10 @@ function surface(h) { const k = h.object.userData.kind, p = h.point, d = h.dista
   else if (k === 'paper') { at('paper', p, cam, { vol: 0.6 }); puff(p, 0xd8ccb0, 0.25, 1, 0.3) }
   else if (k === 'rubber') { puff(p, 0x3a3a3c, 0.8, 3, 0.5); chips(p, 0x1c1c1e, 7); at('dirt', p, cam, { vol: 0.5, rate: 0.85 }) }
   else { puff(p, 0xb9b6ae, 0.6, 3, 0.55); chips(p, 0x8f8c84, 6); at('dirt', p, cam, { vol: 0.4, rate: 1.3 }); if (Math.random() < 0.4) at('rico', p, cam, { vol: 0.35, delay: 0.02 }) } }
+/* foam: every pull or held trigger throws darts that fly, bounce and stay */
+const _mz = new THREE.Vector3();
+function fireFoam() { const run = G.run; if (G.cd > 0) return; if (G.state === 'stand') { if (AIM.fresh2) prompt('Wait For The Beep', 900, true); return } const m = run.mode, n = m === 'spread' ? 5 : 1; G.cd = m === 'rapid' ? 0.062 : m === 'spread' ? 0.17 : 0.13; G.shots += n; vmFire(); G.camKick = 0.22; gunshot('foam'); cam.updateMatrixWorld(); _mz.set(0.4, -0.33, -1.25); cam.localToWorld(_mz);
+  for (let i = 0; i < n; i++) { const a = i * 1.5708 + 0.785, r = i ? 74 * PXK() : 0; NDC.set((AIM.x + Math.cos(a) * r) / innerWidth * 2 - 1, -((AIM.y + Math.sin(a) * r) / innerHeight) * 2 + 1); RC.setFromCamera(NDC, cam); run.dart(RC.ray.clone(), _mz) } }
 function fire() {
   if (G.rel > 0 || G.cd > 0) return;
   if (G.mag <= 0) { play('click', { vol: 0.8 }); G.cd = 0.18; startReload(); return }
@@ -173,9 +188,10 @@ function fire() {
 // ---------- bot (showcase attract and ?bot) ----------
 const BOTS = { wait: 0 }, BOTL = Q.has('c'); function stopBot() { G.bot = false }
 function stepBot(dt) {
-  if (!G.bot) return; if (G.state === 'title') { if ((BOTS.wait -= dt) <= 0) { const c = Math.max(0, COURSES.findIndex(c => c.id === Q.get('c'))); begin(c, clamp((+Q.get('l') || 1) - 1, 0, 2)) } return }
-  if (G.state !== 'play') return; if (G.mag === 0 && G.rel <= 0) { startReload(); return } const p = G.run.aim(); if (!p || !isFinite(p.x + p.y + p.z)) return; const px = PXK();
+  if (!G.bot) return; if (G.state === 'title') { if ((BOTS.wait -= dt) <= 0) { const c = Math.max(0, COURSES.findIndex(c => c.id === Q.get('c'))); begin(c, clamp((+Q.get('l') || 1) - 1, 0, COURSES[c].levels.length - 1)) } return }
+  if (G.state !== 'play') return; if (G.gun !== 'foam' && G.mag === 0 && G.rel <= 0) { startReload(); return } const p = G.run.aim(); if (!p || !isFinite(p.x + p.y + p.z)) return; const px = PXK();
   p.project(cam); const x = (p.x + 1) / 2 * innerWidth, y = (1 - p.y) / 2 * innerHeight, k = 1 - Math.exp(-dt * (Q.get('fast') ? 30 : 11)); AIM.x += (x - AIM.x) * k; AIM.y += (y - AIM.y) * k; AIM.out = false;
+  if (G.gun === 'foam') { AIM.hold = true; return }
   if (Math.hypot(x - AIM.x, y - AIM.y) < (G.gun === 'shotgun' ? 30 : 9) * px && (BOTS.wait -= dt) <= 0 && G.rel <= 0) { AIM.fresh = true; BOTS.wait = rnd(0.1, 0.24) }
 }
 
@@ -193,20 +209,20 @@ function frame(now) {
   if (!G.paused) for (let k = 0; k < SPEED; k++) {
     G.t += dt; G.cd -= dt; if (G.rel > 0 && (G.rel -= dt) <= 0) { G.mag = MAG; G.rel = 0; hudAmmo() }
     if (G.state === 'stand' && G.t >= G.beepAt && (!G.run.ready || G.run.ready())) { G.state = 'play'; G.run.live = true; play('beep', { bus: AU.ui, vol: 0.8, vary: 0, send: 0.2 }); prompt('Go', 450, true) }
-    stepBot(dt); if (AIM.fresh) { AIM.fresh = false; if (PLAY()) { if (AIM.out) startReload(); else fire() } }
-    if (G.run) G.run.step(dt); if (G.state === 'play') { hudVal(); hudPips(); if (G.run.done()) finish() }
+    stepBot(dt); if (G.gun === 'foam') { AIM.fresh2 = AIM.fresh; if ((AIM.fresh || AIM.hold) && PLAY()) fireFoam(); AIM.fresh = false } if (AIM.fresh) { AIM.fresh = false; if (PLAY()) { if (AIM.out) startReload(); else fire() } }
+    if (G.run) G.run.step(dt); if (G.state === 'play') { hudVal(); hudPips(); if (G.run.foam) hudFoam(); if (G.run.done()) finish() }
     else if (G.state === 'ending') { G.run.live = false; G.endT += dt; if (G.endT > 1.05 && !(G.run.outro && G.run.outro(G.endT))) showResults() }
     stepFX(dt); if (W) for (const s of W.steps) s(G.t, dt); stepFar(dt, G.state === 'stand' || (G.state === 'play' && C().id === 'draw'));
   }
   if (G.hitFlash > 0 && (G.hitFlash -= dt) <= 0) XH.classList.remove('hit');
-  G.flash *= Math.exp(-dt * 32); FL.intensity = G.flash * (W && W.id === 'lane' ? 14 : 5) + (G.run && G.run.home ? 1.6 : 0); FL.color.set(G.run && G.run.home ? 0xf4f2ea : 0xffc27a);
+  G.flash *= Math.exp(-dt * 32); FL.intensity = G.flash * (W && W.id === 'lane' ? 14 : W && W.id === 'arena' ? 0 : 5) + (G.run && G.run.home ? 1.6 : 0); FL.color.set(G.run && G.run.home ? 0xf4f2ea : 0xffc27a);
   stepVM(dt); stepCam(dt); XH.style.transform = `translate(${AIM.x}px,${AIM.y}px)`; XH.classList.toggle('out', AIM.out); XH.style.display = OPT.xh || inMenu() ? '' : 'none';
   if (Q.has('nodraw')) { G.ms = performance.now() - t0; return }
   if (W) { if (FL.parent !== W.S) W.S.add(FL); FL.position.set(0.15, 1.5, -0.9); R.render(W.S, cam) } drawVM(); G.ms = performance.now() - t0; if (Q.has('trace') && G.ms > 25) console.warn('slow', G.ms.toFixed(0), G.state, C().id, G.li + 1, 'shots', G.shots, 'programs', R.info.programs.length, 'tex', R.info.memory.textures);
 }
 
 // ---------- menus wiring ----------
-$('bPlay').onclick = () => { unlock(); toSelect() }; $('bAgain').onclick = () => begin(G.ci, G.li); $('bZones').onclick = () => toSelect(); $('bSelBack').onclick = () => toTitle();
+$('bPlay').onclick = () => { unlock(); toSelect() }; $('bAgain').onclick = () => begin(G.ci, G.li); $('bZones').onclick = () => toSelect(); $('bSelBack').onclick = () => toTitle(); $('tabR').onclick = () => { G.set = 'real'; buildMenus() }; $('tabT').onclick = () => { G.set = 'theme'; buildMenus() };
 $('bResume').onclick = () => resume(); $('bRestart').onclick = () => { G.paused = false; begin(G.ci, G.li) }; $('bQuit').onclick = () => { G.paused = false; toSelect() };
 function sheet() { const s = document.querySelector('.sheet.on'); if (!s) return false; s.classList.remove('on'); return true }
 window.__sheet = () => sheet() || (G.state === 'select' ? (toTitle(), true) : false); const openS = id => () => { sheet(); $(id).classList.add('on'); const c = $(id).querySelector('.chg'); if (c) c.scrollTop = 0 };
@@ -223,14 +239,14 @@ const TM = [], tm = n => TM.push(n + ' ' + Math.round(performance.now()));
 async function boot() {
   tm('start');
   await Promise.all([document.fonts.load('84px "Saira Stencil"'), document.fonts.load('700 26px "Barlow SC"')]).catch(() => {}); fxInit(); warm();
-  const [hands, sg] = await Promise.all([glb('assets/fp/fp_hands.glb'), glb('assets/fp/fp_shotgun.glb'), loadProps()]);
+  const [hands, sg] = await Promise.all([glb('assets/fp/fp_hands.glb'), glb('assets/fp/fp_shotgun.glb'), loadProps(), loadToys()]);
   prewarm(); tm('props');
-  if (hands) { buildVM(hands); if (sg) buildShotgun(sg) }
-  VEN.bay = await buildBay(); tm('bay'); VEN.lane = await buildLane(); tm('lane'); VEN.field = await buildField(); tm('field'); await loaded(); tm('loaded');
+  if (hands) { buildVM(hands); if (sg) buildShotgun(sg); buildToys() }
+  VEN.bay = await buildBay(); tm('bay'); VEN.lane = await buildLane(); tm('lane'); VEN.field = await buildField(); tm('field'); VEN.arena = await buildArena(); tm('arena'); await loaded(); tm('loaded');
   /* draw every place, every target and both guns once behind the loading screen, so nothing is built mid-round */
   const keep = R.getPixelRatio(); R.setSize(320, 180, false); fit0(); FX.S = VEN.bay.S;
-  for (const c of COURSES) { const V = VEN[c.venue]; FX.S = V.S; V.S.add(FL); for (const l of c.levels) { const r = l.build(V); warmMarks(r); cam.position.copy(V.eye); cam.lookAt(...l.look); cam.fov = 60; cam.updateProjectionMatrix(); const f = []; r.g.traverse(o => { if (o.frustumCulled) { o.frustumCulled = false; f.push(o) } }); for (const x of [new THREE.Vector3(0, 1, -5)]) { spark(x, 2, x); puff(x, 0xffffff); chips(x, 0x8a6a42, 1) } R.render(V.S, cam); f.forEach(o => o.frustumCulled = true); r.end(); clearFX(); tm(c.id) } }
-  if (VM.on) { const v = [VM.hold.visible, VM.flash.visible]; VM.flash.visible = true; if (VM.sgHold) { VM.sgHold.visible = VM.sgFlash.visible = true } for (const gun of ['pistol', 'shotgun']) { G.gun = gun; vmFire() } G.gun = 'pistol'; R.render(VM.S, VM.cam); VM.flash.visible = false; if (VM.sgHold) VM.sgHold.visible = VM.sgFlash.visible = false; for (const x of VM.shells.splice(0)) VM.S.remove(x.o) }
+  for (const c of COURSES) { const V = VEN[c.venue]; FX.S = V.S; tone(V); V.S.add(FL); for (const l of c.levels) { const r = l.build(V); if (r.showAll) r.showAll(true); warmMarks(r); cam.position.copy(V.eye); cam.lookAt(...l.look); cam.fov = 60; cam.updateProjectionMatrix(); const f = []; r.g.traverse(o => { if (o.frustumCulled) { o.frustumCulled = false; f.push(o) } }); for (const x of [new THREE.Vector3(0, 1, -5)]) { spark(x, 2, x); puff(x, 0xffffff); chips(x, 0x8a6a42, 1) } R.render(V.S, cam); f.forEach(o => o.frustumCulled = true); r.end(); clearFX(); tm(c.id) } }
+  if (VM.on) { const v = [VM.hold.visible, VM.flash.visible]; VM.flash.visible = true; if (VM.sgHold) { VM.sgHold.visible = VM.sgFlash.visible = true } tone(VEN.bay); for (const gun of ['pistol', 'shotgun']) { G.gun = gun; vmFire() } G.gun = 'pistol'; R.render(VM.S, VM.cam); VM.flash.visible = false; if (VM.sgHold) VM.sgHold.visible = VM.sgFlash.visible = false; for (const x of VM.shells.splice(0)) VM.S.remove(x.o); if (VM.foam) { tone(VEN.arena); const h = VM.hold.visible; VM.hold.visible = false; VM.foam.visible = true; R.render(VM.S, VM.cam); VM.foam.visible = false; VM.hold.visible = h } tone(VEN.bay) }
   R.setPixelRatio(keep); fit(); const lp = store.get('last', null); if (Array.isArray(lp) && COURSES[lp[0]] && COURSES[lp[0]].levels[lp[1]]) { G.ci = lp[0]; G.li = lp[1] }
   toTitle(); if (BOT) { G.bot = true; BOTS.wait = 0.4; screen(null) } last = performance.now(); requestAnimationFrame(frame);
   setTimeout(() => { $('load').classList.add('gone'); document.documentElement.classList.remove('sc-wait'); window.__ready = true; window.__TM = TM }, 200);

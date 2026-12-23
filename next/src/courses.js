@@ -2,6 +2,7 @@
 import { THREE, pbr, img, rnd, clamp, lerp, pick, spark, puff, chips, Body, shatter, cam, boxUV } from './core.js';
 import { P, paperTex, RINGK, clampBar, sign } from './venues.js';
 import { play, at } from './audio.js';
+import { ARENA } from './arena.js';
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), _p = V3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _e = new THREE.Euler(), _s = V3(1, 1, 1);
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]] } return a };
 const M = {}, once = (k, f) => M[k] || (M[k] = f());
@@ -186,5 +187,6 @@ export const COURSES = [
     { sub: 'Doubles', goals: [15, 12, 9], sp: 1.05, seq: [['T-1', 'T1'], ['H', 'L'], ['T0', 'H'], ['L', 'T0'], ['H', 'L'], ['T-1', 'T1'], ['L', 'T-1'], ['H', 'L']] }].map(L => ({ fov: 38, look: [0, 4.3, -16], ...L, build: V => clays(new Run(V), L) })) },
   { id: 'draw', name: 'Quick Draw', venue: 'bay', gun: 'pistol', avg: true, how: 'Fire The Instant It Turns', levels: [
     { sub: 'One Card, Five Turns', goals: [0.45, 0.6, 0.85], at: [[0, -7]] }, { sub: 'One Of Three Turns', goals: [0.6, 0.8, 1.1], at: [[-1.9, -7.6], [0, -7.6], [1.9, -7.6]] },
-    { sub: 'One Of Five, With White Decoys', goals: [0.7, 0.95, 1.25], decoy: 0.6, at: [[-3, -8.4], [-1.5, -8.4], [0, -8.4], [1.5, -8.4], [3, -8.4]] }].map(L => ({ fov: 28, look: [0, 1.15, -8], ...L, build: V => draw(new Run(V), L) })) }
+    { sub: 'One Of Five, With White Decoys', goals: [0.7, 0.95, 1.25], decoy: 0.6, at: [[-3, -8.4], [-1.5, -8.4], [0, -8.4], [1.5, -8.4], [3, -8.4]] }].map(L => ({ fov: 28, look: [0, 1.15, -8], ...L, build: V => draw(new Run(V), L) })) },
+  ARENA(Run)
 ];

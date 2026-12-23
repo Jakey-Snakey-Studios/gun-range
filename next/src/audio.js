@@ -8,7 +8,7 @@ const lastOf = {};
 /* round robin without repeats: the same take never plays twice in a row */
 function take(f) { const l = FAM[f]; if (!l) return f; if (l.length === 1) return l[0]; let n; do n = l[Math.random() * l.length | 0]; while (n === lastOf[f]); lastOf[f] = n; return n }
 const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-const IRS = { bay: 'ir_out', field: 'ir_out', lane: 'ir_in' }, AMB = { bay: ['amb_field', 0.2], field: ['amb_field', 0.24], lane: ['amb_hall', 0.17] };
+const IRS = { bay: 'ir_out', field: 'ir_out', lane: 'ir_in', arena: 'ir_in' }, AMB = { bay: ['amb_field', 0.2], field: ['amb_field', 0.24], lane: ['amb_hall', 0.17], arena: ['amb_toy', 0.36] };
 function node(gain, to) { const g = AU.ctx.createGain(); g.gain.value = gain; g.connect(to); return g }
 export function audioInit(vol) {
   const C = window.AudioContext || window.webkitAudioContext; if (!C || AU.ctx) return; const c = AU.ctx = new C(); AU.vol = vol;
@@ -35,6 +35,7 @@ export function play(f, o = {}) {
 /* the ears: after a shot the birds and the air drop away and come back over about a second, which is what makes the shot feel loud */
 function duck(d, t) { const c = AU.ctx; if (!c) return; const g = AU.amb.gain, n = c.currentTime; g.cancelScheduledValues(n); g.setValueAtTime(Math.min(g.value, d), n); g.setTargetAtTime(1, n + 0.15, t) }
 export function gunshot(gun) {
+  if (gun === 'foam') { play('foam', { bus: AU.shots, vol: 0.42, pan: 0.1, send: 0.05 }); return }
   const inside = AU.venue === 'lane'; duck(0.12, inside ? 0.5 : 0.7);
   if (gun === 'shotgun') { play('sg', { bus: AU.shots, vol: 1, vary: 1 }); play('sgfar', { bus: AU.shots, vol: 0.34, delay: 0.03 }) }
   else if (inside) { play('indoor', { bus: AU.shots, vol: 0.92 }); play('hall', { bus: AU.shots, vol: 0.3, delay: 0.02 }) }
@@ -58,7 +59,7 @@ export function ambience() { const [n, v] = AMB[AU.venue]; if (!AU.ctx || !AU.bu
 export function setVenue(v) { AU.venue = v; ambience() }
 let far = 4, burst = 0; AU.onFar = null;
 export function stepFar(dt, quiet) {
-  if (quiet || !AU.ctx || AU.ctx.state !== 'running') return; if ((far -= dt) > 0) return;
+  if (quiet || AU.venue === 'arena' || !AU.ctx || AU.ctx.state !== 'running') return; if ((far -= dt) > 0) return;
   const inside = AU.venue === 'lane', pan = rnd(-0.8, 0.8); if (burst <= 0) burst = 1 + (Math.random() * 4 | 0); burst--;
   play(inside ? 'booth' : 'lane', { bus: AU.amb, vol: inside ? rnd(0.16, 0.26) : rnd(0.1, 0.2), pan, rate: rnd(0.94, 1.06) }); if (AU.onFar) AU.onFar(pan);
   far = burst > 0 ? rnd(0.5, 1.6) : rnd(5, 13);

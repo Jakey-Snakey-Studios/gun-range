@@ -1,5 +1,16 @@
 # Gun Range Changelog
 
+## 0.4.0 The First Themed Stage (23 Dec 2026, Branch Only)
+- **Foam arena** (working title Foam Frenzy, name is Jacob's call), four levels: bullseyes on three shelves, monsters that pop up and march, a turning wheel with flyers, and everything at once with a giant. 40 to 55 seconds a round.
+- **Firing.** Hold the one trigger; no reload. Foam darts really fly, bounce and pile up on the shelves.
+- **Power-ups** work by shooting them: Rapid and Spread, 7 seconds each.
+- **Scoring.** Points on the targets, a multiplier up to x5 for hits close together, ten dots that fill toward a Bonus Round of gold coins.
+- **Beaten monsters melt** into the shelf (studio rule, 23 Dec).
+- **Sound.** 35 new sounds cut from the library and an upbeat rock loop; new rows on the sounds page.
+- **Pick A Range** has two pages: Real Range and Themed Stages.
+- **Measured** on the RTX 4060 at 1080p: 2.2 ms to draw a frame, 49 draw calls, no gaps over 40 ms in 18 seconds of play.
+- **Not checked:** by ear, with a real light gun, on a phone or iPad. Medal scores are set at a bit under half the bot's score for gold, a guess until a person plays.
+
 ## 0.3.0 The Full Range (23 Dec 2026, Test Page Only)
 - **Ranges.** Six ranges, three levels each: Steel Plates (rack and gongs, dueling tree, Texas star), Plinking (cans, bottles, pyramid and swinging bottles), Bullseye (7 m, 11 m, retreating target), Pop-Ups (tan to shoot, white to spare, a runner on a rail), Clay Pigeons (singles, crossers, doubles, with a shotgun) and Quick Draw (one, three and five cards). All open from the start, medal for each.
 - **Places.** Outdoor bay rebuilt; new indoor lane; new trap field.

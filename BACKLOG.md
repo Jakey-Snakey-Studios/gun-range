@@ -44,7 +44,8 @@ Suggested first: Old West or Carnival, since their targets reuse the most and lo
 Jacob played the Raw Thrills NERF Arcade cabinet: "Lots of colours lots of sound". Borrow the feel only: no Nerf name, logo, blaster shapes or level copies.
 - Reported by search summaries (fan wiki, review, dealer listings; the wiki and review pages could not be opened): point values shown on the targets, still and moving targets, about 45 seconds a round, hold to fire with no reload, blasters that appear mid-round (one faster, one wide spread), a bonus for reaching a set score, four stages (Drone Hangar, Army Base, Zombie Graveyard, Zombie Lagoon).
 - Our version (proposal): short loud rounds, big bright targets with points on them, hold the one trigger to fire, power-ups work by shooting them, a score bar that sets off a bonus finish.
-- Needs: foam dart sounds and colourful target assets (recorded sounds and real assets only).
+- [x] Built 23 Dec as 0.4.0 on the branch: four levels, power-ups, giant, bonus round.
+- [ ] Jacob: name (working title Foam Frenzy), play all four levels, difficulty, sounds.
 
 ## Later
 - [ ] Controller aiming (Studio Pad Kit), as in Steel Badge.

@@ -8,6 +8,7 @@
 - Shotgun (0.3.0): "FPS Character Animation Pack Saps-12" by DuqueCD7, CC BY 4.0, Sketchfab: https://sketchfab.com/3d-models/3e5ebbd4ace24f2e92eadb7252927b31 (posed and baked, arms removed; from Hollis Street).
 - Pines (0.3.0): "Pine trees pack (lowpoly, game ready, LODs)" by LOLIPOP, CC BY 4.0, Sketchfab: https://sketchfab.com/3d-models/e1e9c07b8e2e445c943fec660beefba2 (three trees, LOD1).
 - 0.3.0 props from Poly Haven, CC0: shrub_02, old_tyre, concrete_road_barrier, modular_airduct_rectangular_01, korean_fire_extinguisher_01, plastic_crate_01, can_rusted, russian_food_cans_01, wine_bottles_01. Surfaces: forest_ground_04, forrest_ground_01, dark_wooden_planks (Poly Haven), Concrete036, Concrete046, Fabric086, Metal046B (ambientCG), CC0.
+- Foam arena (0.4.0): "Cute Animated Monsters" by Quaternius, CC0; "Prototype Bits" by Kay Lousberg (KayKit), CC0 (targets, barrels, coins); blasters from the Starter Kit FPS by Kenney, MIT License, Copyright (c) 2025 Kenney, recoloured. Packed by tools/pack_toys.mjs.
 - Particle sprites and the lead-splat decal: Kenney Particle Pack (kenney.nl), CC0.
 - Fonts: Saira Stencil One and Barlow Semi Condensed (Google Fonts), SIL Open Font License.
 - three.js (MIT).
@@ -16,6 +17,9 @@
 All recorded. Gun, steel, ricochet, brass and reload sounds as used in Steel Badge, from the Sonniss GDC Game Audio Bundles in the studio's Game Assets library (royalty free): Pole Position (Desert Eagle .44, Metal Hit Sweeteners, Lynx 50 shells), Dramatic Cat (magazine and slide), BluezoneCorp (Stone Impact), Mechanical Wave (Metal), Justsoundeffects (ricochets).
 - Meadow ambience: Justsoundeffects, Forest Ambiences ("Spring Afternoon, Edge Of Mixed Forest").
 - Shot timer beep: Rescopic Sound, User Interaction ("UIAlert Confirm Middle 12").
+
+### 0.4.0 foam arena sounds
+Sonniss GDC bundles, royalty free: Rogue Waves (Kawaii UI), Doex Studio (90s Anime SFX, Qantum UI), Pole Position (Plastic Textures), Bolt (ARP 2600), 344 Audio (Dinosaurs, Christmas), Rescopic Sound, BluezoneCorp, Justsoundeffects. Coins: "drop coins 2" by FlatHill, Freesound, CC0. Music: "High Energy Rock Catchy Music" by 331music, Pixabay Content License.
 
 ### 0.3.0 sounds (sfx/r3, built by tools/audio/build_sfx.py)
 All from the Sonniss GDC bundles, royalty free: Pole Position (Desert Eagle, Indoor Gun Acoustics 2, SPAS-12, Lynx 50, Metal Hit Sweeteners), Dramatic Cat (SVD), Mechanical Wave (glass, metal, cardboard, bell), BluezoneCorp (stone, lever switch, alien tripod debris), Sonic Bat (foley), UberDuo (game tiles), 344 Audio (wood hits), Justsoundeffects (air bursts, gears, forest), Jake Fielding (squeaky gates), InMotionAudio (motorway, used for indoor air), Rescopic (whooshes).
