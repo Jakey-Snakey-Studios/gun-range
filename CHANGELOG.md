@@ -5,6 +5,7 @@
 - **Quarry:** the two rock walls met in a straight cut line. One now tucks behind the other, with boulders at the foot.
 - **Night Range:** the fill light's daytime sun lit one hill after lights-out. It is turned behind the bank, and faint, even moonlight shows the targets.
 - **Pause:** a trigger pull in the same instant as Esc no longer fires on resume.
+- **Freeze fixed:** Cowboy Town stopped for about 250 ms the first time an off-screen plant came into view. Loading now prepares the whole place.
 - **Medals checked** with pretend weak, average and strong players (`tools/qa/medals.mjs`, estimates only). No medal is impossible and no gold is automatic for a weak player. Goals unchanged.
 - New tools: `tools/qa/medals.mjs`, `tools/qa/cost.mjs` (what a frame is spent on), and `?skill=` on the test bot.
 
