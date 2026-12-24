@@ -15,7 +15,6 @@ PC first (RTX laptop, desktop browser, 1920x1080, light gun or mouse, aim for 10
 - [ ] Jacob's sign-off on the cabinet
 
 ## Now
-- [ ] Take the shared look 0.6.3 (Showcase `studio/jss-look.js`, f95b626) with the next update: marks survive `clone()`, no more streaky scuffs. Not yet run in this game; keep `JSS_SOFT` on photo textures.
 - [x] 0.2.0 UI and menu design pass on the test page — Dec 23, 2026
 - [x] Jacob signed off 0.2.0 and it went live — Dec 23, 2026
 - [ ] Jacob's verdict on the 0.1.0 Steel Plates style frame.

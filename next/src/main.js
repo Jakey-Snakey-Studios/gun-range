@@ -7,8 +7,9 @@ import { STAGES } from './arcade.js';
 import { COURSES, warm, prewarm, warmMarks } from './courses.js';
 import { AU, audioInit, unlock, play, at, gunshot, reloadSound, setVol, setVenue, stepFar } from './audio.js';
 
-export const VERSION = '0.5.3';
+export const VERSION = '0.5.4';
 const CHANGES = [
+  ['0.5.4 Tune-Up', ['The latest shared studio graphics. Scuffs on the guns look like real chips.']],
   ['0.5.3 Bigger Bangs', ['The red cans at The Quarry go up in a real rolling fireball.']],
   ['0.5.2 Clean-Up', ['Painted steel shows real chips instead of sideways streaks.', 'The quarry wall no longer has a cut line down it.', 'Night Range: soft moonlight when the floodlights go out, so targets can be found.', 'A shot pulled just as you pause no longer goes off when you resume.', 'No more short freeze the first time you turn to one side.']],
   ['0.5.1 New Look', ['Guns, barrels and steel targets look used, with scuffs, dust and chipped paint.', 'Soft shadows where things touch, and a sharper picture on every range.', 'The foam stages keep their clean, bright colours.', 'Phones and tablets look the same as before.']],

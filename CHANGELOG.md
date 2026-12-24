@@ -1,5 +1,9 @@
 # Gun Range Changelog
 
+## 0.5.4 Tune-Up (24 Dec 2026, Test Page Only)
+- **Shared engines:** look 0.6.3 (irregular chips, marks survive `clone()`) and explosions 0.4.2. Our own `clone()` workaround is gone.
+- `pbr()` surfaces keep `JSS_SOFT`: compared side by side, the look's scuffs on top of the photo chips came out as pale blotches.
+
 ## 0.5.3 Bigger Bangs (24 Dec 2026, Test Page Only)
 - **The Quarry's red cans** use the studio's shared explosions (`lib/jss-fx.js` 0.4.1): fireball, dust skirt and lighter smoke. Our own flash, sparks and thrown bits stay. `?fx=0` shows the old blast.
 - Tried on the foam places and left out: beside toys the realistic fire looked wrong and its black smoke hid targets.
