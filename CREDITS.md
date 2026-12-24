@@ -15,6 +15,7 @@
 - 0.5.0 props and surfaces from Poly Haven, CC0: coastal_cliff_01, coastal_cliff_02, coastal_cliff_04, coast_rocks_01, namaqualand_boulders_01, shrub_03, flood_lights, portable_generator, metal_jerrycan, wooden_barrels_01, snow_02, aerial_beach_01 (sand), aerial_ground_rock. ambientCG, CC0: Ground111 (street), WoodFloor064 (reworked as plywood).
 - 0.5.0 town: saloon, general store, sheriff's office, bank, water tower, wagon, hay bales, trough, hitching post, cactus, telegraph pole and wanted board, made with Meshy AI on the studio's account (from Dead Man's Hand).
 - Particle sprites and the lead-splat decal: Kenney Particle Pack (kenney.nl), CC0.
+- 0.5.3 explosion pictures (`assets/fxs/`): Unity Labs VFX flipbooks, CC0.
 - Fonts: Saira Stencil One and Barlow Semi Condensed (Google Fonts), SIL Open Font License.
 - three.js (MIT).
 

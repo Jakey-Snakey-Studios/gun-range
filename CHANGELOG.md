@@ -1,5 +1,10 @@
 # Gun Range Changelog
 
+## 0.5.3 Bigger Bangs (24 Dec 2026, Test Page Only)
+- **The Quarry's red cans** use the studio's shared explosions (`lib/jss-fx.js` 0.4.1): fireball, dust skirt and lighter smoke. Our own flash, sparks and thrown bits stay. `?fx=0` shows the old blast.
+- Tried on the foam places and left out: beside toys the realistic fire looked wrong and its black smoke hid targets.
+- The pictures load with The Quarry, not at the start. New tool: `tools/qa/boom.mjs` (old against new, pictures and timing).
+
 ## 0.5.2 Clean-Up (24 Dec 2026, Test Page Only)
 - **Painted steel:** the shared look's scuff layer drew sideways streaks on plates, silhouettes and lane rails. `pbr()` surfaces now all take `JSS_SOFT`, and their `clone()` keeps it (three.js drops extra defines when a material is cloned).
 - **Quarry:** the two rock walls met in a straight cut line. One now tucks behind the other, with boulders at the foot.

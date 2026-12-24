@@ -1,6 +1,7 @@
 // Gun effects: muzzle fire, impacts, smoke, sparks, chips and the marks shots leave. Everything is batched: a few draw calls however busy it gets.
 import * as THREE from 'three';
-import { img, rnd, pick, clamp, cam } from './core.js';
+import { createFx } from '../../lib/jss-fx.js';
+import { HANDHELD, Q, img, rnd, pick, clamp, cam } from './core.js';
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), UP = V3(0, 1, 0), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = V3(), _a = V3(), _b = V3(), _e = new THREE.Euler(), _c = new THREE.Color();
 const VS = `attribute vec3 iP, iV; attribute vec4 iA, iC; uniform float uCols, uPull; varying vec2 vU; varying vec4 vC;
 void main(){ vec4 mv = modelViewMatrix * vec4(iP, 1.0); vec2 q = position.xy; float cs = iA.w;
@@ -38,9 +39,9 @@ const addTo = (P, S) => { for (const k in P) if (P[k].mesh) S.add(P[k].mesh) };
 export function fxInit() { const P = { puff: img('assets/fx/dust.webp'), smoke: img('assets/fx/smoke.png'), fire: img('assets/fx/flash.png'), flame: img('assets/fx/flame.webp'), glow: glowTex() }; FX.smoke = P.smoke; FX.glow = P.fire; FX.W = set(P); FX.W.bits = new Bits(HAND() ? 90 : 220); FX.G = set(P, true); for (const k in MARKS) FX.marks[k] = new Marks(k); FX.gunOn = false }
 const HAND = () => document.documentElement.classList.contains('touch');
 /* move everything into the place being shot in */
-export function fxTo(V) { clearFX(); FX.S = V.S; FX.lit.set(V.dust ?? 0xffffff); FX.wind = V.wind ?? 0.4; FX.ground = V.soil ?? null; addTo(FX.W, V.S); for (const k in FX.marks) V.S.add(FX.marks[k].mesh) }
-export function clearFX() { for (const P of [FX.W, FX.G]) if (P) for (const k in P) { P[k].L.length = 0; P[k].step(0, FX.lit) } for (const k in FX.marks) FX.marks[k].clear() }
-export function stepFX(dt) { for (const k in FX.W) FX.W[k].step(dt, FX.lit) }
+export function fxTo(V) { clearFX(); FX.S = V.S; FX.lit.set(V.dust ?? 0xffffff); FX.wind = V.wind ?? 0.4; FX.ground = V.soil ?? null; addTo(FX.W, V.S); for (const k in FX.marks) V.S.add(FX.marks[k].mesh); if (FXS && V.id === 'quarry') V.S.add(FXG);  }
+export function clearFX() { if (FXS) FXS.clear(); for (const P of [FX.W, FX.G]) if (P) for (const k in P) { P[k].L.length = 0; P[k].step(0, FX.lit) } for (const k in FX.marks) FX.marks[k].clear() }
+export function stepFX(dt) { if (sharedOn()) { cam.updateMatrixWorld(); FXS.step(dt, cam) } for (const k in FX.W) FX.W[k].step(dt, FX.lit) }
 export function stepGunFX(dt) { for (const k in FX.G) FX.G[k].step(dt, FX.lit) }
 /* ---------- general pieces, also used by the targets ---------- */
 export function puff(p, col, size = 1, n = 3, op = 0.6) { for (let i = 0; i < n; i++) FX.W.puff.put(card(p, V3(rnd(-0.6, 0.6), rnd(0.3, 1.5), rnd(-0.2, 0.5)).multiplyScalar(Math.sqrt(size)), { col, s0: 0.1 * size, s1: rnd(0.6, 0.95) * size, life: rnd(0.55, 1.2), drag: 2.4, al: op, cell: Math.random() * 9 | 0, spin: rnd(-0.6, 0.6), wind: FX.wind * 0.6, pw: 1.5 })) }
@@ -74,9 +75,18 @@ export function hitStone(p, n, col = 0xc4c0b6) { const W = FX.W, K = far(p); for
 export function hitGlass(p, col = 0xe9f6f0, wet = 0) { const W = FX.W; for (let i = 0; i < 22; i++) W.glow.put(card(p, V3(rnd(-3, 3), rnd(-0.5, 4), rnd(-4.5, 1.2)), { col, unlit: true, al: 0.75, s0: 0.013, s1: 0.006, str: 0.008, life: rnd(0.25, 0.7), g: 9.8, drag: 1, pw: 0.6, floor: 0.01 })); for (let i = 0; i < 5; i++) W.puff.put(card(p, V3(rnd(-0.9, 0.9), rnd(0, 1.2), rnd(-1.8, 0.2)), { col: 0xe6efec, s0: 0.06, s1: rnd(0.3, 0.5), life: rnd(0.25, 0.6), drag: 3.5, al: 0.34, cell: Math.random() * 9 | 0 })); if (wet) hitWater(p, wet, 0.6) }
 export function hitWater(p, col = 0xd4e4ea, k = 1) { const W = FX.W; for (let i = 0; i < 22 * k; i++) W.puff.put(card(p, V3(rnd(-2.6, 2.6), rnd(0.5, 5.2), rnd(-2.6, 1.6)).multiplyScalar(0.55 + k * 0.45), { col, s0: 0.035, s1: 0.02, str: 0.03, life: rnd(0.35, 0.85), g: 9.8, drag: 0.8, al: 0.85, cell: Math.random() * 9 | 0, pw: 0.5, floor: 0.01 })); for (let i = 0; i < 8 * k; i++) W.puff.put(card(p, V3(rnd(-1.8, 1.8), rnd(0.4, 2.8), rnd(-1.4, 0.8)), { col, s0: 0.12, s1: rnd(0.5, 0.95) * k, life: rnd(0.3, 0.75), drag: 3, g: 2, al: 0.5, cell: Math.random() * 9 | 0 })) }
 /* a big bang: white core, fire for a blink, a fast ring of dust, then a tall rolling cloud and falling stones */
-export function blast(p, o = {}) { const W = FX.W, k = o.k || 1, c = o.col ?? 0xcfc8b8; flashAt(p, 5 * k, 0xfff0d0, 0.09); flashAt(p, 1.8 * k, 0xffffff, 0.12); for (let i = 0; i < 14; i++) W.fire.put(card(p, V3(rnd(-3, 3), rnd(0.5, 5), rnd(-2, 2)).multiplyScalar(k), { col: pick([0xffc27a, 0xff8a3a, 0xffe2b0]), unlit: true, s0: 0.5 * k, s1: rnd(1.1, 2) * k, life: rnd(0.1, 0.24), drag: 4, cell: Math.random() * 9 | 0, pw: 1 }));
+/* the studio's shared explosions (lib/jss-fx.js) at The Quarry: fireball, dust skirt and smoke all come from it, never mixed with the old cards. ?fx=0 brings the old ones back.
+   Our own flash, sparks and thrown bits stay. The foam places keep the old blast: next to toys the realistic fire looked wrong and its black smoke hid the targets.
+   Pictures load with the place, not at the start. */
+let FXS = null, FXG = null, gy = 0;
+export function sharedReady(id) { if (id !== 'quarry' || Q.get('fx') === '0') return null; if (!FXS) { FX.shared = true; FXG = new THREE.Group(); FXS = FX.S2 = createFx({ S: FXG, base: 'assets/fxs/', lite: HANDHELD, ground: () => gy, use: ['boom_a', 'boom_b', 'burst', 'smoke', 'fire'], tint: [1.25, 1.12, 1], budget: HANDHELD ? 2.5 : 3.5, caps: { boom_a: 30, boom_b: 30, burst: 48, smoke: 60, fire: 20 } }) } return FXS.ready }
+export const warmShared = () => { if (FXS && FXG.parent === FX.S) FXS.warm() };
+const sharedOn = () => FXS && FXG.parent === FX.S && Object.values(FXS.sheets).some(s => s.P.length || (s.mesh && s.mesh.visible));
+function bang(p, k, o) { gy = o.floor ?? 0; FXS.explosion(p.x, p.y, p.z, 0.8 * k, { smoke: 0.22 * (o.smoke ?? 1), tongues: false, skirt: p.y - gy < 1.6 }) }
+export function blast(p, o = {}) { const W = FX.W, k = o.k || 1, c = o.col ?? 0xcfc8b8; flashAt(p, 5 * k, 0xfff0d0, 0.09); flashAt(p, 1.8 * k, 0xffffff, 0.12); if (FXS && FX.shared && FXG.parent === FX.S) bang(p, k, o); else { for (let i = 0; i < 14; i++) W.fire.put(card(p, V3(rnd(-3, 3), rnd(0.5, 5), rnd(-2, 2)).multiplyScalar(k), { col: pick([0xffc27a, 0xff8a3a, 0xffe2b0]), unlit: true, s0: 0.5 * k, s1: rnd(1.1, 2) * k, life: rnd(0.1, 0.24), drag: 4, cell: Math.random() * 9 | 0, pw: 1 }));
   for (let i = 0; i < 26; i++) { const th = i / 26 * 6.283; W.puff.put(card(V3(p.x, Math.max(0.05, p.y - 0.5), p.z), V3(Math.cos(th) * rnd(5, 9), rnd(0.2, 0.9), Math.sin(th) * rnd(5, 9)).multiplyScalar(k), { col: c, s0: 0.25 * k, s1: rnd(1, 1.9) * k, life: rnd(0.6, 1.4), drag: 4.2, al: 0.5, cell: Math.random() * 9 | 0, wind: FX.wind, pw: 1.6 })) }
   for (let i = 0; i < 24 * (o.smoke ?? 1); i++) W.puff.put(card(p, V3(rnd(-1.8, 1.8), rnd(1.4, 8.5), rnd(-1.4, 1.4)).multiplyScalar(k), { col: pick([c, 0xe9e5da, 0x9d968a]), s0: 0.6 * k, s1: rnd(2.2, 4.2) * k, life: rnd(2.6, 5), drag: 2.4, al: 0.95, cell: Math.random() * 9 | 0, spin: rnd(-0.5, 0.5), wind: FX.wind, hot: i < 12 ? 2.2 : 0, hotT: 0.18, pw: 1.7 }));
+  }
   for (let i = 0; i < 34; i++) streak(p, V3(rnd(-9, 9), rnd(1, 13), rnd(-6, 6)).multiplyScalar(k), { life: rnd(0.25, 0.8), s0: 0.035 }); for (let i = 0; i < 26; i++) W.bits.put(p, V3(rnd(-5, 5), rnd(3, 11), rnd(-3, 5)).multiplyScalar(k), pick([0x6b5338, 0x9d968a, 0x4a4038]), rnd(0.012, 0.04) * k, { life: rnd(1.6, 3) }) }
 
 /* ---------- the shot itself, drawn in the gun's own pass: m is the muzzle, f the way it points ----------
