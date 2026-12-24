@@ -19,4 +19,4 @@ try {
   if (process.env.ALL) { await pg.evaluate(() => { window.__log = []; window.__q = []; __COURSES.forEach((c, i) => { if (!window.__only || __only.includes(c.id)) c.levels.forEach((_, l) => __q.push([i, l])) }); const go = async () => { if (__G.state === 'done' || !window.__st) { window.__st = 1; const n = __q.shift(); if (!n) { window.__end = 1; return } await __begin(...n) } setTimeout(go, 60) }; go() }); await pg.waitForFunction(() => window.__end, null, { timeout: 50000 }).catch(async () => console.log('ALL TIMED OUT', await pg.evaluate(() => [__G.ci, __G.li, __G.state, __G.run.time, __G.run.pips().join('')]))); for (const r of await pg.evaluate(() => __log)) console.log(r.join('  ')) }
   if (ev) console.log(JSON.stringify(await pg.evaluate(ev)));
   for (const e of errs) console.log(e);
-} finally { clearTimeout(kill); await Promise.race([br.close(), new Promise(r => setTimeout(r, 3000))]); srv.close(); process.exit(0) }
+} catch (e) { console.log("FAIL", String(e.message).slice(0, 400)) } finally { clearTimeout(kill); await Promise.race([br.close(), new Promise(r => setTimeout(r, 3000))]); srv.close(); process.exit(0) }

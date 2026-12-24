@@ -2,7 +2,7 @@
 import { THREE, pbr, img, rnd, clamp, lerp, pick, spark, puff, chips, hitSteel, hitGlass, hitWater, hitGround, blast, flashAt, Body, shatter, cam, boxUV, FX } from './core.js';
 import { P, paperTex, RINGK, clampBar, sign } from './venues.js';
 import { play, at } from './audio.js';
-import { ARENA } from './arena.js';
+import { ARCADE } from './arcade.js';
 import { TOUR } from './tour.js';
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), _p = V3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _e = new THREE.Euler(), _s = V3(1, 1, 1);
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]] } return a };
@@ -194,5 +194,5 @@ export const COURSES = [
     { sub: 'One Card, Five Turns', goals: [0.45, 0.6, 0.85], at: [[0, -7]] }, { sub: 'One Of Three Turns', goals: [0.6, 0.8, 1.1], at: [[-1.9, -7.6], [0, -7.6], [1.9, -7.6]] },
     { sub: 'One Of Five, With White Decoys', goals: [0.7, 0.95, 1.25], decoy: 0.6, at: [[-3, -8.4], [-1.5, -8.4], [0, -8.4], [1.5, -8.4], [3, -8.4]] }].map(L => ({ fov: 28, look: [0, 1.15, -8], ...L, build: V => draw(new Run(V), L) })) },
   ...TOUR({ Run, R1, once, rack, gong, popper, tree, star, can, bottle, rail, popups, hinged, steelHit, mark, splatMat, rust, wood, pine, white, orange, disc }),
-  ARENA(Run)
+  ...ARCADE(Run)
 ];
