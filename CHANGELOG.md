@@ -1,6 +1,7 @@
 # Gun Range Changelog
 
-## 0.6.2 Cleaner Type (24 Dec 2026, Test Page Only)
+## 0.6.2 Cleaner Type (24 Dec 2026, Live)
+- **Goes live** in place of 0.2.0, with everything from 0.3.0 to 0.6.2 below. Best times and medals carry over.
 - **Menus and game screen** use Saira Condensed for titles and Saira Semi Condensed for everything else (Jacob's pick of three).
 - Painted distance signs and paper targets keep the stencil and Barlow lettering.
 - How To Play: Sandbox Ranges and White Cards have their own icons instead of the pause sign.

@@ -47,10 +47,14 @@
 <meta name="theme-color" content="#14130f">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <style>
+/* menus and game screen: Saira Condensed and Saira Semi Condensed. The two below them are for the painted signs and paper targets out on the range */
+@font-face{font-family:'Saira C';src:url(assets/fonts/saira-condensed-800.woff2) format('woff2');font-display:block;size-adjust:106%}
+@font-face{font-family:'Saira SC';src:url(assets/fonts/saira-semi-condensed-500.woff2) format('woff2');font-weight:500;font-display:block;size-adjust:96%}
+@font-face{font-family:'Saira SC';src:url(assets/fonts/saira-semi-condensed-700.woff2) format('woff2');font-weight:700;font-display:block;size-adjust:96%}
 @font-face{font-family:'Saira Stencil';src:url(assets/fonts/saira-stencil.woff2) format('woff2');font-display:block}
 @font-face{font-family:'Barlow SC';src:url(assets/fonts/barlow-sc-500.woff2) format('woff2');font-weight:500;font-display:block}
 @font-face{font-family:'Barlow SC';src:url(assets/fonts/barlow-sc-700.woff2) format('woff2');font-weight:700;font-display:block}
-:root{--or:#ff6b1a;--or2:#ffb347;--steel:#ece6da;--ink:#14130f;--olive:#3b4130;--panel:rgba(20,19,15,.82);--fh:'Saira Stencil',Impact,sans-serif;--fb:'Barlow SC','Arial Narrow',sans-serif;--bw:3vmin}
+:root{--or:#ff6b1a;--or2:#ffb347;--steel:#ece6da;--ink:#14130f;--olive:#3b4130;--panel:rgba(20,19,15,.82);--fh:'Saira C',Impact,sans-serif;--fb:'Saira SC','Arial Narrow',sans-serif;--bw:3vmin}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#14130f;color:var(--steel);font-family:var(--fb);font-weight:500;user-select:none;-webkit-user-select:none;touch-action:none}
 html.jss-play,html.jss-play body{cursor:none}
@@ -89,6 +93,8 @@ body:has(.screen.on) #hud{opacity:0}
 #rounds{display:flex;gap:calc(.35*var(--u));justify-content:flex-end}
 #rounds i{width:calc(.9*var(--u));height:calc(3*var(--u));clip-path:polygon(50% 0,80% 7%,100% 26%,100% 89%,88% 89%,88% 93%,100% 93%,100% 100%,0 100%,0 93%,12% 93%,12% 89%,0 89%,0 26%,20% 7%);background:linear-gradient(180deg,#b9763e 0 30%,transparent 30%),linear-gradient(90deg,#8a5a1c,#e9b85a 40%,#fff0c0 54%,#a26c20);transition:opacity .1s}
 #rounds i.spent{background:#14130f;opacity:.55}
+#rounds.rf i{height:calc(4.3*var(--u))}#rounds.rf i:nth-child(n+6){display:none}
+#xh.scp .r,#xh.scp .s{display:none}
 #ammo p{font-weight:700;font-size:calc(1.2*var(--u));margin-top:calc(.5*var(--u));color:#fff}
 #prompt{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%);font-family:var(--fh);font-size:clamp(36px,calc(5.4*var(--u)),190px);line-height:1;color:#fff;opacity:0;transition:opacity .12s;white-space:nowrap}
 #prompt.on{opacity:1}#prompt.or{color:#ff8a3a}
@@ -134,35 +140,78 @@ body:has(.screen.on) #hud{opacity:0}
 #load{position:fixed;inset:0;z-index:80;background:#14130f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(1.6*var(--u));transition:opacity .5s}
 #load.gone{opacity:0;pointer-events:none}
 #load .logo{font-size:calc(6*var(--u));color:var(--paint)}#load .logo em{color:var(--or)}
-#lbar{width:calc(22*var(--u));height:6px;background:rgba(236,230,218,.16)}#lbar i{display:block;height:100%;width:0;background:var(--or);transition:width .2s}
+#loadT{font:700 calc(1.7*var(--u))/1 var(--fb,inherit);color:#b9b2a2;min-height:1em}#lbar{width:calc(34*var(--u));height:calc(.7*var(--u));background:rgba(236,230,218,.16)}#lbar i{display:block;height:100%;width:0;background:var(--or);transition:width .2s}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:15}
 #tReload,#tPause{display:none;position:absolute;pointer-events:auto;font-family:var(--fh);border:0;cursor:pointer;color:#1a0d04}
 html.touch #tReload,html.touch #tPause{display:block}html.touch #ammo p{display:none}
 #tReload{right:max(24px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));width:calc(9.4*var(--u));height:calc(9.4*var(--u));border-radius:50%;background:var(--or);font-size:calc(1.6*var(--u));box-shadow:0 5px 0 rgba(0,0,0,.4)}
 #tReload:active{transform:translateY(3px)}
 #tPause{left:max(var(--e),env(safe-area-inset-left));top:calc(var(--e) + 6*var(--u));min-height:46px;padding:0 18px;background:var(--paint);font-size:max(16px,calc(1.3*var(--u)))}
-@media (max-height:640px){.sign{padding:14px 34px;width:540px;border-radius:6px}#title{padding-left:max(24px,env(safe-area-inset-left))}#title .sign{width:480px}.logo{font-size:58px}#title .logo br{display:none}#title .logo{font-size:52px}.tagline{display:none}.lane{margin-top:8px}.lane h3{font-size:25px}.lane p{font-size:15px;margin-top:1px}.plates{margin-top:8px;gap:10px}.pl{width:60px;height:60px;font-size:13px}.pl b{font-size:17px}.yb{font-size:14px}.yb b{font-size:26px}.row{margin-top:9px;gap:7px}.btn{font-size:15px;min-height:44px;padding:0 13px}.btn.go{font-size:21px;min-height:46px;padding:0 20px}.soon{font-size:13px;line-height:1.3;margin-top:9px;padding-top:6px}.sign h2{font-size:30px;margin-bottom:6px}.big b#rTime{font-size:70px}.medalBadge{width:92px;height:92px;font-size:19px}.stats{font-size:14px;margin-top:8px;padding-top:6px}.stats b{font-size:22px}.goals{font-size:14px;margin-top:6px}.newbest{font-size:16px;margin-top:4px}.opt{padding:4px 0}.opt b,.how b{font-size:17px}.how{gap:5px 14px}.how svg{width:34px;height:34px}.chg h4{font-size:18px}#pause .sign{width:340px}#ver{display:none}#zoneTag p{display:none}#timer span{font-size:14px}#tReload{width:96px;height:96px;font-size:18px}#tPause{top:44px;min-height:44px}#ammo p{font-size:14px}}
+#prompt.small{font-size:clamp(28px,calc(3.6*var(--u)),120px)}
+.pop{position:absolute;transform:translate(-50%,-50%);font-family:var(--fh);font-size:calc(2.6*var(--u));color:#fff;white-space:nowrap;animation:pop .9s cubic-bezier(.16,1,.3,1) forwards}.pop.bad{color:#ff8a3a}@keyframes pop{0%{opacity:0;margin-top:0}12%{opacity:1}70%{opacity:1}100%{opacity:0;margin-top:calc(-3*var(--u))}}
+/* foam arena: the same HUD in brighter paint, scores at the target, a big multiplier */
+#combo{font-family:var(--fh);font-size:calc(4.2*var(--u));line-height:1;color:#ffe14a;margin-top:calc(.7*var(--u));opacity:0;transition:opacity .12s}#combo.on{opacity:1}
+#hud.foam{text-shadow:0 0 3px #1a0f3d,0 0 9px rgba(26,15,61,.9)}#hud.foam #timer span{color:#ffe14a}#hud.foam #ammo p{font-size:calc(1.9*var(--u));display:block}#hud.foam #pips i{background:#ffe14a;box-shadow:0 0 0 2px #1a0f3d}#hud.foam #pips i.on{background:rgba(26,15,61,.7);box-shadow:0 0 0 2px #fff}#hud.foam #prompt.or{color:#ffe14a}
+html.touch #hud.foam #tReload{display:none}
+/* sandbox buttons: big enough to shoot, along the ground where no target stands */
+#sbx{display:none;position:absolute;left:max(var(--e),env(safe-area-inset-left));bottom:max(var(--e),env(safe-area-inset-bottom));gap:calc(.8*var(--u));align-items:center;text-shadow:none}#sbx.on{display:flex}
+#sbx button{pointer-events:auto;cursor:none;border:0;font-family:var(--fh);font-size:calc(1.9*var(--u));line-height:1;color:var(--dk);background:var(--paint);min-height:max(44px,calc(4.6*var(--u)));padding:0 calc(1.5*var(--u));border-radius:calc(.3*var(--u));box-shadow:0 calc(.35*var(--u)) 0 rgba(0,0,0,.5);white-space:nowrap}#sbx button.n{min-width:calc(5*var(--u));padding:0}#sbx span{font-weight:700;font-size:calc(1.3*var(--u));color:#fff;margin-left:calc(.8*var(--u));text-shadow:0 0 3px #000,0 0 8px rgba(0,0,0,.7)}
+#sbx button:hover{background:#ffb35e}#sbx button.sel{background:var(--or)}#sbx button:active{transform:translateY(2px)}#sbx.done [data-op=reset],#sbx.done [data-op=mix]{background:var(--or)}#sbx [data-op=leave]{margin-left:calc(.8*var(--u))}
+html.touch #sbx{right:calc(12*var(--u));flex-wrap:wrap}
+.foamPop{animation-duration:.7s;font-size:calc(3*var(--u))}.foamPop.m2{color:#8dffef}.foamPop.m3{color:#ffe14a}.foamPop.m4{color:#ffa53a}.foamPop.m5{color:#ff7ac0;font-size:calc(3.8*var(--u))}
+.tabs{display:flex;gap:calc(.7*var(--u));margin:0 auto 0 calc(2.4*var(--u))}.tab.on{background:var(--or);color:#1a0d04}
+#rounds.sg i{background:linear-gradient(180deg,#b3201a 0 72%,transparent 72%),linear-gradient(90deg,#8a5a1c,#e9b85a 40%,#fff0c0 54%,#a26c20);clip-path:inset(0 round 2px)}#rounds.sg i.spent{background:#14130f}
+.big b#rTime small{display:block;font-size:calc(1.6*var(--u));color:#4a4639;margin-top:calc(.7*var(--u))}
+#res{justify-content:flex-start;padding-left:max(5vw,env(safe-area-inset-left));background:linear-gradient(90deg,rgba(14,13,10,.5),rgba(14,13,10,0) 60%)}#res .sign{width:calc(48*var(--u))}#res .row{flex-wrap:nowrap}#res .row .btn{padding:0 calc(1.35*var(--u))}#res .row .btn.go{padding:0 calc(2*var(--u))}
+.sign.wide{width:min(calc(108*var(--u)),95vw);padding:calc(2.4*var(--u)) calc(3.6*var(--u))}.shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:calc(1.2*var(--u))}.shead h2{margin:0}
+/* every range on one list. Wide screens show all of it at once; anything smaller scrolls, and then the jump tabs and the big arrows appear */
+#list{display:flex;gap:calc(1.2*var(--u));min-height:0;flex:1 1 auto}
+#cards{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(1.5*var(--u)) calc(1.6*var(--u));min-height:0;padding:7px;margin:-7px;overflow-x:hidden;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-color:#6b6557 transparent}
+#cards.drag,#cards.drag *{cursor:grabbing}
+.sec{grid-column:1/-1;display:flex;align-items:baseline;gap:calc(1*var(--u));font-family:var(--fh);font-size:calc(2.3*var(--u));line-height:1;color:var(--oro)}.sec span{font-family:var(--fb);font-weight:700;font-size:calc(1.3*var(--u));color:#4a4639}
+.shead h2 small{font-family:var(--fb);font-weight:700;font-size:calc(1.6*var(--u));color:#4a4639;margin-left:calc(1.2*var(--u))}
+#ud{display:none;flex-direction:column;gap:calc(1*var(--u));flex:none;width:max(64px,calc(7*var(--u)))}#ud .btn{flex:1;padding:0;display:grid;place-items:center}#ud svg{width:55%;fill:currentColor}#ud .btn:disabled{opacity:.3;pointer-events:none}
+.tab{min-width:calc(17*var(--u))}#select.scr #ud{display:flex}
+.card{display:flex;flex-direction:column;min-width:0}.card .ph{height:calc(11*var(--u));flex:none;background:#35322a center/cover;border-radius:calc(.25*var(--u));box-shadow:inset 0 0 0 2px rgba(27,26,21,.55)}.card h3{font-family:var(--fh);font-weight:400;font-size:calc(2.1*var(--u));line-height:1;margin-top:calc(.7*var(--u))}.card p{font-weight:700;font-size:calc(1.2*var(--u));color:#4a4639;margin-top:calc(.25*var(--u))}
+.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(.6*var(--u));margin-top:calc(.7*var(--u))}
+.lvb{border:0;cursor:pointer;font-family:var(--fb);font-weight:700;color:#221c0c;min-height:max(44px,calc(4.3*var(--u)));border-radius:calc(.25*var(--u));display:flex;align-items:center;justify-content:center;gap:calc(.6*var(--u));box-shadow:inset 0 0 0 calc(.18*var(--u)) rgba(27,26,21,.7)}.lvb b{font-family:var(--fh);font-weight:400;font-size:calc(2.2*var(--u))}.lvb span{font-size:calc(1.3*var(--u));font-variant-numeric:tabular-nums}.p-open{background:#35322a;color:var(--paint)}.p-free{background:#2f5a3c;color:#fff}
+.lvb:hover,.lvb.ph,.lvb.padf,.lvb:focus-visible{outline:4px solid var(--or);outline-offset:2px;background:#ffb35e;color:#1a0d04}
+#tip{display:flex;flex:none;white-space:nowrap;gap:0 calc(1.4*var(--u));align-items:baseline;border-top:2px solid rgba(27,26,21,.3);margin-top:calc(1.4*var(--u));padding-top:calc(.9*var(--u));font-weight:700;font-size:calc(1.35*var(--u));color:#4a4639;min-height:calc(2.8*var(--u))}#tip b{color:var(--dk)}#tip span{overflow:hidden;text-overflow:ellipsis}#tip em{font-style:normal;margin-left:auto;color:var(--dk)}
+@media (max-aspect-ratio:16/10){.shead h2{white-space:nowrap}.shead h2 small{display:block;margin:calc(.5*var(--u)) 0 0}.tabs{margin-right:calc(.7*var(--u))}.lvb{flex-direction:column;gap:calc(.35*var(--u));line-height:1}}
+@media (min-aspect-ratio:16/10) and (min-height:641px){#select .sign{width:95vw;height:95vh;padding:calc(2*var(--u)) calc(2.8*var(--u))}#select .shead{margin-bottom:calc(.8*var(--u))}
+#cards{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto minmax(min-content,1fr) auto repeat(2,minmax(min-content,1fr));gap:calc(.8*var(--u)) calc(1.5*var(--u))}.sec:not(:first-child){margin-top:calc(.5*var(--u))}#cards.fan{grid-template-rows:repeat(2,auto minmax(min-content,1fr))}
+.card .ph{flex:1 1 0;height:auto;min-height:calc(4.2*var(--u))}.card p{display:none}.card h3{font-size:min(calc(1.8*var(--u)),1.5vw);white-space:nowrap}.lv{gap:calc(.5*var(--u));margin-top:calc(.6*var(--u))}.lvb{flex-direction:column;gap:calc(.45*var(--u));line-height:1;min-height:max(46px,calc(5*var(--u)))}.lvb span{font-size:calc(1.25*var(--u))}
+.card.toy{grid-column:span 2}.card.toy h3{font-size:min(calc(2.3*var(--u)),1.9vw)}#tip{margin-top:calc(1*var(--u))}}
+@media (max-height:640px){#res{justify-content:flex-start;padding-left:max(5vw,env(safe-area-inset-left));background:linear-gradient(90deg,rgba(14,13,10,.5),rgba(14,13,10,0) 60%)}#res .sign{width:calc(48*var(--u))}#res .row{flex-wrap:nowrap}#res .row .btn{padding:0 calc(1.35*var(--u))}#res .row .btn.go{padding:0 calc(2*var(--u))}
+.sign.wide{width:min(1100px,95vw);padding:10px 26px}.card .ph{height:60px}.sec{font-size:20px}.sec span,.shead h2 small{font-size:14px}.shead{margin-bottom:8px}.shead h2{white-space:nowrap}.card p{display:none}.card h3{font-size:18px;margin-top:5px}.lvb{min-height:40px;flex-direction:row;gap:4px}.lvb b{font-size:20px}.lvb span{font-size:12.5px}#cards{gap:8px 14px}#tip{font-size:13px;margin-top:7px;padding-top:5px}.sign{padding:14px 34px;width:540px;border-radius:6px}#title{padding-left:max(24px,env(safe-area-inset-left))}#title .sign{width:480px}.logo{font-size:58px}#title .logo br{display:none}#title .logo{font-size:52px}.tagline{display:none}.lane{margin-top:8px}.lane h3{font-size:25px}.lane p{font-size:15px;margin-top:1px}.plates{margin-top:8px;gap:10px}.pl{width:60px;height:60px;font-size:13px}.pl b{font-size:17px}.yb{font-size:14px}.yb b{font-size:26px}.row{margin-top:9px;gap:7px}.btn{font-size:15px;min-height:44px;padding:0 13px}.btn.go{font-size:21px;min-height:46px;padding:0 20px}.soon{font-size:13px;line-height:1.3;margin-top:9px;padding-top:6px}.sign h2{font-size:30px;margin-bottom:6px}.big b#rTime{font-size:70px}.medalBadge{width:92px;height:92px;font-size:19px}.stats{font-size:14px;margin-top:8px;padding-top:6px}.stats b{font-size:22px}.goals{font-size:14px;margin-top:6px}.newbest{font-size:16px;margin-top:4px}.opt{padding:4px 0}.opt b,.how b{font-size:17px}.how{gap:5px 14px}.how svg{width:34px;height:34px}.chg h4{font-size:18px}#pause .sign{width:340px}#ver{display:none}#zoneTag p{display:none}#timer span{font-size:14px}#tReload{width:96px;height:96px;font-size:18px}#tPause{top:44px;min-height:44px}#ammo p{font-size:14px}}
+@media (max-width:900px){.lvb.p-free span{display:none}}
 @media (prefers-reduced-motion:reduce){#reloadTip.on b{animation:none}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="flash"></div>
 <div id="hud"><div class="safe">
   <div id="zoneTag"><h2 id="zName">Steel Plates</h2><p id="zSub">Plates At 10 M, Gongs At 18 And 24 M</p></div>
-  <div id="timer"><b id="tVal">0.00</b><span id="tBest"></span><div id="pips"></div></div>
+  <div id="timer"><b id="tVal">0.00</b><span id="tBest"></span><div id="pips"></div><div id="combo">x2</div></div>
   <div id="ammo"><div id="rounds"></div><p id="ammoTip">Right Click Or R To Reload</p></div>
   <div id="prompt"></div><div id="reloadTip"><b>Reload</b><span id="rtH">Pull The Trigger Again Or Shoot Off The Screen</span></div>
+  <div id="sbx"><button data-op="mix">Randomize</button><button data-op="reset">Reset Targets</button><span>Targets</span><button class="n" data-op="0">6</button><button class="n" data-op="1">10</button><button class="n" data-op="2">20</button><button data-op="leave">Leave</button></div>
   <button id="tReload">Reload</button><button id="tPause">Pause</button>
 </div></div>
 
 <div id="title" class="screen"><div class="sign">
   <h1 class="logo">Gun<br> <em>Range</em></h1>
   <div class="tagline">Beat The Shot Timer</div>
-  <div class="lane"><h3>Steel Plates</h3><p>Plates At 10 M, Gongs At 18 And 24 M</p></div>
-  <div class="plates" id="medals"></div>
+  <div class="lane"><h3>Gun Range And Fantasy Range</h3><p>Forty-Five Trials, Nine Sandboxes</p></div>
   <div class="row"><button class="btn go" id="bPlay" data-first>Start</button></div>
   <div class="row nav"><button class="btn" id="bHow">How To Play</button><button class="btn" id="bSet">Settings</button><button class="btn" id="bChg">What's New</button><button class="btn" id="bCred">Credits</button></div>
-  <p class="soon" id="zones"></p>
+  <p class="soon" id="tally"></p>
 </div><div id="ver"></div></div>
+
+<div id="select" class="screen"><div class="sign wide">
+  <div class="shead"><h2>Pick A Range</h2><div class="tabs"><button class="btn tab on" id="tabG">Gun Range</button><button class="btn tab" id="tabF">Fantasy Range</button></div><button class="btn" id="bSelBack">Back</button></div>
+  <div id="list"><div id="cards"></div><div id="ud"><button class="btn" id="bUp" tabindex="-1" aria-label="Scroll Up"><svg viewBox="0 0 24 24"><path d="M12 5 22 18H2z"/></svg></button><button class="btn" id="bDn" tabindex="-1" aria-label="Scroll Down"><svg viewBox="0 0 24 24"><path d="M12 19 2 6h20z"/></svg></button></div></div>
+  <div id="tip"></div>
+</div></div>
 
 <div id="res" class="screen"><div class="sign">
   <h2 id="rTitle">Steel Plates Cleared</h2>
@@ -170,12 +219,12 @@ html.touch #tReload,html.touch #tPause{display:block}html.touch #ammo p{display:
   <div class="newbest hide" id="rNew">New Best Time</div>
   <div class="stats"><div>Shots<b id="rShots">0</b></div><div>Hits<b id="rHits">0</b></div><div>Accuracy<b id="rAcc">0%</b></div><div>Best<b id="rBest">0.00</b></div></div>
   <div class="goals" id="rGoals"></div>
-  <div class="row"><button class="btn go" id="bAgain" data-first>Shoot Again</button><button class="btn" id="bZones">Title Screen</button></div>
+  <div class="row"><button class="btn go" id="bNext" data-first>Next Level</button><button class="btn" id="bAgain">Shoot Again</button><button class="btn" id="bZones">All Ranges</button></div>
 </div></div>
 
 <div id="pause" class="screen"><div class="sign">
   <h2>Paused</h2>
-  <div class="row"><button class="btn go" id="bResume" data-first>Resume</button><button class="btn" id="bPSet">Settings</button><button class="btn" id="bPHow">How To Play</button><button class="btn" id="bRestart">Restart</button><button class="btn" id="bQuit">Title Screen</button></div>
+  <div class="row"><button class="btn go" id="bResume" data-first>Resume</button><button class="btn" id="bPSet">Settings</button><button class="btn" id="bPHow">How To Play</button><button class="btn" id="bRestart">Restart</button><button class="btn" id="bQuit">All Ranges</button></div>
 </div></div>
 
 <div id="settings" class="screen sheet"><div class="sign">
@@ -188,29 +237,37 @@ html.touch #tReload,html.touch #tPause{display:block}html.touch #ammo p{display:
 </div></div>
 
 <div id="how" class="screen sheet"><div class="sign"><h2>How To Play</h2><div class="chg scroll"><div class="how">
-  <svg viewBox="0 0 48 48" fill="none" stroke="#c8420a" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M24 5a19 19 0 1 0 .1 0M24 13v11l8 5M19 2h10"/></svg><div><b>Wait For The Beep</b><span>The clock starts when it sounds and stops when the last plate is down.</span></div>
-  <svg viewBox="0 0 48 48" fill="none" stroke="#c8420a" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="13"/><path d="M24 4v12M24 32v12M4 24h12M32 24h12"/></svg><div><b>Knock Down The Plates, Ring The Gongs</b><span id="hAim">Mouse or light gun. One pull, one shot.</span></div>
+  <svg viewBox="0 0 48 48" fill="none" stroke="#c8420a" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M24 5a19 19 0 1 0 .1 0M24 13v11l8 5M19 2h10"/></svg><div><b>Wait For The Beep</b><span>Nothing counts until it sounds. Beat the clock on steel, cans and quick draw; score points on paper, pop-ups and clays.</span></div>
+  <svg viewBox="0 0 48 48" fill="none" stroke="#c8420a" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="13"/><path d="M24 4v12M24 32v12M4 24h12M32 24h12"/></svg><div><b>Shoot Everything On The Range</b><span id="hAim">Mouse or light gun. One pull, one shot.</span></div>
   <svg viewBox="0 0 48 48" fill="none" stroke="#c8420a" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 8h29v23H4zM12 39h13M44 16l-9 6 9 6M35 22h9"/></svg><div><b>Reload</b><span id="hRel">Shoot off the screen, right click or press R. An empty gun reloads when you pull the trigger.</span></div>
+  <svg viewBox="0 0 48 48" fill="none" stroke="#c8420a" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 14h8l20 20h9M36 27l7 7-7 7M5 34h8l6-6M27 20l6-6h9M36 7l7 7-7 7"/></svg><div><b>Sandbox Ranges</b><span>No clock. Shoot the buttons along the bottom, or press N to randomize, T to reset the targets, 1, 2 or 3 for 6, 10 or 20, and L to leave.</span></div>
+  <svg viewBox="0 0 48 48" fill="none" stroke="#c8420a" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="12" y="5" width="24" height="38" rx="3"/><path d="M18 18l12 12M30 18L18 30"/></svg><div><b>White Cards Are Off Limits</b><span>Tan cards score. White cards with a blue mark cost you.</span></div>
   <svg viewBox="0 0 48 48" fill="none" stroke="#c8420a" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="7" y="10" width="34" height="28" rx="3"/><path d="M19 18v12M29 18v12"/></svg><div><b>Pause</b><span id="hPau">Esc or P.</span></div>
 </div></div><div class="row"><button class="btn" data-back data-first>Back</button></div></div></div>
 
 <div id="changes" class="screen sheet"><div class="sign"><h2>What's New</h2><div class="chg scroll" id="chgList"></div><div class="row"><button class="btn" data-back data-first id="bChgDone">Back</button></div></div></div>
 <div id="cred" class="screen sheet"><div class="sign"><h2>Credits</h2><div class="chg scroll">
-  <h4>Hands And Pistol</h4><div>"FPS pistol animations" by Cransh, from Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted for the game</div>
-  <h4>Sky, Props And Surfaces</h4><div>Poly Haven, ambientCG and Kenney, CC0</div>
-  <h4>Sound</h4><div>Sonniss GDC Game Audio Bundles: Pole Position, Justsoundeffects, Rescopic Sound and others</div>
-  <h4>Typefaces</h4><div>Saira Stencil One and Barlow Semi Condensed, SIL Open Font License</div>
+  <h4>Hands And Pistol</h4><div>"Pistol Animations (BLENDER)" by martinezequielgorno, from Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted for the game</div>
+  <h4>Match Pistol</h4><div>"HK P9s with Sport version" by lightningocelot, from Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted for the game</div>
+  <h4>Scoped Rifle</h4><div>"Winchester Model 70" by martlab, from Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted for the game</div>
+  <h4>Shotgun</h4><div>"Italian Hunting Shotgun" by IcaroArrigoni, from Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted for the game</div>
+  <h4>Pine Trees</h4><div>"Pine trees pack (lowpoly, game ready, LODs)" by LOLIPOP, from Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted for the game</div>
+  <h4>Foam Blaster</h4><div>This work is based on "Nerf Gun - Free Download!" by TonyGalindo3d, from Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, recoloured and split into moving parts</div>
+  <h4>Foam Stages</h4><div>From Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, resized and lit for the game: "Halloween graveyard pack" by rudolfs, "Grave Stone Collection" by Kigha, "Old tree" by evolveduk, "Angler's house" by SAIKIRAN PANDHINA, "Fishing Boat" by Rafael Rodrigues, "Cartoon Crab (Animated)" by Jungle Jim, "The Kraken" by Fabian van Dorst. Hangar, drones, bats and bees by Quaternius; street lamp, pier, buoy, fern and kegs from Poly Haven, CC0. Music: "High Energy Rock" by 331music, Pixabay</div>
+  <h4>Sky, Props And Surfaces</h4><div>Poly Haven, ambientCG and Kenney, CC0. Town buildings and props made with Meshy AI</div>
+  <h4>Sound</h4><div>Sonniss GDC Game Audio Bundles: Pole Position, Dramatic Cat, Justsoundeffects, Mechanical Wave, BluezoneCorp, Sonic Bat, UberDuo, 344 Audio, InMotionAudio, Jake Fielding, Rescopic Sound, Rogue Waves, Doex Studio, CB Sounddesign and Bolt</div>
+  <h4>Typefaces</h4><div>Saira Condensed, Saira Semi Condensed, Saira Stencil One and Barlow Semi Condensed, SIL Open Font License</div>
   <h4>Code</h4><div>three.js, MIT licence. Game by Jakey Snakey Studios. <a href="CREDITS.md" target="_blank" rel="noopener">All Credits</a></div>
 </div><div class="row"><button class="btn" data-back data-first>Back</button></div></div></div>
-<script>window.JSS_MENU={playing:function(){return !document.querySelector('.screen.on')},back:function(){return window.__sheet?__sheet():false}};window.JSS_PAD={playing:window.JSS_MENU.playing,back:window.JSS_MENU.back}</script><script src="jss-menu.js?v=0.2.0"></script>
+<script>window.JSS_MENU={playing:function(){return !document.querySelector('.screen.on')||!!document.querySelector('#select.on')},back:function(){return window.__sheet?__sheet():false}};window.JSS_PAD={playing:window.JSS_MENU.playing,back:window.JSS_MENU.back}</script><script src="jss-menu.js?v=0.6.2"></script>
 
-<div id="load"><div class="logo">Gun <em>Range</em></div><div id="lbar"><i></i></div></div>
+<div id="load"><div class="logo">Gun <em>Range</em></div><div id="loadT"></div><div id="lbar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
 <div id="border"></div>
 <div id="xh"><svg viewBox="-22 -22 44 44"><circle class="s" r="13"/><circle class="r" r="13"/><path class="s" d="M-21 0h7M14 0h7M0 -21v7M0 14v7"/><path class="r" d="M-21 0h7M14 0h7M0 -21v7M0 14v7"/><circle class="d" r="2.2"/></svg></div>
 
-<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/","./src/lowmem.js":"./src/lowmem.js?v=0.2.0","./src/main.js":"./src/main.js?v=0.2.0"}}</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/","./lib/jss-look.js":"./lib/jss-look.js?v=0.6.2","./lib/jss-fx.js":"./lib/jss-fx.js?v=0.6.2","./src/lowmem.js":"./src/lowmem.js?v=0.6.2","./src/plan.js":"./src/plan.js?v=0.6.2","./src/sandbox.js":"./src/sandbox.js?v=0.6.2","./src/rifle.js":"./src/rifle.js?v=0.6.2","./src/core.js":"./src/core.js?v=0.6.2","./src/audio.js":"./src/audio.js?v=0.6.2","./src/sfx-list.js":"./src/sfx-list.js?v=0.6.2","./src/fx.js":"./src/fx.js?v=0.6.2","./src/venues.js":"./src/venues.js?v=0.6.2","./src/places.js":"./src/places.js?v=0.6.2","./src/courses.js":"./src/courses.js?v=0.6.2","./src/tour.js":"./src/tour.js?v=0.6.2","./src/arena.js":"./src/arena.js?v=0.6.2","./src/arcade.js":"./src/arcade.js?v=0.6.2","./src/main.js":"./src/main.js?v=0.6.2"}}</script>
 <script src="jss-pad.js"></script>
-<script type="module" src="src/main.js?v=0.2.0"></script>
+<script type="module" src="src/main.js?v=0.6.2"></script>
 <script>window.JSS_CFG={slug:'gun-range',title:'#title.on',orient:'landscape',uiSfx:true,uiIn:'.screen'}</script>
 <!-- JSS-SHELL v2 (Jakey Snakey Studios, Dec 9 2026). The same block in every studio game; only JSS_CFG changes.
      1) Showcase chip: always top-right, title screen only, studio site only.
@@ -298,5 +355,6 @@ html.touch #tReload,html.touch #tPause{display:block}html.touch #ammo p{display:
 })();
 </script>
 <!-- /JSS-SHELL -->
+
 
 </body></html>
