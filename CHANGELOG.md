@@ -1,5 +1,14 @@
 # Gun Range Changelog
 
+## 0.6.0 Sandbox Ranges (24 Dec 2026, Test Page Only)
+- **Two menus:** Gun Range and Fantasy Range, one tab each. Both show their sandboxes on top and their trials below, on one screen.
+- **Nine sandbox ranges** with no clock and no medals: Plinking Range, Steel Range, Paper Boards, Long Range, Quarry Range, Clay Field, and one in each fantasy place.
+- **Sandbox buttons** along the ground: Randomize, Reset Targets, 6, 10 or 20 targets, Leave. They are shot like anything else and never cost a round. Keys: N, T, 1 to 3, L.
+- Randomize lays the whole range out afresh so that no target hides another. Reset puts the same layout back up, with fresh paper on the boards.
+- Clay Field throws round after round; a bigger count puts more clays in the air together.
+- **New place:** a desert hillside with steel animals, plates and gongs from 34 to 94 metres.
+- Layouts come from `next/src/plan.js`, which draws nothing, so `tools/qa/plan.mjs` can check thousands of them in seconds.
+
 ## 0.5.6 Smoother Bullseye (24 Dec 2026, Test Page Only)
 - The paper target is drawn in plain memory, so a bullet hole no longer stalls the first shot.
 

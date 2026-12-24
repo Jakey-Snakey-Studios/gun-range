@@ -20,7 +20,7 @@ export function TOUR(K) {
   const beam = (r, w, y, z, x = 0) => { const ru = rust(); r.box(w, 0.07, 0.16, ru, x, y - 0.035, z, 'steel'); const n = Math.max(2, Math.round(w / 1.8)); for (let i = 0; i <= n; i++) { const X = x - w / 2 + 0.1 + (w - 0.2) * i / n; r.box(0.07, y - 0.07, 0.07, ru, X, (y - 0.07) / 2, z, 'steel'); r.box(0.07, 0.04, 0.6, ru, X, 0.02, z, 'steel') } };
   /* a loose silhouette: it tips off the back of the rail and drops into the dirt */
   const sil = (r, kind, x, y, z, s, mat, o = {}) => { const m = new THREE.Mesh(cut(kind), mat), pv = new THREE.Group(); m.scale.set(s * (o.flip || 1), s, s); if (o.flip === -1) m.material = once('ds' + mat.uuid, () => { const q = mat.clone(); q.side = 2; return q }); pv.position.set(x, y, z); pv.add(m); r.add(pv); const t = { r: 0.16 * s, down: false, a: 0, w: 0, vy: 0, vz: 0, pitch: o.pitch || 1, x, mesh: mid(pv, GEO[kind].boundingBox.max.y * 0.5 * s) }; t.hit = h => { steelHit(t, h, o.big); if (t.down) return; if (r.gate && !r.gate(t)) { t.w += 0; return } t.down = true; t.on = false; t.w = 3.4 };
-    t.step = dt => { if (!t.down || t.done) return; t.w += 7 * Math.sin(Math.min(1.5, t.a + 0.1)) * dt; t.a += t.w * dt; if (t.a > 0.9) { t.vy -= 9.8 * dt; t.vz = -0.9; pv.position.y += t.vy * dt; pv.position.z += t.vz * dt } if (t.a > 1.5) t.a = 1.5; if (pv.position.y < 0.03) { pv.position.y = 0.03; t.a = 1.52; t.done = true; at('steel', pv.position, cam, { shot: false, vol: 0.4, rate: 0.8 + t.pitch * 0.2 }); if (FX.ground) puff(pv.position.clone().add(V3(0, 0.04, 0.05)), FX.ground, 1.2 * s, 5, 0.5) } pv.rotation.x = -t.a }; r.tgt(t, m); return t };
+    t.step = dt => { if (!t.down || t.done) return; t.w += 7 * Math.sin(Math.min(1.5, t.a + 0.1)) * dt; t.a += t.w * dt; if (t.a > 0.9) { t.vy -= 9.8 * dt; t.vz = -0.9; pv.position.y += t.vy * dt; pv.position.z += t.vz * dt } if (t.a > 1.5) t.a = 1.5; if (pv.position.y < 0.03) { pv.position.y = 0.03; t.a = 1.52; t.done = true; at('steel', pv.position, cam, { shot: false, vol: 0.4, rate: 0.8 + t.pitch * 0.2 }); if (FX.ground) puff(pv.getWorldPosition(V3()).add(V3(0, 0.04, 0.05)), FX.ground, 1.2 * s, 5, 0.5) } pv.rotation.x = -t.a }; r.tgt(t, m); return t };
   const row = (r, kind, n, gap, y, z, s, mat, o = {}) => { beam(r, n * gap + 0.35, y, z); const L = []; for (let i = 0; i < n; i++) L.push(sil(r, kind, (i - (n - 1) / 2) * gap, y, z, s, mat, { ...o, pitch: (o.pitch || 1) + i * 0.03 })); return L };
   const late = (r, s, txt) => { r.time += s; r.say(`${txt}  +${s.toFixed(1)}`, true); play('beep', { rate: 0.55, vol: 0.35, vary: 0 }) };
 
@@ -40,6 +40,7 @@ export function TOUR(K) {
   const loop = (r, s) => { r.miss = () => { if (r.live) late(r, s, 'Penalty') } };
 
   const lvl = (sub, goals, fov, look, f) => ({ sub, goals, fov, look, build: R1(f) });
+  TOUR.kit = { sil, beam, jerry, post, drum, slab, DH, black, red, yellow };
   return [
     { id: 'desert', name: 'Desert Silhouettes', set: 'tour', venue: 'desert', gun: 'pistol', how: 'Knock The Steel Animals Off Their Rails', levels: [
       lvl('Chickens And Pigs', [8.5, 12, 18], 27, [0, 1.15, -12], r => { row(r, 'chicken', 5, 0.72, 0.95, -9.2, 1.15, black(), { pitch: 1.3 }); row(r, 'pig', 5, 1.12, 1.75, -14.4, 1.3, red(), { pitch: 1.1 }) }),

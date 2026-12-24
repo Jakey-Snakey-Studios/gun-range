@@ -8,9 +8,9 @@ const lastOf = {};
 /* round robin without repeats: the same take never plays twice in a row */
 function take(f) { const l = FAM[f]; if (!l) return f; if (l.length === 1) return l[0]; let n; do n = l[Math.random() * l.length | 0]; while (n === lastOf[f]); lastOf[f] = n; return n }
 const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-const IRS = { lane: 'ir_in' }, IR = () => IRS[AU.venue] || 'ir_out', AMB = { bay: ['amb_field', 0.2], field: ['amb_field', 0.24], lane: ['amb_hall', 0.17], yard: ['amb_toy', 0.3], hangar: ['amb_toy', 0.36], lagoon: ['amb_toy', 0.36], desert: ['amb_desert', 0.3], quarry: ['amb_quarry', 0.24], snow: ['amb_snow', 0.4], town: ['amb_quarry', 0.2], house: ['amb_quarry', 0.2], night: ['amb_night', 0.45] };
+const IRS = { lane: 'ir_in' }, IR = () => IRS[AU.venue] || 'ir_out', AMB = { bay: ['amb_field', 0.2], field: ['amb_field', 0.24], lane: ['amb_hall', 0.17], yard: ['amb_toy', 0.3], hangar: ['amb_toy', 0.36], lagoon: ['amb_toy', 0.36], desert: ['amb_desert', 0.3], hills: ['amb_desert', 0.34], quarry: ['amb_quarry', 0.24], snow: ['amb_snow', 0.4], town: ['amb_quarry', 0.2], house: ['amb_quarry', 0.2], night: ['amb_night', 0.45] };
 /* what comes back off the land after a shot: seconds, loudness, dullness. Rock walls answer twice, a street slaps, snow swallows it */
-const ECHO = { quarry: [[0.34, 0.36, 2600], [0.82, 0.22, 1500], [1.5, 0.12, 900]], desert: [[0.72, 0.17, 1200]], town: [[0.13, 0.26, 3400], [0.27, 0.13, 2200]], night: [[0.5, 0.15, 1200]] }, DRY = { snow: 0.42 };
+const ECHO = { quarry: [[0.34, 0.36, 2600], [0.82, 0.22, 1500], [1.5, 0.12, 900]], desert: [[0.72, 0.17, 1200]], hills: [[0.62, 0.2, 1300], [1.15, 0.1, 900]], town: [[0.13, 0.26, 3400], [0.27, 0.13, 2200]], night: [[0.5, 0.15, 1200]] }, DRY = { snow: 0.42 };
 function node(gain, to) { const g = AU.ctx.createGain(); g.gain.value = gain; g.connect(to); return g }
 export function audioInit(vol) {
   const C = window.AudioContext || window.webkitAudioContext; if (!C || AU.ctx) return; const c = AU.ctx = new C(); AU.vol = vol;

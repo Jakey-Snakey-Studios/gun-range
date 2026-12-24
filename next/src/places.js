@@ -2,6 +2,7 @@
 import { THREE, Venue, pbr, blendMat, glb, rnd, clamp, lerp, pick, puff, R, HANDHELD } from './core.js';
 import { P, outdoors, land, shift, grass, ground, flag, pines, sign, brass, buildBay } from './venues.js';
 import { play, humOn } from './audio.js';
+import { rise } from './plan.js';
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), N = () => HANDHELD ? 0.4 : 1;
 const wob = (x, z) => Math.sin(x * 0.9 + z * 0.37) * 0.5 + Math.sin(x * 0.23 - z * 0.61 + 1.3) * 0.8 + Math.sin(x * 2.1 + z * 1.7) * 0.12;
 const need = (...l) => Promise.all(l.map(async f => { const [k, n] = f.split(':'); if (!P[k]) P[k] = await glb('assets/props/' + (n || k) + '.glb') }));
@@ -13,7 +14,7 @@ const bank = (V, m, cx, cz, len, wid, h, along, mix = 0.4) => { const w = along 
 const plain = (V, m, w, d, cz, hf, mf, uv = 2.4, sg = 130) => { const o = V.mesh(shift(land(w, d, sg, sg, 0, cz, hf, mf, uv), 0, cz), m, 0, 0, 0, 'dirt', false); o.userData.ground = true; return o };
 const board = (V, t, x, z, w = 0.62, o) => { const s = sign(t, w, 0.31, o); s.position.set(x, 0.75, z); s.rotation.y = Math.atan2(-x, -z) * 0.6; s.castShadow = true; V.add(s, 'wood'); V.box(0.05, 0.62, 0.05, pbr('dark_wooden_planks'), x, 0.31, z - 0.04, null) };
 /* wind lifts a little of whatever is on the ground */
-const gusts = (V, col, every, op) => { let w = 2; V.steps.push((t, dt) => { if ((w -= dt) > 0 || !dt) return; w = every * rnd(0.6, 1.6); const x = rnd(-9, 5), z = rnd(-26, -11); for (let i = 0; i < 3; i++) puff(V3(x + i * 0.5, 0.1, z + rnd(-0.5, 0.5)), col, 2.2, 1, op) }) };
+const gusts = (V, col, every, op, z0 = -26, z1 = -11) => { let w = 2; V.steps.push((t, dt) => { if ((w -= dt) > 0 || !dt) return; w = every * rnd(0.6, 1.6); const x = rnd(-9, 5), z = rnd(z0, z1), g = V.gy ? V.gy(x, z) : 0; for (let i = 0; i < 3; i++) puff(V3(x + i * 0.5, g + 0.1, z + rnd(-0.5, 0.5)), col, 2.2, 1, op) }) };
 
 export async function buildDesert() {
   const V = new Venue('desert'); V.earth = null; V.wind = 1.1; await need('cactus:ow_cactus', 'bould:ow_boulders', 'dshrub:ow_shrub', 'tpole:ow_telegraph_pole', 'cliff4:coastal_cliff_04');
@@ -28,6 +29,22 @@ export async function buildDesert() {
   for (let i = 0; i < 5; i++) put(V, P.tpole, { x: 17 + i * 5, y: 0, z: -24 - i * 16, h: 6.5, ry: 0.9, cast: i < 2 });
   const sh = []; for (let i = 0; i < 150 * N(); i++) { const x = rnd(-1, 1) * 30, z = -rnd(5, 48); if (Math.abs(x) < 4.6 && z > -29) continue; sh.push({ x, y: gy(x, z) - 0.03, z, ry: rnd(0, 6.28), s: rnd(0.7, 2.2) }) } for (const k of ['a', 'b', 'c', 'd']) V.inst(P.dshrub, sh.filter((_, i) => 'abcd'[i % 4] === k), null, { only: new RegExp('shrub_03_' + k), y: 0, cast: true });
   V.inst(P.barrel, [{ x: -6.1, z: -8.4 }, { x: -6.7, z: -8.9, ry: 1 }], 'steel'); flag(V, 7.2, 0, -9.4); gusts(V, 0xe2c39a, 3.2, 0.22);
+  return V;
+}
+
+/* the long range: the same desert, but the ground climbs away from you to 94 metres, and nothing stands in the way */
+export async function buildHills() {
+  const V = new Venue('hills'); V.earth = null; V.wind = 1.2; await need('cactus:ow_cactus', 'bould:ow_boulders', 'dshrub:ow_shrub', 'tpole:ow_telegraph_pole');
+  await outdoors(V, 1, { band: 'desert_band', env: 'desert', sun: [0.535, 0.726, 0.431], sunCol: 0xfff0d6, sunI: 4.6, envI: 0.95, fog: [0xc9b9a6, 60, 420], bg: 0x6f95c9 }); V.earth = { col: 0xdcb98e, dark: 0xa5764a, stone: 0xc9a27a }; V.soil = 0xdcb98e; V.exp = 1.05;
+  V.sun.position.z -= 48; V.sun.target.position.z = -62; Object.assign(V.sun.shadow.camera, { left: -36, right: 36, top: 44, bottom: -44, far: 170 });
+  const sand = blendMat('sand', 'aerial_ground_rock', { col: 0xf2c390, colB: 0xe6b98c, ns: 1.2 });
+  plain(V, sand, 260, 240, -70, (x, z) => rise(Math.max(z, -104)) * (1 + 0.05 * wob(x * 0.12, z * 0.1) * clamp((Math.abs(x) - 6) / 20, 0, 1)) + 0.06 * wob(x * 0.6, z * 0.6) * clamp(-z / 30, 0.2, 1) + clamp((Math.abs(x) - 24) / 40, 0, 1) * (2 + wob(x * 0.1, z * 0.1) * 1.5), (x, z) => clamp(0.16 + wob(x * 0.3, z * 0.3) * 0.34, 0, 0.8), 6.5, 180);
+  const gy = V.gy = ground(V), side = (z, k) => -z * k; for (const [m, s] of [[35, -1], [50, 1], [70, -1], [90, 1]]) { const w = 0.036 * m, b = sign(m + ' M', w, w * 0.5), x = s * side(-m, 0.212), y = gy(x, -m); b.position.set(x, y + w * 0.62, -m); b.castShadow = true; V.add(b, 'wood'); V.box(w * 0.08, w * 0.5, w * 0.08, pbr('dark_wooden_planks'), x, y + w * 0.2, -m - 0.05, null) }
+  for (const [z, k, h, r] of [[-38, 0.245, 3.4, 0.4], [-47, -0.262, 4.2, 2], [-66, 0.25, 4.6, 1], [-84, -0.24, 5, 4], [-99, 0.13, 4.4, 3], [-101, -0.06, 4, 5], [-31, -0.25, 1.5, 2]]) { const x = side(z, k); put(V, P.cactus, { x, y: gy(x, z) - 0.08, z, h, ry: r, kind: 'wood' }) }
+  for (const [z, k, w, r] of [[-29, 0.255, 2.6, 1], [-56, 0.262, 6, 2.2], [-58, -0.265, 7, 0.3], [-36, -0.262, 3, 4], [-76, -0.262, 8, 5], [-98, 0.21, 9, 2], [-102, -0.17, 11, 3], [-103, 0.03, 7, 0.8]]) { const x = side(z, k); put(V, P.bould, { x, y: gy(x, z) - w * 0.08, z, w, ry: r, kind: 'stone', tint: new THREE.Color(1.25, 1, 0.78) }) }
+  for (let i = 0; i < 4; i++) { const x = 26 + i * 6, z = -58 - i * 16; put(V, P.tpole, { x, y: gy(x, z), z, h: 6.5, ry: 0.9, cast: false }) }
+  const sh = []; for (let i = 0; i < 900 * N(); i++) { const z = -rnd(24, 108), k = rnd(-0.32, 0.32), x = side(z, k), edge = Math.abs(k) > 0.235 || z < -96; sh.push({ x, y: gy(x, z) - 0.03, z, ry: rnd(0, 6.28), s: edge ? rnd(1, 2.6) : rnd(1, 2.3) }) } for (const k of ['a', 'b', 'c', 'd']) V.inst(P.dshrub, sh.filter((_, i) => 'abcd'[i % 4] === k), null, { only: new RegExp('shrub_03_' + k), y: 0, cast: true });
+  { const x = 14.6, z = -64; flag(V, x, gy(x, z), z) } gusts(V, 0xe2c39a, 3.2, 0.22, -70, -30);
   return V;
 }
 

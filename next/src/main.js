@@ -1,14 +1,16 @@
 // Gun Range: a light-gun range game. This file: input, guns in hand, the round flow, HUD, menus and the bot.
 import { THREE, HANDHELD, $, Q, rnd, clamp, lerp, pick, store, R, PIC, cam, glb, img, loaded, fxInit, fxTo, FX, stepFX, stepGunFX, clearFX, gunScene, warmFX, warmShared, sharedReady, blast, muzzle, wisp, faceN, hitSteel, hitGround, hitWood, hitStone, puff, chips } from './core.js';
 import { loadProps, buildBay, buildLane, buildField } from './venues.js';
-import { buildHouse, buildDesert, buildQuarry, buildSnow, buildTown, buildNight } from './places.js';
+import { buildHouse, buildDesert, buildHills, buildQuarry, buildSnow, buildTown, buildNight } from './places.js';
 import { loadToys, toyGuns } from './arena.js';
 import { STAGES } from './arcade.js';
-import { COURSES, warm, prewarm, warmMarks } from './courses.js';
+import { COURSES, NT, warm, prewarm, warmMarks } from './courses.js';
+import { SB } from './sandbox.js';
 import { AU, audioInit, unlock, play, at, gunshot, reloadSound, setVol, setVenue, stepFar } from './audio.js';
 
-export const VERSION = '0.5.6';
+export const VERSION = '0.6.0';
 const CHANGES = [
+  ['0.6.0 Sandbox Ranges', ['The menu is split in two: Gun Range and Fantasy Range. Each has its trials and its own sandboxes.', 'Nine sandbox ranges with no clock: Plinking, Steel, Paper Boards, Long Range, Quarry, Clay Field and one in each fantasy place.', 'Shoot Randomize for a new layout, Reset Targets to stand everything up again, or 6, 10 and 20 to change how many there are.', 'New place: a desert hillside with steel out to 94 metres.']],
   ['0.5.6 Smoother Bullseye', ['No more short freeze on the first shot at a paper target.']],
   ['0.5.5 One Menu, Two New Guns', ['The shotgun is now a standard walnut semi-auto.', 'A match pistol for the Olympic events: Bullseye and Snow Biathlon.', 'Thin leather shooting gloves in place of the thick canvas ones.', 'Pick A Range shows all 15 ranges together, under three headings.', 'On a smaller window the list scrolls: wheel, drag, arrow keys, controller, or shoot the big arrows.']],
   ['0.5.4 Tune-Up', ['The latest shared studio graphics. Scuffs on the guns look like real chips.']],
@@ -39,9 +41,9 @@ const VEN = {}; let W = null; const tone = V => { R.toneMapping = V.tone || THRE
 /* the foam stages are meant to look clean and bright; range steel, timber and the real guns take the studio wear */
 const mats = (o, f) => { if (o.material) for (const m of [].concat(o.material)) if (m.isMeshStandardMaterial) f(m) }, clean = o => mats(o, m => { if (!('JSS_RAW' in (m.defines || {}))) { m.defines = { ...m.defines, JSS_RAW: '' }; m.needsUpdate = true } });
 const build = (l, V) => { const r = l.build(V); if (STAGES[V.id]) { V.S.traverse(clean); if (r.g) r.g.traverse(clean) } return r };
-const BUILD = { bay: () => buildBay(), house: buildHouse, lane: buildLane, field: buildField, ...Object.fromEntries(Object.entries(STAGES).map(([k, f]) => [k, async () => { if (!VM.foam) { await loadToys(); buildToys() } return f() }])), desert: buildDesert, quarry: buildQuarry, snow: buildSnow, town: buildTown, night: buildNight };
+const BUILD = { bay: () => buildBay(), house: buildHouse, lane: buildLane, field: buildField, ...Object.fromEntries(Object.entries(STAGES).map(([k, f]) => [k, async () => { if (!VM.foam) { await loadToys(); buildToys() } return f() }])), desert: buildDesert, hills: buildHills, quarry: buildQuarry, snow: buildSnow, town: buildTown, night: buildNight };
 /* how each place lights the gun in your hands: key colour, key strength, sky strength, how bright the day is beside the muzzle flash, and how far the flash reaches */
-const LOOK = { lane: [0xf4f2ea, 1.7, 0.75, 0.3, 170, 20], yard: [0xc4d2ff, 2.2, 1.1, 1, 0, 9], hangar: [0xe4ecff, 2.4, 1.2, 1, 0, 9], lagoon: [0xffd9b0, 2.6, 1.4, 1, 0, 9], desert: [0xffedcc, 3, 1.5, 1, 22, 12], quarry: [0xfff2e2, 2.6, 1.5, 1, 22, 12], snow: [0xfff0dc, 2.6, 1.8, 0.95, 26, 12], town: [0xffe2b4, 2.7, 1.2, 0.8, 34, 14], night: [0xbfd0ff, 0.5, 0.2, 0, 1500, 90], bay: [0xfff0d8, 2.6, 1.35, 1, 26, 12] }, look = () => LOOK[W && W.id] || LOOK.bay;
+const LOOK = { lane: [0xf4f2ea, 1.7, 0.75, 0.3, 170, 20], yard: [0xc4d2ff, 2.2, 1.1, 1, 0, 9], hangar: [0xe4ecff, 2.4, 1.2, 1, 0, 9], lagoon: [0xffd9b0, 2.6, 1.4, 1, 0, 9], desert: [0xffedcc, 3, 1.5, 1, 22, 12], hills: [0xffedcc, 3, 1.5, 1, 22, 12], quarry: [0xfff2e2, 2.6, 1.5, 1, 22, 12], snow: [0xfff0dc, 2.6, 1.8, 0.95, 26, 12], town: [0xffe2b4, 2.7, 1.2, 0.8, 34, 14], night: [0xbfd0ff, 0.5, 0.2, 0, 1500, 90], bay: [0xfff0d8, 2.6, 1.35, 1, 26, 12] }, look = () => LOOK[W && W.id] || LOOK.bay;
 function go(id) { if (W === VEN[id]) return; if (W && W.sun && W.sun.shadow.map) { W.sun.shadow.map.dispose(); W.sun.shadow.map = null } W = VEN[id]; fxTo(W); setVenue(id); tone(W); if (VM.on) { const l = look(); VM.key.color.set(l[0]); VM.key.intensity = l[1]; VM.sky.intensity = l[2] } }
 
 // ---------- viewmodel: "Pistol Animations (BLENDER)" by martinezequielgorno (CC BY 4.0) and the guns below, drawn in their own pass ----------
@@ -113,6 +115,7 @@ const TOUCHY = HANDHELD; document.documentElement.classList.toggle('touch', TOUC
 addEventListener('pointerdown', e => {
   if (e.target.closest && e.target.closest('#tReload')) { unlock(); startReload(true); return }
   if (e.target.closest && e.target.closest('#tPause')) { if (PLAY()) pause(); return }
+  { const b = e.target.closest && e.target.closest('#sbx button'); if (b && PLAY() && !G.paused && e.button === 0) { unlock(); sandbox(b.dataset.op); return } }
   unlock(); if (G.bot && e.isTrusted && !SHOWCASE) stopBot();
   AIM.x = e.clientX; AIM.y = e.clientY; AIM.out = edge(e.clientX, e.clientY);
   if (inMenu()) return;
@@ -127,6 +130,7 @@ addEventListener('keydown', e => {
   if (e.repeat) return; const k = e.key.toLowerCase(); unlock(); if ((k === 'escape' || k === 'p') && sheet()) return;
   if (k === 'b') { setBorder(!OPT.border); return }
   if (k === 'escape' || k === 'p') { if (PLAY()) G.paused ? resume() : pause(); else if (G.state === 'select') toTitle(); return }
+  if (!inMenu() && C().free && SBK[k]) { e.preventDefault(); sandbox(SBK[k]); return }
   if ((k === 'r' || k === ' ') && !inMenu()) { e.preventDefault(); startReload() }
 });
 addEventListener('blur', () => { AIM.hold = false; if (PLAY() && !G.paused && !G.bot) pause() });
@@ -145,15 +149,16 @@ const fmt = (c, v) => pts(c) ? Math.round(v).toLocaleString('en-CA') : v.toFixed
 const key = (c, l) => `best.${c.id}.${l}`, bestOf = (c, l) => store.get(key(c, l), c.id === 'plates' && l === 0 ? store.get('best.plates', null) : null);
 const medalOf = (c, l, v) => { const g = c.levels[l].goals, ok = q => pts(c) ? v >= q : v <= q; return v == null ? '' : ok(g[0]) ? 'gold' : ok(g[1]) ? 'silver' : ok(g[2]) ? 'bronze' : 'none' };
 const MEDAL_NAME = { gold: 'Gold', silver: 'Silver', bronze: 'Bronze', none: 'No Medal' }, UNIT = c => c.id === 'clays' ? 'Clays' : pts(c) ? 'Points' : c.avg ? 'Second Average' : 'Seconds';
-const TABS = [['tabR', 'real', 'Real Range'], ['tabX', 'tour', 'Range Tour'], ['tabT', 'theme', 'Themed Stages']];
+/* two menus: the gun range and the fantasy range, each with its sandboxes and its trials */
+const TABS = [['tabG', 'gun', 'Gun Range'], ['tabF', 'fan', 'Fantasy Range']], halfOf = c => c.set === 'theme' ? 'fan' : 'gun'; let half = 'gun';
 function buildMenus() {
   $('ver').textContent = 'Version ' + VERSION; $('chgList').innerHTML = CHANGES.map(([h, l]) => `<h4>${h}</h4>` + l.map(x => `<div>${x}</div>`).join('')).join(''); $('rounds').innerHTML = Array.from({ length: MAG }, () => '<i></i>').join('');
-  $('selN').textContent = `${COURSES.length} Ranges, ${COURSES.reduce((a, c) => a + c.levels.length, 0)} Levels`;
-  const card = (c, i) => `<div class="card${c.set === 'theme' ? ' toy' : ''}"><div class="ph" style="background-image:url(assets/ui/${c.id}.webp)"></div><h3>${c.name}</h3><p>${c.how}</p><div class="lv">${c.levels.map((l, j) => { const b = bestOf(c, j), m = medalOf(c, j, b) || 'open'; return `<button class="lvb p-${m}" data-c="${i}" data-l="${j}" aria-label="${c.name} Level ${j + 1}"${i === G.ci && j === G.li ? ' data-first' : ''}><b>${j + 1}</b><span>${b == null ? 'Start' : fmt(c, b)}</span></button>` }).join('')}</div></div>`;
-  $('cards').innerHTML = TABS.map(([, s, n]) => { const l = COURSES.map((c, i) => (c.set || 'real') === s ? card(c, i) : '').filter(Boolean); return `<div class="sec" role="heading" aria-level="3" data-s="${s}">${n}<span>${l.length} Ranges</span></div>` + l.join('') }).join('');
-  $('cards').querySelectorAll('.lvb').forEach(b => { const c = COURSES[b.dataset.c], j = +b.dataset.l; b.onclick = () => { unlock(); begin(+b.dataset.c, j) }; b.onpointerenter = b.onfocus = () => tip(c, j) }); let n = 0, g = 0; for (const c of COURSES) c.levels.forEach((l, j) => { const m = medalOf(c, j, bestOf(c, j)); if (m && m !== 'none') n++; if (m === 'gold') g++ }); tip.n = 0; $('tally').textContent = `${n} Of ${COURSES.reduce((a, c) => a + c.levels.length, 0)} Medals, ${g} Gold`; tip(C(), G.li);
+  const card = (c, i) => `<div class="card${c.set === 'theme' ? ' toy' : ''}"><div class="ph" style="background-image:url(assets/ui/${c.id}.webp)"></div><h3>${c.name}</h3><p>${c.how}</p><div class="lv">${c.levels.map((l, j) => { if (c.free) return `<button class="lvb p-free" data-c="${i}" data-l="${j}" aria-label="${c.name} Sandbox, ${l.sub}"${i === G.ci && j === G.li ? ' data-first' : ''}><b>${l.n}</b><span>Targets</span></button>`; const b = bestOf(c, j), m = medalOf(c, j, b) || 'open'; return `<button class="lvb p-${m}" data-c="${i}" data-l="${j}" aria-label="${c.name} Level ${j + 1}"${i === G.ci && j === G.li ? ' data-first' : ''}><b>${j + 1}</b><span>${b == null ? 'Start' : fmt(c, b)}</span></button>` }).join('')}</div></div>`;
+  $('cards').className = half; TABS.forEach(([t, s]) => { $(t).classList.toggle('on', s === half); $(t).setAttribute('aria-pressed', s === half) });
+  $('cards').innerHTML = [['free', 'Sandbox', 'No Clock. Pick How Many Targets'], ['trial', 'Trials', '']].map(([s, n, t]) => { const l = COURSES.map((c, i) => [c, i]).filter(([c]) => halfOf(c) === half && !!c.free === (s === 'free')); return `<div class="sec" role="heading" aria-level="3" data-s="${s}">${n}<span>${t || `${l.length} Ranges, ${l.length * 3} Levels, Medals To Win`}</span></div>` + l.map(q => card(...q)).join('') }).join('');
+  $('cards').querySelectorAll('.lvb').forEach(b => { const c = COURSES[b.dataset.c], j = +b.dataset.l; b.onclick = () => { unlock(); begin(+b.dataset.c, j) }; b.onpointerenter = b.onfocus = () => tip(c, j) }); let n = 0, g = 0; for (const c of COURSES) if (!c.free) c.levels.forEach((l, j) => { const m = medalOf(c, j, bestOf(c, j)); if (m && m !== 'none') n++; if (m === 'gold') g++ }); tip.n = 0; $('tally').textContent = `${n} Of ${NT * 3} Medals, ${g} Gold`; if (halfOf(C()) === half) tip(C(), G.li); else { const i = COURSES.findIndex(c => halfOf(c) === half && c.free); tip(COURSES[i], 0) }
 }
-function tip(c, j) { const l = c.levels[j], b = bestOf(c, j); $('tip').innerHTML = `<b>${c.name}, Level ${j + 1}</b><span>${l.sub}</span><em>Gold ${fmt(c, l.goals[0])} &nbsp; Silver ${fmt(c, l.goals[1])} &nbsp; Bronze ${fmt(c, l.goals[2])}${b != null ? ` &nbsp; Your Best ${fmt(c, b)}` : ''}</em>` }
+function tip(c, j) { if (c.free) { $('tip').innerHTML = `<b>${c.name}, ${c.levels[j].sub}</b><span>${c.tip}</span><em>Randomize And Reset Any Time</em>`; return } const l = c.levels[j], b = bestOf(c, j); $('tip').innerHTML = `<b>${c.name}, Level ${j + 1}</b><span>${l.sub}</span><em>Gold ${fmt(c, l.goals[0])} &nbsp; Silver ${fmt(c, l.goals[1])} &nbsp; Bronze ${fmt(c, l.goals[2])}${b != null ? ` &nbsp; Your Best ${fmt(c, b)}` : ''}</em>` }
 const SCR = ['title', 'select', 'res', 'pause', 'settings', 'changes', 'how', 'cred'];
 const screen = id => { window.jssCursor && jssCursor.play(id == null); for (const s of SCR) $(s).classList.toggle('on', s === id) };
 const hud = on => $('hud').classList.toggle('on', on);
@@ -165,28 +170,35 @@ let foamK = ''; function hudFoam() { const m = G.run.mult(), t = G.run.powTxt(),
 /* a score at the target itself, so it reads where you hit */
 function sayAt(x, y, txt, m) { if ($('hud').querySelectorAll('.pop').length > 14) return; const d = document.createElement('div'); d.className = 'pop foamPop m' + m; d.textContent = txt; d.style.left = clamp(x, 0.05, 0.95) * innerWidth + 'px'; d.style.top = clamp(y, 0.12, 0.92) * innerHeight + 'px'; $('hud').appendChild(d); setTimeout(() => d.remove(), 700) }
 let pipKey = ''; function hudPips(force) { const l = G.run ? G.run.pips() : [], k = l.join(''); if (k === pipKey && !force) return; pipKey = k; const p = $('pips'); if (p.children.length !== l.length) p.innerHTML = l.map(() => '<i></i>').join(''); l.forEach((v, i) => p.children[i].classList.toggle('on', !!v)) }
-function hudVal() { const c = C(), r = G.run; $('tVal').textContent = pts(c) ? Math.round(r.value()).toLocaleString('en-CA') : (r.clock ? r.clock() : r.time).toFixed(2); const b = bestOf(c, G.li), x = r.clockTxt ? r.clockTxt() : ''; $('tBest').textContent = x || (b != null ? 'Best ' + fmt(c, b) : pts(c) ? 'Gold ' + fmt(c, L().goals[0]) : 'Gold ' + L().goals[0].toFixed(2)) }
+function hudVal() { const c = C(), r = G.run; if (c.free) { const [a, n] = r.count(), dn = a >= n && G.gun !== 'shotgun'; $('tVal').textContent = `${a} / ${n}`; $('tBest').textContent = (r.info ? r.info() + '   ' : '') + (G.shots && !r.foam ? `${Math.min(100, Math.round(100 * G.hits / G.shots))}% Accuracy` : ''); if (dn && !r.sbDone) { prompt('All Clear', 1300, true); play('ding2', { vol: 0.5, vary: 0 }) } r.sbDone = dn; $('sbx').classList.toggle('done', dn); return } $('tVal').textContent = pts(c) ? Math.round(r.value()).toLocaleString('en-CA') : (r.clock ? r.clock() : r.time).toFixed(2); const b = bestOf(c, G.li), x = r.clockTxt ? r.clockTxt() : ''; $('tBest').textContent = x || (b != null ? 'Best ' + fmt(c, b) : pts(c) ? 'Gold ' + fmt(c, L().goals[0]) : 'Gold ' + L().goals[0].toFixed(2)) }
 
 function clearRun() { if (G.run) { G.run.end(); G.run = null } clearFX() }
 /* a place is built the first time you go there, behind the loading sign */
 let loading = null; const ready1 = id => !!VEN[id] && VEN[id].warm;
 async function need(id) { if (ready1(id)) return; if (loading) return loading; loading = (async () => { const l = $('load'); $('loadT').textContent = 'Setting Up ' + (COURSES.find(c => c.venue === id) || {}).name; $('lbar').firstChild.style.width = '6%'; l.classList.remove('gone'); await new Promise(r => setTimeout(r, 560)); const t = performance.now(); VEN[id] = await BUILD[id](); await loaded(); await sharedReady(id); await new Promise(r => setTimeout(r, 30)); warmVenue(id); console.info('built', id, Math.round(performance.now() - t), 'ms'); last = performance.now(); l.classList.add('gone'); loading = null })(); return loading }
-function begin(ci, li) { const v = COURSES[ci].venue; if (!ready1(v)) { if (loading) return loading; return need(v).then(() => start(ci, li)) } start(ci, li) }
+function begin(ci, li) { if (COURSES[ci].free) SB.fresh(); const v = COURSES[ci].venue; if (!ready1(v)) { if (loading) return loading; return need(v).then(() => start(ci, li)) } start(ci, li) }
 function start(ci, li) { G.ci = ci; G.li = li; const c = C(), l = L(); store.set('last', [c.id, li]); clearRun(); go(c.venue); G.gun = c.gun; if (VM.on) { VM.hold.visible = G.gun === 'pistol'; setMatch(c.match); gunEnv(W.S); if (VM.sgHold) VM.sgHold.visible = G.gun === 'shotgun'; if (VM.foam) VM.foam.visible = G.gun === 'foam' } $('hud').classList.toggle('foam', G.gun === 'foam'); AIM.hold = false;
-  cam.userData.look = null; cam.fov = l.fov; cam.updateProjectionMatrix(); G.run = build(l, W); G.run.say = say; G.run.shout = prompt; G.run.shake = v => { G.shake = Math.min(1.6, (G.shake || 0) + v) }; G.shake = 0; G.run.sayAt = sayAt; G.run.onHit = () => { G.hits++; XH.classList.add('hit'); G.hitFlash = 0.08 }; W.S.updateMatrixWorld(true); $('zName').textContent = c.name; $('zSub').textContent = `Level ${li + 1}: ${l.sub}`;
-  screen(null); hud(true); G.paused = false; G.state = 'stand'; G.mag = MAG; G.rel = 0; G.shots = 0; G.hits = 0; hudAmmo(); $('ammoTip').textContent = G.gun === 'foam' ? 'Hold To Fire' : 'Right Click Or R To Reload'; foamK = ''; $('combo').classList.remove('on'); hudPips(true); hudVal(); G.beepAt = G.t + rnd(1.5, 2.4); prompt('Standby', 0); post(`${c.name}: ${c.how}`) }
+  cam.userData.look = null; cam.fov = l.fov; cam.updateProjectionMatrix(); G.run = build(l, W); wire(G.run); G.shake = 0; W.S.updateMatrixWorld(true); $('zName').textContent = c.name; $('zSub').textContent = `Level ${li + 1}: ${l.sub}`;
+  screen(null); hud(true); G.paused = false; G.state = 'stand'; G.mag = MAG; G.rel = 0; G.shots = 0; G.hits = 0; hudAmmo(); $('ammoTip').textContent = G.gun === 'foam' ? 'Hold To Fire' : 'Right Click Or R To Reload'; foamK = ''; $('combo').classList.remove('on'); hudPips(true); hudVal(); SBT = null; $('sbx').classList.toggle('on', !!c.free); if (c.free) { $('zSub').textContent = 'Sandbox'; sbMark(); G.beepAt = G.t + 0.5 } else G.beepAt = G.t + rnd(1.5, 2.4); prompt(c.free ? '' : 'Standby', c.free ? 1 : 0); post(`${c.name}: ${c.how}`) }
+/* ---------- sandbox: the buttons are shot like anything else. New targets rise out of the ground, old ones sink into it ---------- */
+const SBK = { n: 'mix', t: 'reset', 1: '0', 2: '1', 3: '2', l: 'leave' }; let SBT = null;
+function sbMark() { document.querySelectorAll('#sbx [data-op]').forEach(b => b.classList.toggle('sel', b.dataset.op === String(G.li))) }
+function sandbox(op) { if (!C().free || SBT || G.state !== 'play') return; if (op === 'leave') { toSelect(); return } play('click', { vol: 0.6 }); if (op === 'mix') SB.fresh(); else if (op !== 'reset') { if (+op === G.li) return; G.li = +op; store.set('last', [C().id, G.li]); sbMark() }
+  G.shots = G.hits = 0; G.mag = MAG; G.rel = 0; hudAmmo(); prompt('', 1); if (G.run.sb) { G.run.sb.set(L().n, SB.seed); G.run.sbDone = false; hudPips(true); hudVal(); return } G.run.live = false; SBT = { a: 0, up: false }; at('carrier', new THREE.Vector3(0, 0, -9), cam, { shot: false, vol: 0.35, loop: true, stop: 0.75, rate: 1.5 }) }
+function stepSb(dt) { if (!SBT) return; const T = 0.3, H = C().id === 'sb-long' ? 5 : 3.2; SBT.a += dt; const k = Math.min(1, SBT.a / T); G.cd = 0.1; if (!SBT.up) { G.run.g.position.y = -H * k * k; if (k >= 1) { G.run.end(); clearFX(); G.run = build(L(), W); wire(G.run); G.run.g.position.y = -H; W.S.updateMatrixWorld(true); SBT = { a: 0, up: true }; hudPips(true) } } else { G.run.g.position.y = -H * (1 - k) * (1 - k); if (k >= 1) { G.run.g.position.y = 0; G.run.live = true; SBT = null } } }
+function wire(r) { r.say = say; r.shout = prompt; r.shake = v => { G.shake = Math.min(1.6, (G.shake || 0) + v) }; r.sayAt = sayAt; r.onHit = () => { G.hits++; XH.classList.add('hit'); G.hitFlash = 0.08 } }
 function finish() { G.state = 'ending'; G.endT = 0; G.val = G.run.value(); $('reloadTip').classList.remove('on'); hudVal(); hudPips(); prompt(G.run.foam ? 'Time Up' : pts(C()) ? 'Cease Fire' : 'Clear', 900, true); $('combo').classList.remove('on') }
 function showResults() { G.state = 'done';
   const c = C(), v = G.val, med = medalOf(c, G.li, v), best = bestOf(c, G.li), nb = best == null || better(c, v, best); if (nb && !G.bot) store.set(key(c, G.li), v); const g = L().goals;
   $('rTitle').textContent = `${c.name}, Level ${G.li + 1}`; $('rTime').innerHTML = fmt(c, v) + `<small>${G.run.max && pts(c) ? 'Of ' + G.run.max + ' ' : ''}${UNIT(c)}</small>`; const mb = $('rMedal'); mb.textContent = MEDAL_NAME[med]; mb.className = 'medalBadge m-' + med;
   $('rShots').textContent = G.shots; $('rHits').textContent = G.hits; $('rAcc').textContent = Math.min(100, Math.round(100 * G.hits / Math.max(1, G.shots))) + '%'; $('rBest').textContent = fmt(c, nb && !G.bot ? v : best ?? v); $('rNew').classList.toggle('hide', !(nb && !G.bot && best != null));
   const up = { none: [2, 'Bronze'], bronze: [1, 'Silver'], silver: [0, 'Gold'] }[med]; $('rGoals').textContent = up ? pts(c) ? `${fmt(c, Math.ceil(g[up[0]] - v))} more for ${up[1]}.` : `${(v - g[up[0]]).toFixed(2)} seconds off ${up[1]}.` : 'Top Medal. Beat Your Own Best Next.';
-  const nx = G.li < c.levels.length - 1 ? [G.ci, G.li + 1] : G.ci < COURSES.length - 1 ? [G.ci + 1, 0] : null, bn = $('bNext'); bn.classList.toggle('hide', !nx); if (nx) { bn.textContent = nx[1] ? 'Next Level' : 'Next Range'; bn.onclick = () => begin(...nx) } const good = med !== 'none' && nx; bn.classList.toggle('go', !!good); $('bAgain').classList.toggle('go', !good);
+  const nx = G.li < c.levels.length - 1 ? [G.ci, G.li + 1] : G.ci < NT - 1 ? [G.ci + 1, 0] : null, bn = $('bNext'); bn.classList.toggle('hide', !nx); if (nx) { bn.textContent = nx[1] ? 'Next Level' : 'Next Range'; bn.onclick = () => begin(...nx) } const good = med !== 'none' && nx; bn.classList.toggle('go', !!good); $('bAgain').classList.toggle('go', !good);
   screen('res'); buildMenus(); post(`${c.name}: ${fmt(c, v)} ${UNIT(c)}, ${MEDAL_NAME[med]}`); if (window.__log) __log.push([c.id, G.li + 1, fmt(c, v), MEDAL_NAME[med], G.shots, G.hits]);
-  if (G.bot) setTimeout(() => { if (G.bot && G.state === 'done' && !Q.has('hold')) { const k = BOTL ? 0 : 1; { const nc = (G.ci + k) % COURSES.length; begin(nc, Math.min(G.li, COURSES[nc].levels.length - 1)) } } }, 3000);
+  if (G.bot) setTimeout(() => { if (G.bot && G.state === 'done' && !Q.has('hold')) { const k = BOTL ? 0 : 1; { const nc = (G.ci + k) % NT; begin(nc, Math.min(G.li, COURSES[nc].levels.length - 1)) } } }, 3000);
 }
 function toTitle() { clearRun(); go('bay'); cam.fov = 33; cam.updateProjectionMatrix(); cam.userData.look = null; G.state = 'title'; G.paused = false; hud(false); screen('title'); prompt('', 1); showSet(); buildMenus() }
-function toSelect() { if (G.state !== 'title') { clearRun(); go('bay'); cam.fov = 33; cam.updateProjectionMatrix(); showSet() } G.state = 'select'; G.paused = false; hud(false); buildMenus(); screen('select'); LIST.open() }
+function toSelect() { half = halfOf(C()); if (G.state !== 'title') { clearRun(); go('bay'); cam.fov = 33; cam.updateProjectionMatrix(); showSet() } G.state = 'select'; G.paused = false; hud(false); buildMenus(); screen('select'); LIST.open() }
 /* the title looks at a real course, not an empty bay */
 function showSet() { G.run = COURSES[0].levels[2].build(VEN.bay) }
 function pause() { G.paused = true; AIM.fresh = AIM.hold = false; /* a pull caught by the pause must not go off on resume */ screen('pause') }
@@ -253,9 +265,9 @@ function frame(now) {
   LIST.step(dt);
   if (!G.paused) for (let k = 0; k < SPEED; k++) {
     G.t += dt; G.cd -= dt; if (G.rel > 0 && (G.rel -= dt) <= 0) { G.mag = MAG; G.rel = 0; hudAmmo() }
-    if (G.state === 'stand' && G.t >= G.beepAt && (!G.run.ready || G.run.ready())) { G.state = 'play'; G.run.live = true; play('beep', { bus: AU.ui, vol: 0.8, vary: 0, send: 0.2 }); prompt('Go', 450, true) }
+    if (G.state === 'stand' && G.t >= G.beepAt && (!G.run.ready || G.run.ready())) { G.state = 'play'; G.run.live = true; play('beep', { bus: AU.ui, vol: 0.8, vary: 0, send: 0.2 }); prompt(C().free ? 'Range Is Hot' : 'Go', C().free ? 800 : 450, true) }
     stepBot(dt); if (G.gun === 'foam') { AIM.fresh2 = AIM.fresh; if ((AIM.fresh || AIM.hold) && PLAY()) fireFoam(); AIM.fresh = false } if (AIM.fresh) { AIM.fresh = false; if (PLAY()) { if (AIM.out) startReload(); else fire() } }
-    if (G.shake > 0.001) G.shake *= Math.exp(-dt * 5.5); if (G.run) G.run.step(dt); if (G.state === 'play') { hudVal(); hudPips(); if (G.run.foam) hudFoam(); if (G.run.done()) finish() }
+    if (G.shake > 0.001) G.shake *= Math.exp(-dt * 5.5); stepSb(dt); if (G.run) G.run.step(dt); if (G.state === 'play') { hudVal(); hudPips(); if (G.run.foam) hudFoam(); if (G.run.done()) finish() }
     else if (G.state === 'ending') { G.run.live = false; G.endT += dt; if (G.endT > 1.05 && !(G.run.outro && G.run.outro(G.endT))) showResults() }
     stepFX(dt); if (W) for (const s of W.steps) s(G.t, dt); stepFar(dt, G.state === 'stand' || (G.state === 'play' && C().id === 'draw'));
   }
@@ -272,9 +284,9 @@ const LIST = (() => {
   const to = (y, now) => box.scrollTo({ top: y, behavior: now || CALM ? 'auto' : 'smooth' }), topOf = e => e.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
   const secOf = s => box.querySelector(`.sec[data-s="${s}"]`), page = d => to(box.scrollTop + d * box.clientHeight * 0.8);
   function sync() { if (!open()) return; const m = max(), y = box.scrollTop; $('select').classList.toggle('scr', m > 4); $('bUp').disabled = y < 3; $('bDn').disabled = y > m - 3;
-    let k = 0; TABS.forEach(([, s], i) => { const e = secOf(s); if (e && topOf(e) <= y + box.clientHeight * 0.4) k = i }); if (y > m - 3 && m > 4) k = TABS.length - 1; if (y < 3) k = 0; TABS.forEach(([t], i) => $(t).classList.toggle('on', i === k)) }
+ }
   box.addEventListener('scroll', sync, { passive: true }); new ResizeObserver(sync).observe(box); addEventListener('resize', sync);
-  for (const [t, s] of TABS) $(t).onclick = () => to(topOf(secOf(s)) - 7);
+  const swap = s => { if (s === half) return; half = s; el = null; buildMenus(); box.scrollTop = 0; sync() }; for (const [t, s] of TABS) $(t).onclick = () => swap(s);
   $('bUp').onclick = () => page(-1); $('bDn').onclick = () => page(1);
   $('select').addEventListener('wheel', e => { if (!box.contains(e.target)) box.scrollTop += e.deltaY }, { passive: true });
   /* drag with a mouse (fingers scroll by themselves). A shaky trigger pull must still count as a press, so it takes a real pull to start */
@@ -288,7 +300,7 @@ const LIST = (() => {
     if (b - a > box.clientHeight) a = b - box.clientHeight; if (a < box.scrollTop) to(a, now); else if (b > box.scrollTop + box.clientHeight) to(b - box.clientHeight, now) };
   const mark = e => { if (el) el.classList.remove('padf'); el = e; if (e) { e.focus({ preventScroll: true }); if (pad) e.classList.add('padf'); show(e) } };
   const last = () => box.querySelector('[data-first]') || box.querySelector('.lvb');
-  function move(dx, dy) { const L = [...box.querySelectorAll('.lvb')], H = [...document.querySelectorAll('#select.scr .tab, #bSelBack')], cur = document.activeElement, i = L.indexOf(cur), h = H.indexOf(cur); if (h >= 0) { if (dx) mark(H[clamp(h + dx, 0, H.length - 1)]); else if (dy > 0) { const v = box.getBoundingClientRect(); mark(L.find(b => b.getBoundingClientRect().top >= v.top) || L[0]) } return } if (i < 0) return mark(last()); if (dx) return mark(L[clamp(i + dx, 0, L.length - 1)]);
+  function move(dx, dy) { const L = [...box.querySelectorAll('.lvb')], H = [...document.querySelectorAll('#select .tab, #bSelBack')], cur = document.activeElement, i = L.indexOf(cur), h = H.indexOf(cur); if (h >= 0) { if (dx) mark(H[clamp(h + dx, 0, H.length - 1)]); else if (dy > 0) { const v = box.getBoundingClientRect(); mark(L.find(b => b.getBoundingClientRect().top >= v.top) || L[0]) } return } if (i < 0) return mark(last()); if (dx) return mark(L[clamp(i + dx, 0, L.length - 1)]);
     const mid = b => { const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] }, [cx, cy] = mid(cur); let best = null, bs = 1e9; for (const b of L) { const [x, y] = mid(b), al = (y - cy) * dy; if (al < 20) continue; const s = Math.round(al / 20) * 1e4 + Math.abs(x - cx); if (s < bs) { bs = s; best = b } } if (best) mark(best); else if (dy < 0) mark($('bSelBack')) }
   const ARROW = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
   addEventListener('keydown', e => { if (!open() || !e.isTrusted || e.altKey || e.ctrlKey || e.metaKey) return; if (pad) { pad = false; if (el) el.classList.remove('padf') } const a = ARROW[e.key]; if (a) { e.preventDefault(); move(...a) } else if (e.key === 'PageDown' || e.key === 'PageUp') { e.preventDefault(); page(e.key === 'PageUp' ? -1 : 1) } else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); to(e.key === 'Home' ? 0 : max()) } });
@@ -299,9 +311,9 @@ const LIST = (() => {
     const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0, ry = gp.axes[3] || 0, d = on(12) || ay < -0.6 ? 'ArrowUp' : on(13) || ay > 0.6 ? 'ArrowDown' : on(14) || ax < -0.6 ? 'ArrowLeft' : on(15) || ax > 0.6 ? 'ArrowRight' : '';
     if (d) { pad = true; if (d !== dir) { rep = 0.35; move(...ARROW[d]) } else if ((rep -= dt) <= 0) { rep = 0.13; move(...ARROW[d]) } } dir = d;
     if (Math.abs(ry) > 0.2) box.scrollTop += ry * dt * 1400;
-    if (hit(4) || hit(5)) { pad = true; const k = clamp(TABS.findIndex(([t]) => $(t).classList.contains('on')) + (hit(5) ? 1 : -1), 0, 2); mark(secOf(TABS[k][1]).nextElementSibling.querySelector('.lvb')); $(TABS[k][0]).onclick() }
+    if (hit(4) || hit(5)) { pad = true; swap(hit(5) ? 'fan' : 'gun'); mark(box.querySelector('.lvb')) }
     if (hit(0)) { const a = document.activeElement; if ($('select').contains(a) && a.click) a.click(); else { pad = true; mark(last()) } } else if (hit(1)) toTitle() }
-  return { step, open() { el = null; box.scrollTop = 0; sync(); const f = last(); if (G.ci) { box.scrollTop = topOf(secOf(C().set || 'real')) - 7; show(f, true) } sync(); const gp = window.JSSPAD && JSSPAD.pad(); if (gp && gp.buttons.some(b => b.pressed)) { pad = true; mark(f) } } };
+  return { step, open() { el = null; box.scrollTop = 0; sync(); const f = last(); if (G.ci) { box.scrollTop = topOf(secOf(C().free ? 'free' : 'trial')) - 7; show(f, true) } sync(); const gp = window.JSSPAD && JSSPAD.pad(); if (gp && gp.buttons.some(b => b.pressed)) { pad = true; mark(f) } } };
 })();
 
 // ---------- menus wiring ----------
@@ -332,7 +344,7 @@ async function boot() {
 }
 /* draw a place, all its targets and the gun used there once, small, so nothing is built mid-round */
 function warmVenue(id) { const V = VEN[id], keep = R.getPixelRatio(), was = W, g0 = G.gun, f0 = cam.fov; R.setSize(320, 180, false); fit0(); fxTo(V); tone(V); V.S.add(FL); W = V;
-  for (const c of COURSES) if (c.venue === id) for (const l of c.levels) { const r = build(l, V); r.shake = r.shout = () => {}; if (r.showAll) r.showAll(true); warmMarks(r); cam.position.copy(V.eye); cam.lookAt(...l.look); cam.fov = 60; cam.updateProjectionMatrix(); const f = []; V.S.traverse(o => { /* the whole place, not just what is in view: a bush off to one side used to freeze the game when you first turned to it */ if (o.frustumCulled) { o.frustumCulled = false; f.push(o) } }); warmFX(); stepFX(0.02); warmShared(); PIC.render(V.S); f.forEach(o => o.frustumCulled = true); r.end(); clearFX() }
+  for (const c of COURSES) if (c.venue === id) for (const l of c.free ? c.levels.slice(-1) : c.levels) { const r = build(l, V); r.shake = r.shout = () => {}; if (r.showAll) r.showAll(true); warmMarks(r); cam.position.copy(V.eye); cam.lookAt(...l.look); cam.fov = 60; cam.updateProjectionMatrix(); const f = []; V.S.traverse(o => { /* the whole place, not just what is in view: a bush off to one side used to freeze the game when you first turned to it */ if (o.frustumCulled) { o.frustumCulled = false; f.push(o) } }); warmFX(); stepFX(0.02); warmShared(); PIC.render(V.S); f.forEach(o => o.frustumCulled = true); r.end(); clearFX() }
   if (VM.on) { gunEnv(V.S); const was0 = VM.match, v = [VM.hold.visible, VM.sgHold && VM.sgHold.visible, VM.foam && VM.foam.visible]; for (let gun of STAGES[id] ? ['foam'] : ['pistol', 'shotgun', 'match']) { const mt = gun === 'match'; if (mt && !VM.neu) continue; setMatch(mt); if (mt) gun = 'pistol'; G.gun = gun; VM.hold.visible = gun === 'pistol'; if (VM.sgHold) VM.sgHold.visible = gun === 'shotgun'; if (VM.foam) VM.foam.visible = gun === 'foam'; vmFire(); stepGunFX(0.004); PIC.render(V.S, () => { const ac = R.autoClear; R.autoClear = false; R.clearDepth(); R.render(VM.S, VM.cam); R.autoClear = ac }) } for (const x of VM.shells.splice(0)) VM.S.remove(x.o); clearFX(); for (const k in VM.sp) VM.sp[k][0] = VM.sp[k][1] = 0; VM.heat = VM.lit = 0; setMatch(was0); if (was) gunEnv(was.S); [VM.hold.visible] = v; if (VM.sgHold) VM.sgHold.visible = v[1]; if (VM.foam) VM.foam.visible = !!v[2] }
   G.gun = g0; W = was; V.warm = true; if (was) { fxTo(was); tone(was) } R.setPixelRatio(keep); cam.fov = f0; fit() }
 function fit0() { cam.aspect = 16 / 9; cam.updateProjectionMatrix() }

@@ -2,7 +2,9 @@
 import { THREE, pbr, img, rnd, clamp, lerp, pick, spark, puff, chips, hitSteel, hitGlass, hitWater, hitGround, blast, flashAt, Body, shatter, cam, boxUV, FX } from './core.js';
 import { P, paperTex, RINGK, clampBar, sign } from './venues.js';
 import { play, at } from './audio.js';
-import { ARCADE } from './arcade.js';
+import { ARCADE, arcade } from './arcade.js';
+import { SANDBOX } from './sandbox.js';
+import { rng } from './plan.js';
 import { TOUR } from './tour.js';
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), _p = V3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _e = new THREE.Euler(), _s = V3(1, 1, 1);
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]] } return a };
@@ -25,7 +27,7 @@ const chainM = () => once('chain', () => new THREE.MeshStandardMaterial({ color:
 class Run {
   constructor(V) { this.V = V; this.g = new THREE.Group(); V.S.add(this.g); this.t = []; this.hit = []; this.solid = []; this.bodies = []; this.time = 0; this.score = 0; this.live = false; this.over = false }
   add(o, kind) { this.g.add(o); if (kind) { o.userData.kind = kind; this.solid.push(o) } return o }
-  box(w, h, d, m, x, y, z, kind) { const o = new THREE.Mesh(boxUV(w, h, d, m), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return this.add(o, kind) }
+  box(w, h, d, m, x, y, z, kind) { let g; if (this.reuse) { /* the sandboxes rebuild often: timbers of the same size (to a centimetre) share one shape, in three cuts of the board */ const q = [w, h, d].map(v => Math.max(0.012, Math.round(v * 100) / 100)); g = once("bx" + q + m.uuid + (Math.random() * 3 | 0), () => { const b = boxUV(...q, m); b.userData.keep = true; return b }) } const o = new THREE.Mesh(g || boxUV(w, h, d, m), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return this.add(o, kind) }
   tgt(t, mesh) { mesh.userData.tgt = t; mesh.castShadow = mesh.receiveShadow = true; t.mesh = t.mesh || mesh; t.on = t.on ?? true; this.hit.push(mesh); if (!this.t.includes(t)) this.t.push(t); return t }
   body(b) { this.bodies.push(b); if (this.bodies.length > 260) { const o = this.bodies.shift(); o.o.removeFromParent() } return b }
   step(dt) { if (this.live) this.time += dt; for (const t of this.t) if (t.step) t.step(dt); for (const b of this.bodies) b.step(dt); if (this.tick) this.tick(dt) }
@@ -158,17 +160,20 @@ function bullseye(run, L) {
 const clayM = () => once('clayM', () => new THREE.MeshStandardMaterial({ color: 0xff5a14, roughness: 0.62, emissive: 0x5a1a00, emissiveIntensity: 1.1, side: 2 }));
 const clayG = () => once('clayG', () => { const v = (x, y) => new THREE.Vector2(x, y); return new THREE.LatheGeometry([v(0, 0.026), v(0.03, 0.026), v(0.034, 0.022), v(0.043, 0.021), v(0.048, 0.013), v(0.054, 0.011), v(0.055, 0), v(0.051, 0), v(0.049, 0.008), v(0.04, 0.016), v(0, 0.02)], 40) });
 function clays(run, L) {
-  const S = 3.8, seq = L.seq, N = seq.flat().length, res = []; let k = 0, wait = 0.5, birds = []; run.unit = 'hits'; run.max = N; const src = { T: [0, 0.95, -12.6], H: [-8.3, 2.75, -13.6], L: [8.3, 1.55, -13.6] };
+  const S = 3.8, res = []; let seq = L.seq, N = seq.flat().length, k = 0, wait = 0.5, birds = []; run.unit = 'hits'; run.max = N; const src = { T: [0, 0.95, -12.6], H: [-8.3, 2.75, -13.6], L: [8.3, 1.55, -13.6] };
   const launch = code => { const f = code[0], p = src[f], lane = parseInt(code.slice(1), 10) || 0, o = new THREE.Mesh(clayG(), clayM()); o.scale.setScalar(S); o.castShadow = true; o.position.set(p[0], p[1], p[2]); run.add(o); const v = f === 'T' ? V3(lane * 2.5 + rnd(-0.35, 0.35), 8.5 + rnd(-0.3, 0.4), -1.6) : f === 'H' ? V3(7.7 * L.sp, 6 + rnd(-0.3, 0.3), 0.6) : V3(-7.7 * L.sp, 7.4 + rnd(-0.3, 0.3), 0.6), t = { r: 0.055 * S, rp: 58, on: true, down: false, goal: false }, b = { o, v, t, age: 0, i: res.length }; res.push(0); o.rotation.set(1.0, 0, f === 'H' ? -0.25 : f === 'L' ? 0.25 : -lane * 0.15); run.tgt(t, o); birds.push(b); at('trap', o.position, cam, { shot: false, vol: 0.8 });
     t.hit = () => { if (t.down) return; t.down = true; t.on = false; o.visible = false; res[b.i] = 1; run.score++; const q = o.position; puff(q, 0x2b2623, 1.3, 8, 0.8); puff(q, 0xf0641e, 0.9, 5, 0.65); chips(q, 0xff5a14, 16, 1.6, 0.03, { life: 1.6 }); at('clay', q, cam, { vol: 1, send: 0.22 }); const pcs = once('claysh', () => shatter(clayG(), 18)); for (const pc of pcs) for (const sc of [1, 0.6]) { const m = new THREE.Mesh(pc.g, clayM()); m.scale.setScalar(S * sc * 0.8); m.position.copy(q).addScaledVector(pc.c, S); run.add(m); run.body(new Body(m, b.v.clone().multiplyScalar(0.55).add(V3(rnd(-3, 3), rnd(-1.4, 2.8), rnd(-4.5, -0.5))), V3(rnd(-20, 20), rnd(-20, 20), rnd(-20, 20)), 0.02, { rest: 0.15 })) } } };
   run.tick = dt => { if (!run.live) return; for (const b of [...birds]) { b.age += dt; if (!b.t.down) { b.v.y -= 9.8 * 0.62 * dt; b.v.x *= 1 - 0.12 * dt; b.o.position.addScaledVector(b.v, dt); b.o.rotateY(dt * 22); if (b.o.position.y < 0.15) { b.t.on = false; b.gone = true; b.o.visible = false; chips(b.o.position, 0xe0560f, 6, 0.5); at('clay', b.o.position, cam, { shot: false, vol: 0.25 }) } } if (b.t.down || b.gone) birds.splice(birds.indexOf(b), 1) }
     if (birds.length || k >= seq.length) { wait = 0.75; return } if ((wait -= dt) <= 0) for (const c of seq[k++].slice()) launch(c) };
   run.pipList = () => Array.from({ length: N }, (_, i) => res[i] ? 1 : 0); run.isDone = () => k >= seq.length && !birds.length && wait < 0.4; run.val = () => run.score; const _d = run.tick; run.tick = dt => { _d(dt); if (k >= seq.length && !birds.length) wait -= dt * 1 + 0 };
-  run.bot = () => { const b = birds.find(b => !b.t.down && b.age > 0.55); return b ? b.o.position.clone() : null }; let endw = 0; run.isDone = () => k >= seq.length && !birds.length; return run;
+  run.bot = () => { const b = birds.find(b => !b.t.down && b.age > 0.55); return b ? b.o.position.clone() : null }; let endw = 0; run.isDone = () => k >= seq.length && !birds.length;
+  /* sandbox: rounds that never stop. A bigger count puts more clays up together */
+  if (L.free) { let rest = 0; const deal = (n, seed) => { const r = rng(seed), [a, b] = n < 10 ? [1, 2] : n < 20 ? [2, 3] : [4, 5]; for (const q of birds.splice(0)) { q.t.on = false; q.o.visible = false } run.t.length = run.hit.length = res.length = 0; run.score = 0; seq = []; N = run.max = n; k = 0; wait = 0.7; rest = 0; for (let l = n; l > 0;) { const c = Math.min(l, a + (r() < 0.5 ? b - a : 0)), P = ['T-1', 'T0', 'T1', 'H', 'L'], G = []; for (let i = 0; i < c; i++) G.push(P.splice(r() * P.length | 0, 1)[0]); seq.push(G); l -= c } }; deal(L.free, L.seed); const tk = run.tick;
+    run.sb = { set: deal }; run.count = () => [res.reduce((a, b) => a + b, 0), N]; run.tick = dt => { tk(dt); if (run.live && k >= seq.length && !birds.length) { if (!rest) run.shout(`${run.count()[0]} Of ${N}`, 1500, true); if ((rest += dt) > 2.8) deal(N, Math.random() * 1e6 | 0) } }; run.isDone = () => false } return run;
 }
 
 const R1 = f => V => { const r = new Run(V); r.say = () => {}; f(r); return r };
-export const COURSES = [
+const TRIALS = [
   { id: 'plates', name: 'Steel Plates', venue: 'bay', gun: 'pistol', how: 'Knock Down Or Ring Every Steel', levels: [
     { sub: 'Six-Plate Rack And Three Gongs', goals: [7, 10, 15], fov: 33, look: [0, 1.12, -14], build: R1(r => { rack(r, 6, -10); gong(r, -4.7, -2.9, -18, -3.8, 0.3, 1.94); gong(r, 2.9, 4.7, -18, 3.8, 0.3, 1.94, true); gong(r, -1.2, 1.2, -24, 0, 0.42, 2.95) }) },
     { sub: 'Dueling Tree, Rack And Poppers: Send Every Paddle To The Right', goals: [9, 13, 19], fov: 30, look: [0, 1.2, -10], build: R1(r => { tree(r, 0, -8.2); rack(r, 3, -11, 0.92, 0.2, 0.52, -3); rack(r, 3, -11, 0.92, 0.2, 0.52, 3); popper(r, -1.55, -9.4); popper(r, 1.55, -9.4) }) },
@@ -196,3 +201,5 @@ export const COURSES = [
   ...TOUR({ Run, R1, once, rack, gong, popper, tree, star, can, bottle, rail, popups, hinged, steelHit, mark, splatMat, rust, wood, pine, white, orange, disc }),
   ...ARCADE(Run)
 ];
+/* the trials first, then the open ranges */
+export const COURSES = [...TRIALS, ...SANDBOX({ Run, once, rack, gong, popper, tree, star, can, bottle, wood, pine, orange, white, holeMat, mark, clays, arcade, kit: TOUR.kit })], NT = TRIALS.length;

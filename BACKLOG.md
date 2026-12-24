@@ -20,6 +20,12 @@ PC first (RTX laptop, desktop browser, 1920x1080, light gun or mouse, aim for 10
 - [ ] Jacob's verdict on the 0.1.0 Steel Plates style frame.
 - [ ] GitHub repo Jakey-Snakey-Studios/gun-range and Pages, then push.
 
+## 0.6.0 Sandbox Ranges (Test Page, 24 Dec 2026)
+Jacob, 24 Dec: split the menu into the gun range and the fantasy range; next to the trials, a sandbox range for each type with Randomize, Reset Targets and 6, 10 or 20 targets.
+- [x] Two menus, nine sandboxes, a new long range hillside.
+- [ ] Jacob: names (working titles), which sandbox to add next (snow, town, house and night have trials only).
+- [ ] A scoped rifle for the Long Range: it uses the pistol for now.
+
 ## 0.3.0 The Full Range (Test Page, 23 Dec 2026)
 Jacob, 23 Dec: hard sound pass first, then graphics and details with assets, then expand stages, starting with a set that matches a real gun range, then themed stages with several levels each.
 - [x] Sound pass: 104 recorded sounds built by `tools/audio/build_sfx.py`, own reverbs, far lanes. Audition page: `next/sounds/`.
