@@ -1,5 +1,9 @@
 # Gun Range Changelog
 
+## 0.4.1 Sound Picks (23 Dec 2026, Test Page Only)
+- Jacob picked all 22 sounds: outdoor pistol and shotgun Bigger Echo, indoor pistol Drier, everything else New.
+- Sounds page: picks survive a refresh, and Copy My Picks shows the text in a box when the browser blocks copying.
+
 ## 0.4.0 The First Themed Stage (23 Dec 2026, Test Page Only)
 - **Foam arena** (working title Foam Frenzy, name is Jacob's call), four levels: bullseyes on three shelves, monsters that pop up and march, a turning wheel with flyers, and everything at once with a giant. 40 to 55 seconds a round.
 - **Firing.** Hold the one trigger; no reload. Foam darts really fly, bounce and pile up on the shelves.

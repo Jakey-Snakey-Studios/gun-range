@@ -5,8 +5,9 @@ import { loadToys, buildArena, toyGuns } from './arena.js';
 import { COURSES, warm, prewarm, warmMarks } from './courses.js';
 import { AU, audioInit, unlock, play, at, gunshot, reloadSound, setVol, setVenue, stepFar } from './audio.js';
 
-export const VERSION = '0.4.0';
+export const VERSION = '0.4.1';
 const CHANGES = [
+  ['0.4.1 Sound Picks', ['A bigger echo on the outdoor pistol and the shotgun, and a drier shot indoors.']],
   ['0.4.0 The First Themed Stage', ['A foam blaster arena with four levels: bullseyes, monsters, a turning wheel with flyers, and a giant to finish.', 'Hold the trigger to keep firing. There is no reloading on this stage.', 'Shoot a floating blaster to use it: Rapid fires faster, Spread fires five darts at once.', 'Hits close together build a multiplier up to five times.', 'Fill the ten dots before time runs out for a Bonus Round.', 'Pick A Range now has two pages: Real Range and Themed Stages.']],
   ['0.3.0 The Full Range', ['Six ranges with three levels each: Steel Plates, Plinking, Bullseye, Pop-Ups, Clay Pigeons and Quick Draw. Everything is open from the start.', 'Three places to shoot: the outdoor bay, a new indoor lane and a new trap field.', 'New steel: a dueling tree, a Texas star that spins as its plates fall, and falling poppers.', 'All new sound: several recorded takes of every shot, separate echoes for outdoors and indoors, brass on the slab, and other shooters on the far lanes.', 'Steel rings after the bullet gets there, so the ping comes back clear of the shot.', 'A shotgun for the clays.', 'The outdoor bay is rebuilt with timber walls, tyres, pines, brush and worn dirt.']],
   ['0.2.0 New Menus And HUD', ['Every menu is now a painted range sign, with the real range in view beside it.', 'The medal times and your best time are on the title screen.', 'How To Play and Credits have their own screens, and Settings opens from the pause screen too.', 'A clear Reload sign when the gun is empty.', 'The dots under the clock are the targets: white while they stand, dark when they are down.', 'The HUD grows with your screen. Arrow keys, Enter and a controller work in every menu.']],

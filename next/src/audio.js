@@ -37,9 +37,9 @@ function duck(d, t) { const c = AU.ctx; if (!c) return; const g = AU.amb.gain, n
 export function gunshot(gun) {
   if (gun === 'foam') { play('foam', { bus: AU.shots, vol: 0.42, pan: 0.1, send: 0.05 }); return }
   const inside = AU.venue === 'lane'; duck(0.12, inside ? 0.5 : 0.7);
-  if (gun === 'shotgun') { play('sg', { bus: AU.shots, vol: 1, vary: 1 }); play('sgfar', { bus: AU.shots, vol: 0.34, delay: 0.03 }) }
-  else if (inside) { play('indoor', { bus: AU.shots, vol: 0.92 }); play('hall', { bus: AU.shots, vol: 0.3, delay: 0.02 }) }
-  else { play('shot', { bus: AU.shots, vol: 0.9 }); play('shotfar', { bus: AU.shots, vol: 0.3, delay: 0.028 }) }
+  if (gun === 'shotgun') { play('sg', { bus: AU.shots, vol: 1, vary: 1 }); play('sgfar', { bus: AU.shots, vol: 0.7, delay: 0.03 }) }
+  else if (inside) { play('indoor', { bus: AU.shots, vol: 0.9 }) }
+  else { play('shot', { bus: AU.shots, vol: 0.9 }); play('shotfar', { bus: AU.shots, vol: 0.6, delay: 0.028 }) }
   /* the empty case lands on the slab: one knock, then a smaller bounce */
   const d = rnd(0.42, 0.58), r = gun === 'shotgun' ? 0.62 : 1; play('brass', { vol: 0.2, delay: d, pan: 0.45, rate: r, send: 0.1 }); if (Math.random() < 0.7) play('brass', { vol: 0.09, delay: d + rnd(0.11, 0.17), pan: 0.55, rate: r * 1.12 });
 }
