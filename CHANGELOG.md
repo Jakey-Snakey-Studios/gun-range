@@ -1,5 +1,14 @@
 # Gun Range Changelog
 
+## 0.5.5 One Menu, Two New Guns (24 Dec 2026, Test Page Only)
+- **Pick A Range** shows all 15 ranges at once under three headings, with the total beside the title. The old tabs hid nine of them.
+- **Smaller windows scroll:** wheel, drag, arrow keys, Page Up/Down, controller (stick, D-pad, LB/RB), or one trigger on the big Up and Down arrows. The three tabs come back there as jumps to each heading.
+- After a level the list opens at the range you just played.
+- **Shotgun** is now a standard walnut semi-auto with a ribbed barrel, at true size, with a bolt that cycles. It replaces the combat shotgun.
+- **Match pistol** at the Olympic-style events (Bullseye and Snow Biathlon): barrel weight, target sights, carved walnut grip, lighter recoil. Every other range keeps the everyday pistol.
+- **Hands:** fitted black leather gloves, bare forearms and a wristwatch replace the thick canvas gloves, with new fire and reload moves and a matching everyday pistol.
+- New tool: `tools/qa/menu.mjs` (every way of scrolling, nine window sizes), `tools/qa/guns.mjs` (pictures of both guns).
+
 ## 0.5.4 Tune-Up (24 Dec 2026, Test Page Only)
 - **Shared engines:** look 0.6.3 (irregular chips, marks survive `clone()`) and explosions 0.4.2. Our own `clone()` workaround is gone.
 - `pbr()` surfaces keep `JSS_SOFT`: compared side by side, the look's scuffs on top of the photo chips came out as pale blotches.
