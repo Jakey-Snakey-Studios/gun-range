@@ -6,10 +6,14 @@
 <meta name="theme-color" content="#14130f">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <style>
+/* menus and game screen: Saira Condensed and Saira Semi Condensed. The two below them are for the painted signs and paper targets out on the range */
+@font-face{font-family:'Saira C';src:url(assets/fonts/saira-condensed-800.woff2) format('woff2');font-display:block;size-adjust:106%}
+@font-face{font-family:'Saira SC';src:url(assets/fonts/saira-semi-condensed-500.woff2) format('woff2');font-weight:500;font-display:block;size-adjust:96%}
+@font-face{font-family:'Saira SC';src:url(assets/fonts/saira-semi-condensed-700.woff2) format('woff2');font-weight:700;font-display:block;size-adjust:96%}
 @font-face{font-family:'Saira Stencil';src:url(assets/fonts/saira-stencil.woff2) format('woff2');font-display:block}
 @font-face{font-family:'Barlow SC';src:url(assets/fonts/barlow-sc-500.woff2) format('woff2');font-weight:500;font-display:block}
 @font-face{font-family:'Barlow SC';src:url(assets/fonts/barlow-sc-700.woff2) format('woff2');font-weight:700;font-display:block}
-:root{--or:#ff6b1a;--or2:#ffb347;--steel:#ece6da;--ink:#14130f;--olive:#3b4130;--panel:rgba(20,19,15,.82);--fh:'Saira Stencil',Impact,sans-serif;--fb:'Barlow SC','Arial Narrow',sans-serif;--bw:3vmin}
+:root{--or:#ff6b1a;--or2:#ffb347;--steel:#ece6da;--ink:#14130f;--olive:#3b4130;--panel:rgba(20,19,15,.82);--fh:'Saira C',Impact,sans-serif;--fb:'Saira SC','Arial Narrow',sans-serif;--bw:3vmin}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#14130f;color:var(--steel);font-family:var(--fb);font-weight:500;user-select:none;-webkit-user-select:none;touch-action:none}
 html.jss-play,html.jss-play body{cursor:none}
@@ -195,8 +199,8 @@ html.touch #sbx{right:calc(12*var(--u));flex-wrap:wrap}
   <svg viewBox="0 0 48 48" fill="none" stroke="#c8420a" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M24 5a19 19 0 1 0 .1 0M24 13v11l8 5M19 2h10"/></svg><div><b>Wait For The Beep</b><span>Nothing counts until it sounds. Beat the clock on steel, cans and quick draw; score points on paper, pop-ups and clays.</span></div>
   <svg viewBox="0 0 48 48" fill="none" stroke="#c8420a" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="13"/><path d="M24 4v12M24 32v12M4 24h12M32 24h12"/></svg><div><b>Shoot Everything On The Range</b><span id="hAim">Mouse or light gun. One pull, one shot.</span></div>
   <svg viewBox="0 0 48 48" fill="none" stroke="#c8420a" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 8h29v23H4zM12 39h13M44 16l-9 6 9 6M35 22h9"/></svg><div><b>Reload</b><span id="hRel">Shoot off the screen, right click or press R. An empty gun reloads when you pull the trigger.</span></div>
-  <svg viewBox="0 0 48 48" fill="none" stroke="#c8420a" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="7" y="10" width="34" height="28" rx="3"/><path d="M19 18v12M29 18v12"/></svg><div><b>Sandbox Ranges</b><span>No clock. Shoot the buttons along the bottom, or press N to randomize, T to reset the targets, 1, 2 or 3 for 6, 10 or 20, and L to leave.</span></div>
-  <svg viewBox="0 0 48 48" fill="none" stroke="#c8420a" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="7" y="10" width="34" height="28" rx="3"/><path d="M19 18v12M29 18v12"/></svg><div><b>White Cards Are Off Limits</b><span>Tan cards score. White cards with a blue mark cost you.</span></div>
+  <svg viewBox="0 0 48 48" fill="none" stroke="#c8420a" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 14h8l20 20h9M36 27l7 7-7 7M5 34h8l6-6M27 20l6-6h9M36 7l7 7-7 7"/></svg><div><b>Sandbox Ranges</b><span>No clock. Shoot the buttons along the bottom, or press N to randomize, T to reset the targets, 1, 2 or 3 for 6, 10 or 20, and L to leave.</span></div>
+  <svg viewBox="0 0 48 48" fill="none" stroke="#c8420a" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="12" y="5" width="24" height="38" rx="3"/><path d="M18 18l12 12M30 18L18 30"/></svg><div><b>White Cards Are Off Limits</b><span>Tan cards score. White cards with a blue mark cost you.</span></div>
   <svg viewBox="0 0 48 48" fill="none" stroke="#c8420a" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="7" y="10" width="34" height="28" rx="3"/><path d="M19 18v12M29 18v12"/></svg><div><b>Pause</b><span id="hPau">Esc or P.</span></div>
 </div></div><div class="row"><button class="btn" data-back data-first>Back</button></div></div></div>
 
@@ -211,7 +215,7 @@ html.touch #sbx{right:calc(12*var(--u));flex-wrap:wrap}
   <h4>Foam Stages</h4><div>From Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, resized and lit for the game: "Halloween graveyard pack" by rudolfs, "Grave Stone Collection" by Kigha, "Old tree" by evolveduk, "Angler's house" by SAIKIRAN PANDHINA, "Fishing Boat" by Rafael Rodrigues, "Cartoon Crab (Animated)" by Jungle Jim, "The Kraken" by Fabian van Dorst. Hangar, drones, bats and bees by Quaternius; street lamp, pier, buoy, fern and kegs from Poly Haven, CC0. Music: "High Energy Rock" by 331music, Pixabay</div>
   <h4>Sky, Props And Surfaces</h4><div>Poly Haven, ambientCG and Kenney, CC0. Town buildings and props made with Meshy AI</div>
   <h4>Sound</h4><div>Sonniss GDC Game Audio Bundles: Pole Position, Dramatic Cat, Justsoundeffects, Mechanical Wave, BluezoneCorp, Sonic Bat, UberDuo, 344 Audio, InMotionAudio, Jake Fielding, Rescopic Sound, Rogue Waves, Doex Studio, CB Sounddesign and Bolt</div>
-  <h4>Typefaces</h4><div>Saira Stencil One and Barlow Semi Condensed, SIL Open Font License</div>
+  <h4>Typefaces</h4><div>Saira Condensed, Saira Semi Condensed, Saira Stencil One and Barlow Semi Condensed, SIL Open Font License</div>
   <h4>Code</h4><div>three.js, MIT licence. Game by Jakey Snakey Studios. <a href="CREDITS.md" target="_blank" rel="noopener">All Credits</a></div>
 </div><div class="row"><button class="btn" data-back data-first>Back</button></div></div></div>
 <script>window.JSS_MENU={playing:function(){return !document.querySelector('.screen.on')||!!document.querySelector('#select.on')},back:function(){return window.__sheet?__sheet():false}};window.JSS_PAD={playing:window.JSS_MENU.playing,back:window.JSS_MENU.back}</script><script src="jss-menu.js?v=__V__"></script>

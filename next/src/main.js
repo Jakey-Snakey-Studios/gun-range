@@ -9,8 +9,9 @@ import { SB } from './sandbox.js';
 import { RF, SCOPE, buildRifle, stepRifle, scopeView, drawScope } from './rifle.js';
 import { AU, audioInit, unlock, play, at, gunshot, reloadSound, setVol, setVenue, stepFar } from './audio.js';
 
-export const VERSION = '0.6.1';
+export const VERSION = '0.6.2';
 const CHANGES = [
+  ['0.6.2 Cleaner Type', ['New lettering on the menus and the game screen, easier to read at a glance. The signs out on the range keep their stencils.']],
   ['0.6.1 The Scoped Rifle', ['The Long Range now has its own gun: a walnut bolt-action rifle with a scope.', 'The scope is always up and follows your aim, three times closer. No extra buttons.', 'Five rounds. The bolt works by itself after every shot, with the case flying out.', 'Rifle shots, bolt and echoes from real recordings.', 'The loading bar now follows what has really loaded.', 'Dueling tree and plate racks: the rusty arms no longer cut through the plates.']],
   ['0.6.0 Sandbox Ranges', ['The menu is split in two: Gun Range and Fantasy Range. Each has its trials and its own sandboxes.', 'Nine sandbox ranges with no clock: Plinking, Steel, Paper Boards, Long Range, Quarry, Clay Field and one in each fantasy place.', 'Shoot Randomize for a new layout, Reset Targets to stand everything up again, or 6, 10 and 20 to change how many there are.', 'New place: a desert hillside with steel out to 94 metres.']],
   ['0.5.6 Smoother Bullseye', ['No more short freeze on the first shot at a paper target.']],
@@ -337,7 +338,7 @@ window.closeGame = () => { location.href = /github\.io$/.test(location.hostname)
 const TM = [], tm = n => TM.push(n + ' ' + Math.round(performance.now()));
 async function boot() {
   tm('start'); bar.start('boot'); $('loadT').textContent = 'Opening The Range';
-  await Promise.all([document.fonts.load('84px "Saira Stencil"'), document.fonts.load('700 26px "Barlow SC"')]).catch(() => {}); fxInit(); warm();
+  await Promise.all([document.fonts.load('84px "Saira Stencil"'), document.fonts.load('700 26px "Barlow SC"'), document.fonts.load('40px "Saira C"'), document.fonts.load('500 20px "Saira SC"'), document.fonts.load('700 20px "Saira SC"')]).catch(() => {}); fxInit(); warm();
   const [hands, sg, mp] = await Promise.all([glb('assets/fp/fp_gloves.glb'), glb('assets/fp/fp_semi.glb'), glb('assets/fp/fp_match.glb'), loadProps()]);
   prewarm(); tm('props');
   if (hands) { buildVM(hands); if (sg) buildShotgun(sg); if (mp) buildMatch(mp) }

@@ -1,5 +1,10 @@
 # Gun Range Changelog
 
+## 0.6.2 Cleaner Type (24 Dec 2026, Test Page Only)
+- **Menus and game screen** use Saira Condensed for titles and Saira Semi Condensed for everything else (Jacob's pick of three).
+- Painted distance signs and paper targets keep the stencil and Barlow lettering.
+- How To Play: Sandbox Ranges and White Cards have their own icons instead of the pause sign.
+
 ## 0.6.1 The Scoped Rifle (24 Dec 2026, Test Page Only)
 - **The Long Range has its own gun:** a walnut bolt-action rifle with a scope, at true size, five rounds.
 - **The scope is always up.** A round picture, three times closer, follows the aim, so there is still only one trigger. The shot lands on the crosshair, and a near miss counts as a miss.

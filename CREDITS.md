@@ -20,7 +20,7 @@
 - 0.5.0 town: saloon, general store, sheriff's office, bank, water tower, wagon, hay bales, trough, hitching post, cactus, telegraph pole and wanted board, made with Meshy AI on the studio's account (from Dead Man's Hand).
 - Particle sprites and the lead-splat decal: Kenney Particle Pack (kenney.nl), CC0.
 - 0.5.3 explosion pictures (`assets/fxs/`): Unity Labs VFX flipbooks, CC0.
-- Fonts: Saira Stencil One and Barlow Semi Condensed (Google Fonts), SIL Open Font License.
+- Fonts: Saira Condensed and Saira Semi Condensed (menus and game screen), Saira Stencil One and Barlow Semi Condensed (signs and paper targets) (Google Fonts), SIL Open Font License.
 - three.js (MIT).
 
 ## Sound
