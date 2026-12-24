@@ -1,5 +1,15 @@
 # Gun Range Changelog
 
+## 0.5.0 Range Tour (23 Dec 2026, Test Page Only)
+- **Six new ranges, 18 levels** (Range Tour tab; names are Jacob's call): Desert Silhouettes, The Quarry, Snow Biathlon, Cowboy Town, Shoot House, Night Range. Each has its own sky, ground, light, air and echo.
+- **New rules in some levels:** left to right by row (desert), exploding red cans (quarry), miss penalties and a lane relay (snow), power cuts and muzzle-flash-only shooting (night).
+- **Shot effects rebuilt** in `next/src/fx.js`, batched into a few draw calls: uneven muzzle star, smoke that lingers indoors, warm-barrel wisps, spring recoil, real cases. Separate impacts for steel, dirt, sand, snow, rock, wood, glass, water and cans, with marks left behind.
+- **Sound:** low thump and slide clack under every shot, echoes per place, stone, snow, water, explosion and power-cut sounds, five new backgrounds.
+- **Foam arena:** moving belt, balloons with chain pops, truck convoys, swinging and sliding targets, flyer parades, a last-ten-seconds Frenzy, an animated lamp wall, beams, pinwheels and bubbles.
+- **New foam blaster model** with a turning drum and three colours.
+- **Fixed:** bottle labels and foil shared the glass's exact surface and flickered; two joints on the plinking posts had faces in the same plane.
+- **Loading:** a range is built the first time it is visited, behind a sign.
+
 ## 0.4.1 Sound Picks (23 Dec 2026, Test Page Only)
 - Jacob picked all 22 sounds: outdoor pistol and shotgun Bigger Echo, indoor pistol Drier, everything else New.
 - Sounds page: picks survive a refresh, and Copy My Picks shows the text in a box when the browser blocks copying.

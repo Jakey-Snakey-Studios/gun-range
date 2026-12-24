@@ -8,7 +8,9 @@ const lastOf = {};
 /* round robin without repeats: the same take never plays twice in a row */
 function take(f) { const l = FAM[f]; if (!l) return f; if (l.length === 1) return l[0]; let n; do n = l[Math.random() * l.length | 0]; while (n === lastOf[f]); lastOf[f] = n; return n }
 const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-const IRS = { bay: 'ir_out', field: 'ir_out', lane: 'ir_in', arena: 'ir_in' }, AMB = { bay: ['amb_field', 0.2], field: ['amb_field', 0.24], lane: ['amb_hall', 0.17], arena: ['amb_toy', 0.36] };
+const IRS = { lane: 'ir_in', arena: 'ir_in' }, IR = () => IRS[AU.venue] || 'ir_out', AMB = { bay: ['amb_field', 0.2], field: ['amb_field', 0.24], lane: ['amb_hall', 0.17], arena: ['amb_toy', 0.36], desert: ['amb_desert', 0.3], quarry: ['amb_quarry', 0.24], snow: ['amb_snow', 0.4], town: ['amb_quarry', 0.2], house: ['amb_quarry', 0.2], night: ['amb_night', 0.45] };
+/* what comes back off the land after a shot: seconds, loudness, dullness. Rock walls answer twice, a street slaps, snow swallows it */
+const ECHO = { quarry: [[0.34, 0.36, 2600], [0.82, 0.22, 1500], [1.5, 0.12, 900]], desert: [[0.72, 0.17, 1200]], town: [[0.13, 0.26, 3400], [0.27, 0.13, 2200]], night: [[0.5, 0.15, 1200]] }, DRY = { snow: 0.42 };
 function node(gain, to) { const g = AU.ctx.createGain(); g.gain.value = gain; g.connect(to); return g }
 export function audioInit(vol) {
   const C = window.AudioContext || window.webkitAudioContext; if (!C || AU.ctx) return; const c = AU.ctx = new C(); AU.vol = vol;
@@ -29,7 +31,7 @@ export function play(f, o = {}) {
   if (o.lp) { const q = c.createBiquadFilter(); q.type = 'lowpass'; q.frequency.value = o.lp; q.Q.value = 0.3; e.connect(q); e = q }
   const g = c.createGain(); g.gain.value = o.vol ?? 1; e.connect(g); e = g;
   if (o.pan) { const p = c.createStereoPanner(); p.pan.value = clamp(o.pan, -1, 1); e.connect(p); e = p }
-  e.connect(o.bus || AU.hits); const rv = AU.rev[IRS[AU.venue]]; if (o.send && rv) { const x = c.createGain(); x.gain.value = o.send; e.connect(x); x.connect(rv) }
+  e.connect(o.bus || AU.hits); const rv = AU.rev[IR()]; if (o.send && rv) { const x = c.createGain(); x.gain.value = o.send; e.connect(x); x.connect(rv) }
   if (o.loop) s.loop = true; s.start(c.currentTime + (o.delay || 0)); if (o.stop) s.stop(c.currentTime + (o.delay || 0) + o.stop); s.g = g; return s;
 }
 /* the ears: after a shot the birds and the air drop away and come back over about a second, which is what makes the shot feel loud */
@@ -39,7 +41,10 @@ export function gunshot(gun) {
   const inside = AU.venue === 'lane'; duck(0.12, inside ? 0.5 : 0.7);
   if (gun === 'shotgun') { play('sg', { bus: AU.shots, vol: 1, vary: 1 }); play('sgfar', { bus: AU.shots, vol: 0.7, delay: 0.03 }) }
   else if (inside) { play('indoor', { bus: AU.shots, vol: 0.9 }) }
-  else { play('shot', { bus: AU.shots, vol: 0.9 }); play('shotfar', { bus: AU.shots, vol: 0.6, delay: 0.028 }) }
+  else { play('shot', { bus: AU.shots, vol: 0.9 }); play('shotfar', { bus: AU.shots, vol: 0.6 * (DRY[AU.venue] ?? 1), delay: 0.028 }) }
+  for (const [d, v, lp] of ECHO[AU.venue] || []) play(gun === 'shotgun' ? 'sgfar' : 'shotfar', { bus: AU.shots, vol: v, delay: d, lp, pan: rnd(-0.6, 0.6) });
+  /* the push in the chest under the crack, and the slide slamming back and shut */
+  play('thump', { bus: AU.shots, vol: gun === 'shotgun' ? 0.6 : 0.42 }); if (gun !== 'shotgun') play('slide', { vol: 0.26, delay: 0.034, pan: 0.08 });
   /* the empty case lands on the slab: one knock, then a smaller bounce */
   const d = rnd(0.42, 0.58), r = gun === 'shotgun' ? 0.62 : 1; play('brass', { vol: 0.2, delay: d, pan: 0.45, rate: r, send: 0.1 }); if (Math.random() < 0.7) play('brass', { vol: 0.09, delay: d + rnd(0.11, 0.17), pan: 0.55, rate: r * 1.12 });
 }
@@ -56,7 +61,9 @@ export function reloadSound(gun, T) {
 let ambSrc = null, ambName = '';
 export function ambience() { const [n, v] = AMB[AU.venue]; if (!AU.ctx || !AU.buf[n] || ambName === n) return; if (ambSrc) { const o = ambSrc, t = AU.ctx.currentTime; o.g.gain.setTargetAtTime(0, t, 0.4); o.stop(t + 2) }
   const c = AU.ctx, s = c.createBufferSource(); s.buffer = AU.buf[n]; s.loop = true; s.g = node(0, AU.amb); s.connect(s.g); s.g.gain.setTargetAtTime(v, c.currentTime, 0.5); s.start(0, Math.random() * s.buffer.duration * 0.8); ambSrc = s; ambName = n }
-export function setVenue(v) { AU.venue = v; ambience() }
+let hum = null; export function setVenue(v) { AU.venue = v; ambience(); if (hum) { hum.stop(); hum = null } }
+/* the generator and the lamps at the night range */
+export function humOn(on) { if (on && !hum) hum = play('amb_hum', { bus: AU.amb, vol: 0.12, loop: true, vary: 0 }); if (!on && hum) { hum.stop(); hum = null } }
 let far = 4, burst = 0; AU.onFar = null;
 export function stepFar(dt, quiet) {
   if (quiet || AU.venue === 'arena' || !AU.ctx || AU.ctx.state !== 'running') return; if ((far -= dt) > 0) return;

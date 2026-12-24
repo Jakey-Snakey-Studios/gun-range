@@ -134,7 +134,7 @@ body:has(.screen.on) #hud{opacity:0}
 #load{position:fixed;inset:0;z-index:80;background:#14130f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(1.6*var(--u));transition:opacity .5s}
 #load.gone{opacity:0;pointer-events:none}
 #load .logo{font-size:calc(6*var(--u));color:var(--paint)}#load .logo em{color:var(--or)}
-#lbar{width:calc(22*var(--u));height:6px;background:rgba(236,230,218,.16)}#lbar i{display:block;height:100%;width:0;background:var(--or);transition:width .2s}
+#loadT{font:700 calc(1.7*var(--u))/1 var(--fb,inherit);color:#b9b2a2;min-height:1em}#lbar{width:calc(22*var(--u));height:6px;background:rgba(236,230,218,.16)}#lbar i{display:block;height:100%;width:0;background:var(--or);transition:width .2s}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:15}
 #tReload,#tPause{display:none;position:absolute;pointer-events:auto;font-family:var(--fh);border:0;cursor:pointer;color:#1a0d04}
 html.touch #tReload,html.touch #tPause{display:block}html.touch #ammo p{display:none}
@@ -177,14 +177,14 @@ html.touch #hud.foam #tReload{display:none}
 <div id="title" class="screen"><div class="sign">
   <h1 class="logo">Gun<br> <em>Range</em></h1>
   <div class="tagline">Beat The Shot Timer</div>
-  <div class="lane"><h3>Seven Stages, Twenty-Two Levels</h3><p>A Real Range, Then A Foam Blaster Arena</p></div>
+  <div class="lane"><h3>Thirteen Stages, Forty Levels</h3><p>The Home Range, Six More To Visit And A Foam Blaster Arena</p></div>
   <div class="row"><button class="btn go" id="bPlay" data-first>Start</button></div>
   <div class="row nav"><button class="btn" id="bHow">How To Play</button><button class="btn" id="bSet">Settings</button><button class="btn" id="bChg">What's New</button><button class="btn" id="bCred">Credits</button></div>
   <p class="soon" id="tally"></p>
 </div><div id="ver"></div></div>
 
 <div id="select" class="screen"><div class="sign wide">
-  <div class="shead"><h2>Pick A Range</h2><div class="tabs"><button class="btn tab on" id="tabR">Real Range</button><button class="btn tab" id="tabT">Themed Stages</button></div><button class="btn" id="bSelBack">Back</button></div>
+  <div class="shead"><h2>Pick A Range</h2><div class="tabs"><button class="btn tab on" id="tabR">Real Range</button><button class="btn tab" id="tabX">Range Tour</button><button class="btn tab" id="tabT">Themed Stages</button></div><button class="btn" id="bSelBack">Back</button></div>
   <div id="cards"></div>
   <div id="tip"></div>
 </div></div>
@@ -225,21 +225,22 @@ html.touch #hud.foam #tReload{display:none}
   <h4>Hands And Pistol</h4><div>"FPS pistol animations" by Cransh, from Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted for the game</div>
   <h4>Shotgun</h4><div>"FPS Character Animation Pack Saps-12" by DuqueCD7, from Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted for the game</div>
   <h4>Pine Trees</h4><div>"Pine trees pack (lowpoly, game ready, LODs)" by LOLIPOP, from Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted for the game</div>
-  <h4>Foam Arena</h4><div>Monsters by Quaternius and targets, barrels and coins by KayKit, CC0. Blasters by Kenney, MIT licence, recoloured. Music: "High Energy Rock" by 331music, Pixabay</div>
-  <h4>Sky, Props And Surfaces</h4><div>Poly Haven, ambientCG and Kenney, CC0</div>
+  <h4>Foam Blaster</h4><div>This work is based on "Nerf Gun - Free Download!" by TonyGalindo3d, from Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, recoloured and split into moving parts</div>
+  <h4>Foam Arena</h4><div>Monsters by Quaternius, targets, barrels and coins by KayKit, trucks by Kenney, CC0. Music: "High Energy Rock" by 331music, Pixabay</div>
+  <h4>Sky, Props And Surfaces</h4><div>Poly Haven, ambientCG and Kenney, CC0. Town buildings and props made with Meshy AI</div>
   <h4>Sound</h4><div>Sonniss GDC Game Audio Bundles: Pole Position, Dramatic Cat, Justsoundeffects, Mechanical Wave, BluezoneCorp, Sonic Bat, UberDuo, 344 Audio, InMotionAudio, Jake Fielding, Rescopic Sound, Rogue Waves, Doex Studio, CB Sounddesign and Bolt</div>
   <h4>Typefaces</h4><div>Saira Stencil One and Barlow Semi Condensed, SIL Open Font License</div>
   <h4>Code</h4><div>three.js, MIT licence. Game by Jakey Snakey Studios. <a href="CREDITS.md" target="_blank" rel="noopener">All Credits</a></div>
 </div><div class="row"><button class="btn" data-back data-first>Back</button></div></div></div>
-<script>window.JSS_MENU={playing:function(){return !document.querySelector('.screen.on')},back:function(){return window.__sheet?__sheet():false}};window.JSS_PAD={playing:window.JSS_MENU.playing,back:window.JSS_MENU.back}</script><script src="jss-menu.js?v=0.4.1"></script>
+<script>window.JSS_MENU={playing:function(){return !document.querySelector('.screen.on')},back:function(){return window.__sheet?__sheet():false}};window.JSS_PAD={playing:window.JSS_MENU.playing,back:window.JSS_MENU.back}</script><script src="jss-menu.js?v=0.5.0"></script>
 
-<div id="load"><div class="logo">Gun <em>Range</em></div><div id="lbar"><i></i></div></div>
+<div id="load"><div class="logo">Gun <em>Range</em></div><div id="loadT"></div><div id="lbar"><i></i></div></div>
 <div id="border"></div>
 <div id="xh"><svg viewBox="-22 -22 44 44"><circle class="s" r="13"/><circle class="r" r="13"/><path class="s" d="M-21 0h7M14 0h7M0 -21v7M0 14v7"/><path class="r" d="M-21 0h7M14 0h7M0 -21v7M0 14v7"/><circle class="d" r="2.2"/></svg></div>
 
-<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/","./next/src/lowmem.js":"./next/src/lowmem.js?v=0.4.1","./next/src/core.js":"./next/src/core.js?v=0.4.1","./next/src/audio.js":"./next/src/audio.js?v=0.4.1","./next/src/sfx-list.js":"./next/src/sfx-list.js?v=0.4.1","./next/src/venues.js":"./next/src/venues.js?v=0.4.1","./next/src/courses.js":"./next/src/courses.js?v=0.4.1","./next/src/arena.js":"./next/src/arena.js?v=0.4.1","./next/src/main.js":"./next/src/main.js?v=0.4.1"}}</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/","./next/src/lowmem.js":"./next/src/lowmem.js?v=0.5.0","./next/src/core.js":"./next/src/core.js?v=0.5.0","./next/src/audio.js":"./next/src/audio.js?v=0.5.0","./next/src/sfx-list.js":"./next/src/sfx-list.js?v=0.5.0","./next/src/fx.js":"./next/src/fx.js?v=0.5.0","./next/src/venues.js":"./next/src/venues.js?v=0.5.0","./next/src/places.js":"./next/src/places.js?v=0.5.0","./next/src/courses.js":"./next/src/courses.js?v=0.5.0","./next/src/tour.js":"./next/src/tour.js?v=0.5.0","./next/src/arena.js":"./next/src/arena.js?v=0.5.0","./next/src/main.js":"./next/src/main.js?v=0.5.0"}}</script>
 <script src="jss-pad.js"></script>
-<script type="module" src="next/src/main.js?v=0.4.1"></script>
+<script type="module" src="next/src/main.js?v=0.5.0"></script>
 <script>window.JSS_CFG={slug:'gun-range',title:'#title.on',orient:'landscape',uiSfx:true,uiIn:'.screen'}</script>
 <!-- JSS-SHELL v2 (Jakey Snakey Studios, Dec 9 2026). The same block in every studio game; only JSS_CFG changes.
      1) Showcase chip: always top-right, title screen only, studio site only.

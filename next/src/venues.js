@@ -8,14 +8,15 @@ const _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _v = new THREE.Vect
 export async function loadProps() { const L = ['picnic:wooden_picnic_table', 'ammo:ammo_box', 'crate:wooden_crate_01', 'mil:old_military_crate', 'barrel:Barrel_01', 'rocks:rock_moss_set_01', 'grass:grass_clumps', 'oil:oil_tin', 'food:russian_food_cans_01', 'can:can_rusted', 'bottles:wine_bottles_01',
   'pines:pines', 'shrub:shrub_02', 'tyre:old_tyre', 'barrier:concrete_road_barrier', 'duct:modular_airduct_rectangular_01', 'ext:korean_fire_extinguisher_01', 'plastic:plastic_crate_01'];
   await Promise.all(L.map(async l => { const [k, f] = l.split(':'); P[k] = await glb('assets/props/' + f + '.glb') })) }
-let ENV = null, SKYT = null;
-async function outdoors(V, exp = 1) {
-  const S = V.S; S.fog = new THREE.Fog(0xb9c7cf, 45, 300); S.background = new THREE.Color(0x8fb3d6);
-  SKYT = SKYT || img('assets/hdri/meadow_band.webp'); const rad = THREE.MathUtils.degToRad, g = new THREE.SphereGeometry(420, 96, 48, rad(195), rad(150), rad(30), rad(66));
-  const sky = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: SKYT, side: THREE.BackSide, fog: false, toneMapped: false, depthWrite: false })); sky.position.y = 1.6; sky.renderOrder = -1; S.add(sky); V.sky = sky;
-  if (!ENV) { const t = await hdr('assets/hdri/meadow_2_1k.hdr'); t.mapping = THREE.EquirectangularReflectionMapping; const pm = new THREE.PMREMGenerator(R); ENV = pm.fromEquirectangular(t).texture; t.dispose(); pm.dispose() }
-  S.environment = ENV; S.environmentIntensity = 0.7;
-  const sun = new THREE.DirectionalLight(0xffeccb, 4.3 * exp); sun.position.copy(SUN).multiplyScalar(60).add(new THREE.Vector3(0, 0, -14)); sun.target.position.set(0, 0, -14); S.add(sun, sun.target); sun.castShadow = true; sun.shadow.mapSize.setScalar(PHONE ? 1024 : HANDHELD ? 2048 : 4096);
+const ENVS = {}, SKYS = {};
+export { land, shift, grass, ground, flag, pines };
+export async function outdoors(V, exp = 1, o = {}) { V.earth = { col: 0xc0a886, dark: 0x5a452f }; V.soil = 0xb9a383;
+  const S = V.S, fg = o.fog || [0xb9c7cf, 45, 300]; S.fog = new THREE.Fog(...fg); S.background = new THREE.Color(o.bg ?? 0x8fb3d6);
+  const bn = o.band || 'meadow_band', SKYT = SKYS[bn] || (SKYS[bn] = img('assets/hdri/' + bn + '.webp')); const rad = THREE.MathUtils.degToRad, g = new THREE.SphereGeometry(420, 96, 48, rad(195), rad(150), rad(30), rad(66));
+  const sky = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: SKYT, color: new THREE.Color(o.skyCol ?? 0xffffff).multiplyScalar(o.skyK ?? 1), side: THREE.BackSide, fog: false, toneMapped: false, depthWrite: false })); sky.position.y = 1.6 + (o.skyY || 0); sky.renderOrder = -1; S.add(sky); V.sky = sky;
+  const en = o.env || 'meadow_2_1k'; let ENV = ENVS[en]; if (!ENV) { const t = await hdr('assets/hdri/' + en + '.hdr'); t.mapping = THREE.EquirectangularReflectionMapping; const pm = new THREE.PMREMGenerator(R); ENV = ENVS[en] = pm.fromEquirectangular(t).texture; t.dispose(); pm.dispose() }
+  S.environment = ENV; S.environmentIntensity = o.envI ?? 0.7;
+  const sun = new THREE.DirectionalLight(o.sunCol ?? 0xffeccb, (o.sunI ?? 4.3) * exp); sun.position.copy(o.sun ? new THREE.Vector3(...o.sun).normalize() : SUN).multiplyScalar(60).add(new THREE.Vector3(0, 0, -14)); sun.target.position.set(0, 0, -14); S.add(sun, sun.target); sun.castShadow = true; sun.shadow.mapSize.setScalar(PHONE ? 1024 : HANDHELD ? 2048 : 4096);
   Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 22, bottom: -22, near: 5, far: 140 }); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.025; V.sun = sun;
 }
 /* a ground sheet with a blend weight per vertex */
@@ -33,8 +34,8 @@ function flag(V, x, y, z) { V.mesh(new THREE.CylinderGeometry(0.03, 0.035, 6.5, 
 function pines(V, list, gy) { const A = [[], [], []]; for (const [x, z, s] of list) A[Math.random() * 3 | 0].push({ x, y: gy(x, z) - 0.1, z, ry: rnd(0, 6.28), s }); A.forEach((l, i) => l.length && V.inst(P.pines, l, null, { only: new RegExp('Pine_big_' + (i + 1)), y: 0, env: 0.8 })) }
 function board(V, d, x, z, y = 0.55) { const s = sign(d + ' M', 0.6, 0.3); s.position.set(x, y, z); s.rotation.y = Math.atan2(-x, -z) * 0.6; s.castShadow = s.receiveShadow = true; V.add(s, 'wood'); if (y < 1) V.box(0.05, y, 0.05, pbr('dark_wooden_planks'), x, y / 2, z - 0.04, null) }
 
-export async function buildBay() {
-  const V = new Venue('bay'); await outdoors(V); const dirt = blendMat('forest_ground_04', 'forrest_ground_01', { col: 0xffeedd, colB: 0xd6e6b4 });
+export async function buildBay(id = 'bay', sk) {
+  const V = new Venue(id); await outdoors(V, 1, sk); const dirt = blendMat('forest_ground_04', 'forrest_ground_01', { col: 0xffeedd, colB: 0xd6e6b4 });
   const G = (geo, x = 0, z = 0) => { const m = V.mesh(geo, dirt, 0, 0, 0, 'dirt', true, true); m.userData.ground = true; return m };
   /* the floor of the bay: worn dirt down the middle, moss and grass creeping in at the edges, ruts from the target cart */
   G(shift(land(20, 40, 120, 200, 0, -18, (x, z) => 0.03 * n1(x * 1.3, z * 1.3) * clamp(Math.abs(x) / 4, 0.25, 1) - 0.028 * (Math.exp(-(((Math.abs(x) - 0.8) / 0.16) ** 2))) * (z < -2 ? 1 : 0), (x, z) => clamp((Math.abs(x) - 4.6) / 3 + n2(x, z) * 0.35, 0, 1)), 0, -18));

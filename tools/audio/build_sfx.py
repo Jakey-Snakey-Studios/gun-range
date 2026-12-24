@@ -11,7 +11,7 @@ SRC=dict(de='*/*Desert Eagle*/*4m Left*',defar='*/*Desert Eagle*/*65m*',mag='*/*
  bimp='*/Freesound CC0/bullet-impacts*',tiles='*/*Game Night*/*Tiles*',bar='*/*Stone Impact/*steel_bar*',lever='*/*Lever Switch/*switch_014*',lever2='*/*Lever Switch/*small_003*',air='*/*Steampunk Gad*/AIR*',whoosh='*/*Distinct Whooshes/*Airy*',
  gears='*/*Steampunk Gad*/MECHGear*',creak='*/*Squeaky*/DOORGate_W*',road='*/*UK Motorway/*Night07*',noon='*/*Forest Amb*/*Spring Noon Deciduous*',ric22='*/Freesound CC0/22-ric*',
  pop='*/*Kawaii*/*Syringe*',hpop='*/*Kawaii*/*Hand Pop*',comic='*/*90s*/Comedic*',power='*/*90s*/Short*',sewer='*/*Plastic Tex*/*Sewer*',plas='*/*Qantum*/*Plastic*',bag='*/*Plastic Tex*/*Bag*',coins='*/Freesound CC0/drop-coins*',goofy='*/*Bolt*/*Goofy*',
- hatch='*/*Dinosaurs Vol. 1/*Hatch*',raptor='*/*Dinosaurs Vol. 1/*Raptor*',trex='*/*Dinosaurs Vol. 1/*T Rex*',alarm='*/*Retrof*/*alarm*',ding='*/*User Inter*/*Confirm*',sel='*/*User Inter*/*Select*',bells='*/*Christmas*/*Bells*',hbeep='*/*Futuristic User*/*beep_038*',mus='Music/Pixabay/331music*')
+ hatch='*/*Dinosaurs Vol. 1/*Hatch*',raptor='*/*Dinosaurs Vol. 1/*Raptor*',trex='*/*Dinosaurs Vol. 1/*T Rex*',alarm='*/*Retrof*/*alarm*',ding='*/*User Inter*/*Confirm*',sel='*/*User Inter*/*Select*',boom='*/*/EXPLReal*',mine='*/*Warfare 2*/Tank Mine*',watr='*/*/WATRMisc*',st1='*/*Stone Impact/*stone_impact_015*',st2='*/*Stone Impact/*stone_impact_041*',arc='*/*High Volt*/*surge_discharge*002_01*',hum='*/*High Volt*/*hum_low_003*',owls='*/*Forest Amb*/*Tawny*',conif='*/*Forest Amb*/*Coal Tit*',bells='*/*Christmas*/*Bells*',hbeep='*/*Futuristic User*/*beep_038*',mus='Music/Pixabay/331music*')
 @functools.lru_cache(None)
 def src(k):
     f=glob.glob(A+SRC[k]); assert f,k
@@ -95,6 +95,22 @@ S['ir_out']=lambda:mix(L('defar',30.21+.05,2.2,hp=160,fin=.008,fout=1.4,snap=Fal
 S['ir_in']=lambda:mix(L('mp5',9.235,1.8,hp=180,fin=.004,fout=1.1,snap=False),peak=-1)
 S['amb_field']=lambda:loop('noon',20,48,3,hp=60)
 S['amb_hall']=lambda:loop('road',10,16,3,hp=45,lp=420)
+# ---------- the new ranges, and the extra weight in every shot ----------
+for i,r in enumerate([.8,.86,.75]): S[f'thump{i+1}']=lambda r=r:mix(L('boom',0,.32,r,hp=35,lp=150,fout=.2),drive=1.6,mono=True)
+for i,t in enumerate([4.95,14.44,24.19]): S[f'slide{i+1}']=lambda t=t:mix(L('mag',t,.10,1.5,hp=900,fout=.05),L('lever2',0,.08,1.7,db=-7,hp=1200,at=.026,fout=.04),mono=True)
+for i,(k,r) in enumerate([('st1',1.35),('st2',1.25),('st1',1.6),('st2',1.5)]): S[f'stone{i+1}']=lambda k=k,r=r:mix(L(k,0,.45,r,hp=160,fout=.25),L('tiles',.20,.25,1.8,db=-13,hp=1500,at=.02,fout=.15),drive=1.4,mono=True)
+for i,r in enumerate([.8,.92,.7]): S[f'snowhit{i+1}']=lambda r=r,i=i:mix(L('card',.02,.18,r*.8,lp=900,fout=.12),L('bag',4.02+.2*i,.22,1.5,db=-6,hp=900,lp=6000,at=.01,fout=.18),mono=True)
+S['boom1']=lambda:mix(L('boom',0,2.3,1.0,hp=28,fout=.9),L('mine',.78,6,1.0,db=-5,hp=35,at=.05,fout=3),drive=1.8)
+S['boom2']=lambda:mix(L('boom',0,2.3,1.14,hp=28,fout=.9),L('mine',.78,6,1.08,db=-6,hp=35,at=.05,fout=3),drive=1.8)
+for i,r in enumerate([1.3,1.5]): S[f'splash{i+1}']=lambda r=r:mix(L('watr',.08,.8,r,hp=160,fout=.4),L('sewer',2.61,.2,1.5,db=-4,hp=130,fout=.12),L('card',.02,.15,.8,db=-5,lp=1500),mono=True)
+S['cut1']=lambda:mix(L('lever',.25,.5,.8,hp=60,fout=.3),L('arc',.03,1.3,.9,db=-7,hp=300,at=.04,fout=.9),drive=1.3)
+S['relight1']=lambda:mix(L('lever',.5,.5,.9,hp=60,fout=.3),L('arc',.03,.5,1.2,db=-10,hp=300,at=.04,fout=.3),drive=1.3)
+S['bell1']=lambda:mix(L('bell',.0,2.6,1.0,hp=200,fout=1.6),mono=True)
+S['amb_desert']=lambda:loop('conif',30,40,3,hp=40,lp=420)
+S['amb_quarry']=lambda:loop('noon',62,40,3,hp=60,lp=900)
+S['amb_snow']=lambda:loop('conif',4,44,3,hp=70,lp=5000)
+S['amb_night']=lambda:loop('owls',4,42,3,hp=60)
+S['amb_hum']=lambda:loop('hum',2,20,2,hp=45,lp=1800)
 def out(n):
     a=S[n](); mono=np.array_equal(a[:,0],a[:,1]); q=['-b:a','96k'] if n.startswith('amb') else ['-q:a','3']
     p=subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ac','2','-ar',str(SR),'-i','-',*(['-ac','1'] if mono else []),'-c:a','libmp3lame',*q,os.path.join(OUT,n+'.mp3')],input=a.astype(np.float32).tobytes(),capture_output=True); assert not p.returncode,p.stderr

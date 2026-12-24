@@ -9,6 +9,11 @@
 - Pines (0.3.0): "Pine trees pack (lowpoly, game ready, LODs)" by LOLIPOP, CC BY 4.0, Sketchfab: https://sketchfab.com/3d-models/e1e9c07b8e2e445c943fec660beefba2 (three trees, LOD1).
 - 0.3.0 props from Poly Haven, CC0: shrub_02, old_tyre, concrete_road_barrier, modular_airduct_rectangular_01, korean_fire_extinguisher_01, plastic_crate_01, can_rusted, russian_food_cans_01, wine_bottles_01. Surfaces: forest_ground_04, forrest_ground_01, dark_wooden_planks (Poly Haven), Concrete036, Concrete046, Fabric086, Metal046B (ambientCG), CC0.
 - Foam arena (0.4.0): "Cute Animated Monsters" by Quaternius, CC0; "Prototype Bits" by Kay Lousberg (KayKit), CC0 (targets, barrels, coins); blasters from the Starter Kit FPS by Kenney, MIT License, Copyright (c) 2025 Kenney, recoloured. Packed by tools/pack_toys.mjs.
+- Foam blaster (0.5.0): this work is based on "Nerf Gun - Free Download!" (https://sketchfab.com/3d-models/nerf-gun-free-download-b2e427074c894a5197bbc02666d685fd) by TonyGalindo3d (https://sketchfab.com/tonygalindo3d), CC BY 4.0. Split into body, drum and slide, and recoloured three ways.
+- 0.5.0 skies and light from Poly Haven, CC0: Goegap (desert, town), Quarry 03 (quarry, shoot house), Snowy Field (snow), Qwantani Night Puresky (night).
+- 0.5.0 props and surfaces from Poly Haven, CC0: coastal_cliff_01, coastal_cliff_02, coastal_cliff_04, coast_rocks_01, namaqualand_boulders_01, shrub_03, flood_lights, portable_generator, metal_jerrycan, wooden_barrels_01, snow_02, aerial_beach_01 (sand), aerial_ground_rock. ambientCG, CC0: Ground111 (street), WoodFloor064 (reworked as plywood).
+- 0.5.0 town: saloon, general store, sheriff's office, bank, water tower, wagon, hay bales, trough, hitching post, cactus, telegraph pole and wanted board, made with Meshy AI on the studio's account (from Dead Man's Hand).
+- 0.5.0 toy trucks: Starter Kit Racing by Kenney, assets CC0.
 - Particle sprites and the lead-splat decal: Kenney Particle Pack (kenney.nl), CC0.
 - Fonts: Saira Stencil One and Barlow Semi Condensed (Google Fonts), SIL Open Font License.
 - three.js (MIT).
@@ -17,6 +22,9 @@
 All recorded. Gun, steel, ricochet, brass and reload sounds as used in Steel Badge, from the Sonniss GDC Game Audio Bundles in the studio's Game Assets library (royalty free): Pole Position (Desert Eagle .44, Metal Hit Sweeteners, Lynx 50 shells), Dramatic Cat (magazine and slide), BluezoneCorp (Stone Impact), Mechanical Wave (Metal), Justsoundeffects (ricochets).
 - Meadow ambience: Justsoundeffects, Forest Ambiences ("Spring Afternoon, Edge Of Mixed Forest").
 - Shot timer beep: Rescopic Sound, User Interaction ("UIAlert Confirm Middle 12").
+
+### 0.5.0 sounds
+Sonniss GDC bundles, royalty free: David Dumais (Explosion SFX Pack), Pole Position (Warfare 2, Desert Eagle), BluezoneCorp (Stone Impact, High Voltage, Industrial Lever Switch), 344 Audio (Elemental Palette), Justsoundeffects (Forest Ambiences), Mechanical Wave.
 
 ### 0.4.0 foam arena sounds
 Sonniss GDC bundles, royalty free: Rogue Waves (Kawaii UI), Doex Studio (90s Anime SFX, Qantum UI), Pole Position (Plastic Textures), Bolt (ARP 2600), 344 Audio (Dinosaurs, Christmas), Rescopic Sound, BluezoneCorp, Justsoundeffects. Coins: "drop coins 2" by FlatHill, Freesound, CC0. Music: "High Energy Rock Catchy Music" by 331music, Pixabay Content License.

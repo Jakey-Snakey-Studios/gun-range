@@ -28,6 +28,12 @@ Jacob, 23 Dec: hard sound pass first, then graphics and details with assets, the
 - [ ] Jacob: listen on the sounds page and send picks; play the 18 levels; say if medals are too easy or too hard.
 - [ ] Then: promote to live, Showcase entry.
 
+## 0.5.0 Range Tour (Test Page, 23 Dec 2026)
+Jacob, 23 Dec: likes both modes; wants more real-range scenes (researched), texture clashes on bottles and the plinking post fixed, peak bullet impacts and muzzle fire with real feel and sound, a much busier foam stage, and the blaster as a proper model.
+- [x] Six new ranges x 3 levels, new shot effects and sound, busier arena, new blaster model.
+- [ ] Jacob: play them, name them (working titles), say which levels are too easy or too hard.
+- [ ] Ideas left over from the research: woodland sporting clays (rabbits, teal), carnival midway, scrapyard.
+
 ## Next: Themed Stages (Plan, Not Started; Names Are Jacob's Call)
 Each theme is its own place with its own light, sounds and 4 to 5 levels that build to a finale. All reuse the target kit in `courses.js` (hinged steel, swinging, turning cards, cans, bottles, movers, clays).
 | Theme | What You Shoot | Finale |

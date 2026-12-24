@@ -67,26 +67,7 @@ const BOARDS = { dark_wooden_planks: [[0.065, 0.15], [0.17, 0.26], [0.28, 0.37],
 function timberUV(w, h, d, bd, rep) { const g = new THREE.BoxGeometry(w, h, d), u = g.attributes.uv, n = g.attributes.normal, p = g.attributes.position, S = [w, h, d], len = S.indexOf(Math.max(w, h, d)), off = Math.random(); for (let f = 0; f < 6; f++) { const [a, b] = bd[Math.random() * bd.length | 0], i0 = f * 4, na = [n.getX(i0), n.getY(i0), n.getZ(i0)].map(Math.abs), ax = na.indexOf(Math.max(...na)), rest = [0, 1, 2].filter(k => k !== ax), L = rest.includes(len) ? len : rest[0], X = rest.find(k => k !== L); for (let i = i0; i < i0 + 4; i++) { const q = [p.getX(i), p.getY(i), p.getZ(i)]; u.setXY(i, q[L] * 0.7 / rep[0] + off, (1 - (a + (b - a) * (q[X] / S[X] + 0.5))) / rep[1]) } } return g }
 export function boxUV(w, h, d, m) { const bd = m && BOARDS[m.userData.tex]; if (bd) { const s = [w, h, d].sort((a, b) => a - b); if (s[1] < 0.55) return timberUV(w, h, d, bd, m.userData.rep) } const g = new THREE.BoxGeometry(w, h, d), u = g.attributes.uv, n = g.attributes.normal, p = g.attributes.position; for (let i = 0; i < p.count; i++) { const nx = Math.abs(n.getX(i)), ny = Math.abs(n.getY(i)); u.setXY(i, nx > 0.5 ? p.getZ(i) : p.getX(i), ny > 0.5 ? p.getZ(i) : p.getY(i)) } return g }
 
-// ---------- particles ----------
-export const FX = { S: null, list: [], light: {}, smoke: null, glow: null };
-export function fxInit() { FX.smoke = img('assets/fx/smoke.png'); FX.glow = img('assets/fx/flash.png'); FX.spark = new THREE.SpriteMaterial({ map: FX.glow, color: 0xffd9a0, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }); FX.chunk = {} }
-function push(o, v, g, life, kind, x = {}) { FX.S.add(o); FX.list.push({ o, v, g, life, age: 0, kind, S: FX.S, ...x }) }
-export function spark(p, n, dir) {
-  for (let i = 0; i < n; i++) { const s = new THREE.Sprite(FX.spark); s.position.copy(p); s.scale.set(0.02, 0.02, 1); push(s, new THREE.Vector3(rnd(-3.4, 3.4), rnd(-0.5, 4.5), rnd(-1, 1)).addScaledVector(dir, rnd(1, 4)), 9.8, rnd(0.1, 0.34), 'spark') }
-  const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: FX.glow, color: 0xffe2b0, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); f.position.copy(p); f.scale.setScalar(0.42); push(f, new THREE.Vector3(), 0, 0.07, 'flash');
-}
-export function puff(p, col, size = 1, n = 3, op = 0.6) { for (let i = 0; i < n; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: FX.smoke, color: col, depthWrite: false, transparent: true, opacity: op })); s.position.copy(p); s.material.rotation = rnd(0, 6.28); s.scale.setScalar(0.16 * size); push(s, new THREE.Vector3(rnd(-0.5, 0.5), rnd(0.3, 1.5), rnd(-0.2, 0.4)).multiplyScalar(Math.sqrt(size)), 1.1, rnd(0.6, 1.3), 'dust', { grow: 0.95 * size, op }) } }
-const TET = [0.009, 0.014, 0.02].map(r => new THREE.TetrahedronGeometry(r));
-export function chips(p, col, n, sp = 1) { const m = FX.chunk[col] || (FX.chunk[col] = new THREE.MeshStandardMaterial({ color: col, roughness: 0.9 })); for (let i = 0; i < n; i++) { const c = new THREE.Mesh(pick(TET), m); c.position.copy(p); push(c, new THREE.Vector3(rnd(-1.4, 1.4), rnd(0.8, 3.5), rnd(-0.6, 1)).multiplyScalar(sp), 9.8, rnd(0.4, 0.8), 'chunk') } }
-export function stepFX(dt) {
-  for (let i = FX.list.length - 1; i >= 0; i--) { const q = FX.list[i]; q.age += dt; const k = q.age / q.life;
-    if (k >= 1) { q.S.remove(q.o); if (q.kind === 'dust' || q.kind === 'flash') q.o.material.dispose(); FX.list.splice(i, 1); continue }
-    q.v.y -= q.g * dt; q.o.position.addScaledVector(q.v, dt);
-    if (q.kind === 'spark') { const sp = q.v.length(); q.o.scale.set(0.012 + sp * 0.007, 0.012, 1); q.o.material.rotation = Math.atan2(q.v.y, q.v.x) }
-    else if (q.kind === 'dust') { q.v.multiplyScalar(1 - dt * 2.2); q.o.scale.setScalar(q.o.scale.x + q.grow * dt); q.o.material.opacity = q.op * (1 - k) ** 1.5 }
-    else if (q.kind === 'flash') q.o.material.opacity = 1 - k; else q.o.rotation.x += dt * 14 }
-}
-export function clearFX() { for (const q of FX.list) q.S.remove(q.o); FX.list.length = 0 }
+export * from './fx.js';   /* sparks, smoke, dust, chips and marks */
 
 // ---------- loose bodies: cans, bottle pieces, clay shards, plates off the star ----------
 export class Body {

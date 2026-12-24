@@ -1,12 +1,14 @@
 // Gun Range: a light-gun range game. This file: input, guns in hand, the round flow, HUD, menus and the bot.
-import { THREE, HANDHELD, $, Q, rnd, clamp, pick, store, R, cam, glb, img, loaded, fxInit, FX, stepFX, clearFX, spark, puff, chips } from './core.js';
+import { THREE, HANDHELD, $, Q, rnd, clamp, lerp, pick, store, R, cam, glb, img, loaded, fxInit, fxTo, FX, stepFX, stepGunFX, clearFX, gunScene, warmFX, muzzle, wisp, faceN, hitSteel, hitGround, hitWood, hitStone, puff, chips } from './core.js';
 import { loadProps, buildBay, buildLane, buildField } from './venues.js';
+import { buildHouse, buildDesert, buildQuarry, buildSnow, buildTown, buildNight } from './places.js';
 import { loadToys, buildArena, toyGuns } from './arena.js';
 import { COURSES, warm, prewarm, warmMarks } from './courses.js';
 import { AU, audioInit, unlock, play, at, gunshot, reloadSound, setVol, setVenue, stepFar } from './audio.js';
 
-export const VERSION = '0.4.1';
+export const VERSION = '0.5.0';
 const CHANGES = [
+  ['0.5.0 Range Tour', ['Six more ranges with three levels each: Desert Silhouettes, The Quarry, Snow Biathlon, Cowboy Town, Shoot House and Night Range.', 'New muzzle fire, smoke, sparks and recoil. The flash lights the gun and, in the dark, the range.', 'Every surface answers a bullet its own way: steel throws sparks and lead dust, dirt spurts, wood splinters, rock chips, glass and water spray.', 'More weight in the shot, and echoes that fit each place.', 'The foam arena is far busier: a moving belt of targets, balloons that set each other off, toy trucks, swinging and sliding bullseyes, a Frenzy at the end and moving lights.', 'A new foam blaster with a drum that turns. It changes colour with Rapid and Spread.', 'Fixed the flickering labels on bottles and the joints on the plinking posts.', 'The game opens sooner: each range is set up the first time you visit it.']],
   ['0.4.1 Sound Picks', ['A bigger echo on the outdoor pistol and the shotgun, and a drier shot indoors.']],
   ['0.4.0 The First Themed Stage', ['A foam blaster arena with four levels: bullseyes, monsters, a turning wheel with flyers, and a giant to finish.', 'Hold the trigger to keep firing. There is no reloading on this stage.', 'Shoot a floating blaster to use it: Rapid fires faster, Spread fires five darts at once.', 'Hits close together build a multiplier up to five times.', 'Fill the ten dots before time runs out for a Bonus Round.', 'Pick A Range now has two pages: Real Range and Themed Stages.']],
   ['0.3.0 The Full Range', ['Six ranges with three levels each: Steel Plates, Plinking, Bullseye, Pop-Ups, Clay Pigeons and Quick Draw. Everything is open from the start.', 'Three places to shoot: the outdoor bay, a new indoor lane and a new trap field.', 'New steel: a dueling tree, a Texas star that spins as its plates fall, and falling poppers.', 'All new sound: several recorded takes of every shot, separate echoes for outdoors and indoors, brass on the slab, and other shooters on the far lanes.', 'Steel rings after the bullet gets there, so the ping comes back clear of the shot.', 'A shotgun for the clays.', 'The outdoor bay is rebuilt with timber walls, tyres, pines, brush and worn dirt.']],
@@ -27,10 +29,13 @@ audioInit(store.get('vol', 1));
 
 // ---------- places ----------
 const VEN = {}; let W = null; const tone = V => { R.toneMapping = V.tone || THREE.AgXToneMapping; R.toneMappingExposure = V.exp || 1.15 };
-function go(id) { if (W === VEN[id]) return; clearFX(); W = VEN[id]; FX.S = W.S; setVenue(id); tone(W); if (VM.on) { VM.key.color.set(id === 'lane' ? 0xf4f2ea : 0xfff0d8); VM.key.intensity = id === 'lane' ? 1.7 : 2.6; VM.sky.intensity = id === 'lane' ? 0.75 : 1.35 } }
+const BUILD = { bay: () => buildBay(), house: buildHouse, lane: buildLane, field: buildField, arena: async () => { await loadToys(); buildToys(); return buildArena() }, desert: buildDesert, quarry: buildQuarry, snow: buildSnow, town: buildTown, night: buildNight };
+/* how each place lights the gun in your hands: key colour, key strength, sky strength, how bright the day is beside the muzzle flash, and how far the flash reaches */
+const LOOK = { lane: [0xf4f2ea, 1.7, 0.75, 0.3, 170, 20], arena: [0xfff0d8, 2.6, 1.35, 1, 0, 9], desert: [0xffedcc, 3, 1.5, 1, 22, 12], quarry: [0xfff2e2, 2.6, 1.5, 1, 22, 12], snow: [0xfff0dc, 2.6, 1.8, 0.95, 26, 12], town: [0xffe2b4, 2.7, 1.2, 0.8, 34, 14], night: [0xbfd0ff, 0.5, 0.2, 0, 3600, 80], bay: [0xfff0d8, 2.6, 1.35, 1, 26, 12] }, look = () => LOOK[W && W.id] || LOOK.bay;
+function go(id) { if (W === VEN[id]) return; if (W && W.sun && W.sun.shadow.map) { W.sun.shadow.map.dispose(); W.sun.shadow.map = null } W = VEN[id]; fxTo(W); setVenue(id); tone(W); if (VM.on) { const l = look(); VM.key.color.set(l[0]); VM.key.intensity = l[1]; VM.sky.intensity = l[2] } }
 
 // ---------- viewmodel: "FPS pistol animations" by Cransh and the SPAS-12 by DuqueCD7 (both CC BY 4.0), drawn in their own pass ----------
-const VM = { on: false, S: null, cam: null, hold: null, mx: null, act: {}, flash: null, ft: 0, yaw: 0, pit: 0, kick: 0, shells: [] };
+const VM = { on: false, S: null, cam: null, hold: null, mx: null, act: {}, yaw: 0, pit: 0, kick: 0, shells: [], heat: 0, wispT: 0, lit: 0, sp: { p: [0, 0], y: [0, 0], r: [0, 0], z: [0, 0] } };
 function buildVM(g) {
   const V = VM; V.S = new THREE.Scene(); V.cam = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.01, 10);
   V.S.add(V.sky = new THREE.HemisphereLight(0xe4ecff, 0x6b5a45, 1.35)); const k = V.key = new THREE.DirectionalLight(0xfff0d8, 2.6); k.position.set(-1.4, 1.4, 1.2); V.S.add(k);
@@ -44,37 +49,41 @@ function buildVM(g) {
   const b = new THREE.Box3(); m.traverse(o => { if (o.isMesh && o.material && o.material.name !== 'arms') b.expandByObject(o, true) });
   const mz = new THREE.Vector3((b.min.x + b.max.x) / 2, b.max.y - (b.max.y - b.min.y) * 0.18, b.min.z - 0.01); V.hold.worldToLocal(mz); V.muzzle = mz.clone();
   V.eject = new THREE.Vector3((b.min.x + b.max.x) / 2 + 0.01, b.max.y - 0.01, (b.min.z + b.max.z) / 2); V.hold.worldToLocal(V.eject);
-  V.flash = new THREE.Sprite(new THREE.SpriteMaterial({ map: img('assets/fx/muzzle_star.webp'), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
-  V.flash.material.map.repeat.set(0.25, 0.25); V.flash.position.copy(mz); V.flash.scale.setScalar(0.09); V.flash.visible = false; V.hold.add(V.flash);
-  V.shellG = new THREE.CylinderGeometry(0.0045, 0.0045, 0.019, 10); V.shellM = new THREE.MeshStandardMaterial({ color: 0xd9a54a, metalness: 1, roughness: 0.28 });
+  /* the flash lights the slide and the hands for the same two frames it burns */
+  V.S.add(V.fl = new THREE.PointLight(0xffa85c, 0, 1.6, 1.6)); gunScene(V.S);
+  /* a real case: open mouth, straight wall, groove and rim */
+  { const v = (x, y) => new THREE.Vector2(x, y); V.shellG = new THREE.LatheGeometry([v(0.0036, 0.0095), v(0.0045, 0.0095), v(0.0047, -0.0066), v(0.0039, -0.0072), v(0.0039, -0.008), v(0.0048, -0.0083), v(0.0048, -0.0095), v(0, -0.0095)], 16) } V.shellM = new THREE.MeshStandardMaterial({ color: 0xd9a54a, metalness: 1, roughness: 0.28 });
   V.on = true;
 }
-function drawVM() { if (!VM.on || !(PLAY() || G.state === 'ending' && G.endT < 1 || G.state === 'done' && 0)) return; const ac = R.autoClear; R.autoClear = false; R.clearDepth(); R.render(VM.S, VM.cam); R.autoClear = ac }
+function drawVM() { if (!VM.on || window.__camAt || !(PLAY() || G.state === 'ending' && G.endT < 1 || G.state === 'done' && 0)) return; const ac = R.autoClear; R.autoClear = false; R.clearDepth(); R.render(VM.S, VM.cam); R.autoClear = ac }
 function stepVM(dt) { const V = VM; if (!V.on) return; V.mx.update(dt);
   const nx = clamp(AIM.x / innerWidth * 2 - 1, -1, 1), ny = clamp(1 - AIM.y / innerHeight * 2, -1, 1), k = 1 - Math.exp(-dt * 10);
   V.kick *= Math.exp(-dt * 14);
+  /* recoil is four springs: the muzzle snaps up in about 40 ms, the hands bring it back over 200 and overshoot a hair */
+  for (let n = Math.ceil(dt / 0.004), h = dt / n; n-- > 0;) for (const [k, w, z] of [['p', 21, 0.62], ['y', 19, 0.6], ['r', 20, 0.55], ['z', 26, 0.7]]) { const s = V.sp[k]; s[1] += (-s[0] * w * w - 2 * z * w * s[1]) * h; s[0] += s[1] * h }
+  V.lit *= Math.exp(-dt * 42); V.fl.intensity = V.lit; V.heat = Math.max(0, V.heat - dt * 0.55); if (V.heat > 1.1 && G.gun !== 'foam' && (V.wispT -= dt) <= 0 && !G.paused) { V.wispT = 0.045; wisp(mzPos(_w1), 0.05 + 0.035 * Math.min(4, V.heat)) } stepGunFX(G.paused ? 0 : dt);
   V.yaw += (0.02 - nx * 0.06 - V.yaw) * k; V.pit += (ny * 0.05 - V.pit) * k;
-  V.hold.rotation.set(V.pit + V.kick * 0.07, V.yaw, -0.04, 'YXZ'); V.hold.position.set(0.028 + nx * 0.01, -0.076 + ny * 0.008 - V.kick * 0.014, V.kick * 0.035);
-  if (V.sgHold) { const r = G.rel > 0 && G.gun === 'shotgun' ? Math.sin(clamp(1 - G.rel / RT.shotgun, 0, 1) * Math.PI) ** 0.6 : 0; V.sgHold.rotation.set(0.035 + V.pit * 1.3 + V.kick * 0.13 - r * 0.45, 0.075 + V.yaw * 1.5, -0.05 + r * 0.35, 'YXZ'); V.sgHold.position.set(0.17 + nx * 0.02, -0.14 + ny * 0.012 - r * 0.1, -0.12 + V.kick * 0.06); if (V.sgFlash.visible && V.ft <= dt) V.sgFlash.visible = false; if (V.sgFlash.visible) V.ft -= dt }
-  if (V.foam && G.gun === 'foam') { const rp = G.run && G.run.mode === 'rapid'; V.toyA.visible = !rp; V.toyB.visible = rp; V.foam.rotation.set(0.04 + V.pit * 2.4 + V.kick * 0.09, 0.1 + V.yaw * 2.6, -0.04, 'YXZ'); V.foam.position.set(0.2 + nx * 0.05, -0.205 + ny * 0.03, -0.42 + V.kick * 0.03) }
-  if (V.flash.visible && (V.ft -= dt) <= 0) V.flash.visible = false;
-  for (let i = V.shells.length - 1; i >= 0; i--) { const s = V.shells[i]; s.t += dt; if (s.smoke) { s.o.position.addScaledVector(s.v, dt); s.o.scale.addScalar(dt * 0.1); s.o.material.opacity = 0.2 * (1 - s.t / 0.7); if (s.t > 0.7) { V.S.remove(s.o); s.o.material.dispose(); V.shells.splice(i, 1) } continue } s.v.y -= 6 * dt; s.o.position.addScaledVector(s.v, dt); s.o.rotation.x += dt * 22; s.o.rotation.z += dt * 9; if (s.t > 0.7) { V.S.remove(s.o); V.shells.splice(i, 1) } }
+  V.hold.rotation.set(V.pit + V.sp.p[0], V.yaw + V.sp.y[0], -0.04 + V.sp.r[0], 'YXZ'); V.hold.position.set(0.028 + nx * 0.01, -0.076 + ny * 0.008 - V.sp.p[0] * 0.13, V.sp.z[0]);
+  if (V.sgHold) { const r = G.rel > 0 && G.gun === 'shotgun' ? Math.sin(clamp(1 - G.rel / RT.shotgun, 0, 1) * Math.PI) ** 0.6 : 0; V.sgHold.rotation.set(0.035 + V.pit * 1.3 + V.sp.p[0] - r * 0.45, 0.075 + V.yaw * 1.5 + V.sp.y[0], -0.05 + r * 0.35 + V.sp.r[0], 'YXZ'); V.sgHold.position.set(0.17 + nx * 0.02, -0.14 + ny * 0.012 - r * 0.1, -0.12 + V.sp.z[0]) }
+  if (V.foam && G.gun === 'foam') { const md = (G.run && G.run.mode) || 'std'; if (V.skin !== md) { V.skin = md; V.foamM.map = V.skins[md] || V.skins.std } V.drumA = lerp(V.drumA || 0, V.spin || 0, 1 - Math.exp(-dt * 34)); V.drum.rotation.z = V.drumA; V.slide = (V.slide || 0) * Math.exp(-dt * 24); V.slideO.position.z = V.slide0 + V.slide * 0.022; V.foam.rotation.set(0.1 + V.pit * 2.4 + V.kick * 0.07, 0.03 + V.yaw * 3.4, -0.03, 'YXZ'); V.foam.position.set(0.125 + nx * 0.06, -0.148 + ny * 0.03 - V.kick * 0.004, -0.4 + V.kick * 0.024) }
+  for (let i = V.shells.length - 1; i >= 0; i--) { const s = V.shells[i]; s.t += dt; s.v.y -= 6 * dt; s.o.position.addScaledVector(s.v, dt); s.o.rotation.x += dt * 22; s.o.rotation.z += dt * 9; if (s.t > 0.7) { V.S.remove(s.o); V.shells.splice(i, 1) } }
 }
-function vmFire() { const V = VM; V.kick = 1; if (!V.on || G.gun === 'foam') return; vmSmoke(); if (G.gun === 'shotgun') { if (!V.sgHold) return; V.sgFlash.visible = true; cell(V.sgFlash); V.ft = 0.055; V.sgFlash.material.rotation = rnd(0, 6.28); const s = new THREE.Mesh(V.shellG, V.hullM); s.scale.setScalar(2.1); s.position.set(0.02, -0.03, -0.42); V.sgHold.localToWorld(s.position); V.S.add(s); V.shells.push({ o: s, v: new THREE.Vector3(rnd(0.7, 1), rnd(0.6, 0.9), 0.1), t: 0 }); return } if (V.act.fire) { V.act.fire.reset().setEffectiveTimeScale(1.4).play(); if (V.act.idle) V.act.fire.crossFadeFrom(V.act.idle, 0.03, false) }
-  V.flash.visible = true; cell(V.flash); V.ft = 0.045; V.flash.material.rotation = rnd(0, 6.28);
+function vmFire() { const V = VM; V.kick = 1; if (!V.on) return; if (G.gun === 'foam') { V.spin = (V.spin || 0) + Math.PI / 3; V.slide = 1; return } const sg = G.gun === 'shotgun', P = V.sp, l = look(); P.p[1] += sg ? 5.6 : rnd(3.5, 4.3); P.y[1] += rnd(-0.7, 0.9); P.r[1] += rnd(-1.6, 0.8); P.z[1] += sg ? 2.6 : 1.05; V.heat = Math.min(5, V.heat + (sg ? 0.9 : 0.45));
+  mzPos(_w1); _w2.set(0, 0, -1).applyQuaternion((sg ? V.sgHold : V.hold).quaternion); muzzle(_w1, _w2, { k: sg ? 2.3 : 1, day: l[3], linger: W.id === 'lane' ? 1.9 : 1, smoke: W.id === 'lane' ? 1.35 : 1 }); V.lit = sg ? 2.6 : 1.5 - l[3] * 0.6; V.fl.position.copy(_w1).addScaledVector(_w2, 0.02);
+  if (sg) { if (!V.sgHold) return; const s = new THREE.Mesh(V.shellG, V.hullM); s.scale.setScalar(2.1); s.position.set(0.02, -0.03, -0.42); V.sgHold.localToWorld(s.position); V.S.add(s); V.shells.push({ o: s, v: new THREE.Vector3(rnd(0.7, 1), rnd(0.6, 0.9), 0.1), t: 0 }); return } if (V.act.fire) { V.act.fire.reset().setEffectiveTimeScale(1.4).play(); if (V.act.idle) V.act.fire.crossFadeFrom(V.act.idle, 0.03, false) }
   const s = new THREE.Mesh(V.shellG, V.shellM); s.position.copy(V.eject); V.hold.localToWorld(s.position); V.S.add(s); V.shells.push({ o: s, v: new THREE.Vector3(rnd(0.5, 0.8), rnd(0.7, 1.0), rnd(-0.05, 0.1)), t: 0 }) }
+const _w1 = new THREE.Vector3(), _w2 = new THREE.Vector3();
+/* where the end of the barrel is right now, in the gun's own scene */
+function mzPos(v) { const V = VM; if (G.gun === 'shotgun' && V.sgHold) { V.sgHold.updateMatrixWorld(); return V.sgHold.localToWorld(v.set(0, -0.035, -0.95)) } V.hold.updateMatrixWorld(); return V.hold.localToWorld(v.copy(V.muzzle)) }
 function vmReload(t) { const V = VM; if (!V.on || !V.act.reload || G.gun === 'shotgun') return; const a = V.act.reload; a.reset().setEffectiveTimeScale(a.getClip().duration / t).play(); a.crossFadeFrom(V.act.fire && V.act.fire.isRunning() ? V.act.fire : V.act.idle, 0.08, false) }
 
 
 /* the shotgun for the clays: measured, turned so the long axis points downrange, held low on the right */
 function buildShotgun(g) { const V = VM, m = g.scene, h = V.sgHold = new THREE.Group(), i = new THREE.Group(); m.updateMatrixWorld(true); i.add(m); i.rotation.y = SGROT; i.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(i), s = b.getSize(new THREE.Vector3()), k = 0.92 / s.z; i.scale.setScalar(k); i.updateMatrixWorld(true); b.setFromObject(i); const c = b.getCenter(new THREE.Vector3()); i.position.set(-c.x, -b.max.y, -b.max.z); h.add(i); m.traverse(o => { if (o.isMesh) o.frustumCulled = false });
-  V.sgFlash = V.flash.clone(); V.sgFlash.material = V.flash.material.clone(); V.sgFlash.position.set(0, -0.035, -0.95); V.sgFlash.scale.setScalar(0.3); V.sgFlash.visible = false; h.add(V.sgFlash); h.visible = false; V.S.add(h); V.hullM = new THREE.MeshStandardMaterial({ color: 0xb3201a, roughness: 0.55 }) }
-/* the toy blasters: recoloured Kenney models, one for each firing mode */
-function buildToys() { const V = VM, q = toyGuns(); if (!q.blaster || !q.repeater) return; V.foam = new THREE.Group(); const one = s => { const o = s.clone(), g = new THREE.Group(); o.rotation.y = Math.PI; g.add(o); g.scale.setScalar(0.092); o.traverse(m => { if (m.isMesh) m.frustumCulled = false }); V.foam.add(g); return g }; V.toyA = one(q.blaster); V.toyB = one(q.repeater); V.foam.visible = false; V.S.add(V.foam) }
+  h.visible = false; V.S.add(h); V.hullM = new THREE.MeshStandardMaterial({ color: 0xb3201a, roughness: 0.55 }) }
+/* the foam blaster: "Nerf Gun" by TonyGalindo3d (CC BY 4.0), one model in three colours. The drum turns a sixth and the slide jumps with every dart */
+function buildToys() { const V = VM, q = toyGuns(); if (!V.on || !q || V.foam) return; const o = q.scene; V.foam = new THREE.Group(); V.foam.add(o); o.scale.setScalar(0.92); o.traverse(m => { if (m.isMesh) { m.frustumCulled = false; V.foamM = m.material } }); V.drum = o.getObjectByName('drum'); V.slideO = o.getObjectByName('slide'); V.slide0 = V.slideO.position.z; V.foamM.envMapIntensity = 1; V.skins = { std: V.foamM.map, rapid: q.rapid, spread: q.spread }; V.foam.visible = false; V.S.add(V.foam) }
 const SGROT = Math.PI;
-/* the flash picture is a 4 by 4 sheet: show one frame of it, a different one each shot */
-const cell = f => { const i = Math.random() * 16 | 0; f.material.map.offset.set((i % 4) * 0.25, (i >> 2) * 0.25) };
-function vmSmoke() { const V = VM, s = new THREE.Sprite(new THREE.SpriteMaterial({ map: FX.smoke, color: 0xcfccc6, transparent: true, opacity: 0.2, depthWrite: false })), sg = G.gun === 'shotgun'; s.position.copy(sg ? V.sgFlash.position : V.muzzle); (sg ? V.sgHold : V.hold).localToWorld(s.position); s.scale.setScalar(0.03); s.material.rotation = rnd(0, 6); V.S.add(s); V.shells.push({ o: s, v: new THREE.Vector3(rnd(-0.03, 0.03), 0.09, -0.12), t: 0, smoke: true }) }
 
 // ---------- input: the cursor is the aim (mouse or light gun). Off screen or right click reloads ----------
 const AIM = { x: innerWidth / 2, y: innerHeight * 0.5, out: false, fresh: false, hold: false };
@@ -118,10 +127,11 @@ const fmt = (c, v) => pts(c) ? String(Math.round(v)) : v.toFixed(2), better = (c
 const key = (c, l) => `best.${c.id}.${l}`, bestOf = (c, l) => store.get(key(c, l), c.id === 'plates' && l === 0 ? store.get('best.plates', null) : null);
 const medalOf = (c, l, v) => { const g = c.levels[l].goals, ok = q => pts(c) ? v >= q : v <= q; return v == null ? '' : ok(g[0]) ? 'gold' : ok(g[1]) ? 'silver' : ok(g[2]) ? 'bronze' : 'none' };
 const MEDAL_NAME = { gold: 'Gold', silver: 'Silver', bronze: 'Bronze', none: 'No Medal' }, UNIT = c => c.id === 'clays' ? 'Clays' : pts(c) ? 'Points' : c.avg ? 'Second Average' : 'Seconds';
+const TABS = [['tabR', 'real'], ['tabX', 'tour'], ['tabT', 'theme']];
 function buildMenus() {
   $('ver').textContent = 'Version ' + VERSION; $('chgList').innerHTML = CHANGES.map(([h, l]) => `<h4>${h}</h4>` + l.map(x => `<div>${x}</div>`).join('')).join(''); $('rounds').innerHTML = Array.from({ length: MAG }, () => '<i></i>').join('');
-  $('select').classList.toggle('theme', G.set === 'theme'); $('tabR').classList.toggle('on', G.set !== 'theme'); $('tabT').classList.toggle('on', G.set === 'theme');
-  $('cards').innerHTML = COURSES.map((c, i) => (c.set || 'real') !== G.set ? '' : `<div class="card"><div class="ph" style="background-image:url(assets/ui/${c.id}.webp)"></div><h3>${c.name}</h3><p>${c.how}</p><div class="lv">${c.levels.map((l, j) => { const b = bestOf(c, j), m = medalOf(c, j, b) || 'open'; return `<button class="lvb p-${m}" data-c="${i}" data-l="${j}" aria-label="${c.name} Level ${j + 1}"${j === 0 && (i === 0 || c.set) ? ' data-first' : ''}><b>${j + 1}</b><span>${b == null ? 'Start' : fmt(c, b)}</span></button>` }).join('')}</div></div>`).join('');
+  $('select').classList.toggle('theme', G.set === 'theme'); for (const [t, s] of TABS) $(t).classList.toggle('on', G.set === s); let first = true;
+  $('cards').innerHTML = COURSES.map((c, i) => (c.set || 'real') !== G.set ? '' : `<div class="card"><div class="ph" style="background-image:url(assets/ui/${c.id}.webp)"></div><h3>${c.name}</h3><p>${c.how}</p><div class="lv">${c.levels.map((l, j) => { const b = bestOf(c, j), m = medalOf(c, j, b) || 'open'; return `<button class="lvb p-${m}" data-c="${i}" data-l="${j}" aria-label="${c.name} Level ${j + 1}"${first && !(first = false) ? ' data-first' : ''}><b>${j + 1}</b><span>${b == null ? 'Start' : fmt(c, b)}</span></button>` }).join('')}</div></div>`).join('');
   $('cards').querySelectorAll('.lvb').forEach(b => { const c = COURSES[b.dataset.c], j = +b.dataset.l; b.onclick = () => { unlock(); begin(+b.dataset.c, j) }; b.onpointerenter = b.onfocus = () => tip(c, j) }); let n = 0, g = 0; for (const c of COURSES) c.levels.forEach((l, j) => { const m = medalOf(c, j, bestOf(c, j)); if (m && m !== 'none') n++; if (m === 'gold') g++ }); tip.n = 0; $('tally').textContent = `${n} Of ${COURSES.reduce((a, c) => a + c.levels.length, 0)} Medals, ${g} Gold`; const tc = (C().set || 'real') === G.set ? C() : COURSES.find(c => (c.set || 'real') === G.set); tip(tc, tc === C() ? G.li : 0);
 }
 function tip(c, j) { const l = c.levels[j], b = bestOf(c, j); $('tip').innerHTML = `<b>${c.name}, Level ${j + 1}</b><span>${l.sub}</span><em>Gold ${fmt(c, l.goals[0])} &nbsp; Silver ${fmt(c, l.goals[1])} &nbsp; Bronze ${fmt(c, l.goals[2])}${b != null ? ` &nbsp; Your Best ${fmt(c, b)}` : ''}</em>` }
@@ -139,14 +149,18 @@ let pipKey = ''; function hudPips(force) { const l = G.run ? G.run.pips() : [], 
 function hudVal() { const c = C(), r = G.run; $('tVal').textContent = pts(c) ? Math.round(r.value()) : (r.clock ? r.clock() : r.time).toFixed(2); const b = bestOf(c, G.li), x = r.clockTxt ? r.clockTxt() : ''; $('tBest').textContent = x || (b != null ? 'Best ' + fmt(c, b) : pts(c) ? 'Gold ' + L().goals[0] : 'Gold ' + L().goals[0].toFixed(2)) }
 
 function clearRun() { if (G.run) { G.run.end(); G.run = null } clearFX() }
-function begin(ci, li) { G.ci = ci; G.li = li; store.set('last', [ci, li]); const c = C(), l = L(); clearRun(); go(c.venue); G.gun = c.gun; if (VM.on) { VM.hold.visible = G.gun === 'pistol'; if (VM.sgHold) VM.sgHold.visible = G.gun === 'shotgun'; if (VM.foam) VM.foam.visible = G.gun === 'foam' } $('hud').classList.toggle('foam', G.gun === 'foam'); G.set = c.set || 'real'; AIM.hold = false;
-  cam.userData.look = null; cam.fov = l.fov; cam.updateProjectionMatrix(); G.run = l.build(W); G.run.say = say; G.run.shout = prompt; G.run.sayAt = sayAt; G.run.onHit = () => { G.hits++; XH.classList.add('hit'); G.hitFlash = 0.08 }; W.S.updateMatrixWorld(true); $('zName').textContent = c.name; $('zSub').textContent = `Level ${li + 1}: ${l.sub}`;
+/* a place is built the first time you go there, behind the loading sign */
+let loading = null; const ready1 = id => !!VEN[id] && VEN[id].warm;
+async function need(id) { if (ready1(id)) return; if (loading) return loading; loading = (async () => { const l = $('load'); $('loadT').textContent = 'Setting Up ' + (COURSES.find(c => c.venue === id) || {}).name; $('lbar').firstChild.style.width = '6%'; l.classList.remove('gone'); await new Promise(r => setTimeout(r, 560)); const t = performance.now(); VEN[id] = await BUILD[id](); await loaded(); await new Promise(r => setTimeout(r, 30)); warmVenue(id); console.info('built', id, Math.round(performance.now() - t), 'ms'); last = performance.now(); l.classList.add('gone'); loading = null })(); return loading }
+function begin(ci, li) { const v = COURSES[ci].venue; if (!ready1(v)) { if (loading) return loading; return need(v).then(() => start(ci, li)) } start(ci, li) }
+function start(ci, li) { G.ci = ci; G.li = li; const c = C(), l = L(); store.set('last', [c.id, li]); clearRun(); go(c.venue); G.gun = c.gun; if (VM.on) { VM.hold.visible = G.gun === 'pistol'; if (VM.sgHold) VM.sgHold.visible = G.gun === 'shotgun'; if (VM.foam) VM.foam.visible = G.gun === 'foam' } $('hud').classList.toggle('foam', G.gun === 'foam'); G.set = c.set || 'real'; AIM.hold = false;
+  cam.userData.look = null; cam.fov = l.fov; cam.updateProjectionMatrix(); G.run = l.build(W); G.run.say = say; G.run.shout = prompt; G.run.shake = v => { G.shake = Math.min(1.6, (G.shake || 0) + v) }; G.shake = 0; G.run.sayAt = sayAt; G.run.onHit = () => { G.hits++; XH.classList.add('hit'); G.hitFlash = 0.08 }; W.S.updateMatrixWorld(true); $('zName').textContent = c.name; $('zSub').textContent = `Level ${li + 1}: ${l.sub}`;
   screen(null); hud(true); G.paused = false; G.state = 'stand'; G.mag = MAG; G.rel = 0; G.shots = 0; G.hits = 0; hudAmmo(); $('ammoTip').textContent = G.gun === 'foam' ? 'Hold To Fire' : 'Right Click Or R To Reload'; foamK = ''; $('combo').classList.remove('on'); hudPips(true); hudVal(); G.beepAt = G.t + rnd(1.5, 2.4); prompt('Standby', 0); post(`${c.name}: ${c.how}`) }
 function finish() { G.state = 'ending'; G.endT = 0; G.val = G.run.value(); $('reloadTip').classList.remove('on'); hudVal(); hudPips(); prompt(G.run.foam ? 'Time Up' : pts(C()) ? 'Cease Fire' : 'Clear', 900, true); $('combo').classList.remove('on') }
 function showResults() { G.state = 'done';
   const c = C(), v = G.val, med = medalOf(c, G.li, v), best = bestOf(c, G.li), nb = best == null || better(c, v, best); if (nb && !G.bot) store.set(key(c, G.li), v); const g = L().goals;
   $('rTitle').textContent = `${c.name}, Level ${G.li + 1}`; $('rTime').innerHTML = fmt(c, v) + `<small>${G.run.max && pts(c) ? 'Of ' + G.run.max + ' ' : ''}${UNIT(c)}</small>`; const mb = $('rMedal'); mb.textContent = MEDAL_NAME[med]; mb.className = 'medalBadge m-' + med;
-  $('rShots').textContent = G.shots; $('rHits').textContent = G.hits; $('rAcc').textContent = Math.round(100 * G.hits / Math.max(1, G.shots)) + '%'; $('rBest').textContent = fmt(c, nb && !G.bot ? v : best ?? v); $('rNew').classList.toggle('hide', !(nb && !G.bot && best != null));
+  $('rShots').textContent = G.shots; $('rHits').textContent = G.hits; $('rAcc').textContent = Math.min(100, Math.round(100 * G.hits / Math.max(1, G.shots))) + '%'; $('rBest').textContent = fmt(c, nb && !G.bot ? v : best ?? v); $('rNew').classList.toggle('hide', !(nb && !G.bot && best != null));
   const up = { none: [2, 'Bronze'], bronze: [1, 'Silver'], silver: [0, 'Gold'] }[med]; $('rGoals').textContent = up ? pts(c) ? `${Math.ceil(g[up[0]] - v)} more for ${up[1]}.` : `${(v - g[up[0]]).toFixed(2)} seconds off ${up[1]}.` : 'Top Medal. Beat Your Own Best Next.';
   const nx = G.li < c.levels.length - 1 ? [G.ci, G.li + 1] : G.ci < COURSES.length - 1 ? [G.ci + 1, 0] : null, bn = $('bNext'); bn.classList.toggle('hide', !nx); if (nx) { bn.textContent = nx[1] ? 'Next Level' : 'Next Range'; bn.onclick = () => begin(...nx) } const good = med !== 'none' && nx; bn.classList.toggle('go', !!good); $('bAgain').classList.toggle('go', !good);
   screen('res'); buildMenus(); post(`${c.name}: ${fmt(c, v)} ${UNIT(c)}, ${MEDAL_NAME[med]}`); if (window.__log) __log.push([c.id, G.li + 1, fmt(c, v), MEDAL_NAME[med], G.shots, G.hits]);
@@ -161,29 +175,31 @@ function resume() { G.paused = false; screen(null) }
 function startReload(loud) { if (G.gun === 'foam' || !PLAY() || G.rel > 0) return; if (G.mag === MAG) { if (loud) prompt('Already Full', 700); return } const T = RT[G.gun]; G.rel = T; vmReload(T); reloadSound(G.gun, T); $('reloadTip').classList.remove('on') }
 
 const RC = new THREE.Raycaster(), NDC = new THREE.Vector2(), _c = new THREE.Vector3(), _d = new THREE.Vector3();
-function surface(h) { const k = h.object.userData.kind, p = h.point, d = h.distance, back = RC.ray.direction.clone().negate();
-  if (k === 'dirt') { puff(p, 0xc9b28c, d > 20 ? 1.7 : 1.1, 4, 0.6); chips(p, 0x4d3d2c, 7); at('dirt', p, cam, { vol: 0.5, send: 0.12 }) }
-  else if (k === 'steel') { spark(p, 10, back); at('steel', p, cam, { vol: 0.6 }); if (Math.random() < 0.6) at('rico', p, cam, { vol: 0.38, delay: 0.02, send: 0.4 }) }
-  else if (k === 'wood') { puff(p, 0xbfa782, 0.5, 2, 0.5); chips(p, 0x8a6a42, 6); at('wood', p, cam, { vol: 0.6 }) }
-  else if (k === 'paper') { at('paper', p, cam, { vol: 0.6 }); puff(p, 0xd8ccb0, 0.25, 1, 0.3) }
-  else if (k === 'rubber') { puff(p, 0x3a3a3c, 0.8, 3, 0.5); chips(p, 0x1c1c1e, 7); at('dirt', p, cam, { vol: 0.5, rate: 0.85 }) }
-  else { puff(p, 0xb9b6ae, 0.6, 3, 0.55); chips(p, 0x8f8c84, 6); at('dirt', p, cam, { vol: 0.4, rate: 1.3 }); if (Math.random() < 0.4) at('rico', p, cam, { vol: 0.35, delay: 0.02 }) } }
+function surface(h) { const k = h.object.userData.kind, p = h.point, dir = RC.ray.direction.clone(), n = faceN(h, dir), X = W.earth || {};
+  if (k === 'dirt') { const so = X.sound || 'dirt'; hitGround(p, n, dir, { col: X.col ?? 0xc9b28c, dark: X.dark ?? 0x6b5338, bits: X.bits, mark: X.mark || 'dirt' }); at(so, p, cam, { vol: so === 'dirt' ? 0.62 : 0.8, send: 0.14 }) }
+  else if (k === 'steel') { hitSteel(p, n, h.object.userData.paint ?? 0x8a6a50); FX.marks.steel.put(p, n, 0.06); at('steel', p, cam, { vol: 0.7 }); if (Math.random() < 0.6) at('rico', p, cam, { vol: 0.38, delay: 0.02, send: 0.4 }) }
+  else if (k === 'wood') { hitWood(p, n); at('wood', p, cam, { vol: 0.75 }) }
+  else if (k === 'paper') { at('paper', p, cam, { vol: 0.6 }); chips(p, 0xe9dfc4, 4, 0.5, 0.006) }
+  else if (k === 'rubber') { hitGround(p, n, dir, { col: 0x55565a, dark: 0x1c1c1e, k: 0.8 }); at('dirt', p, cam, { vol: 0.5, rate: 0.85 }) }
+  else if (k === 'stone') { hitStone(p, n, X.stone ?? 0xc9b79c); at('stone', p, cam, { vol: 0.85, send: 0.4 }); if (Math.random() < 0.5) at('rico', p, cam, { vol: 0.42, delay: 0.02, send: 0.5 }) }
+  else { hitStone(p, n); at('stone', p, cam, { vol: 0.6 }); if (Math.random() < 0.4) at('rico', p, cam, { vol: 0.35, delay: 0.02 }) } }
 /* foam: every pull or held trigger throws darts that fly, bounce and stay */
 const _mz = new THREE.Vector3();
 function fireFoam() { const run = G.run; if (G.cd > 0) return; if (G.state === 'stand') { if (AIM.fresh2) prompt('Wait For The Beep', 900, true); return } const m = run.mode, n = m === 'spread' ? 5 : 1; G.cd = m === 'rapid' ? 0.062 : m === 'spread' ? 0.17 : 0.13; G.shots += n; vmFire(); G.camKick = 0.22; gunshot('foam'); cam.updateMatrixWorld(); _mz.set(0.4, -0.33, -1.25); cam.localToWorld(_mz);
   for (let i = 0; i < n; i++) { const a = i * 1.5708 + 0.785, r = i ? 74 * PXK() : 0; NDC.set((AIM.x + Math.cos(a) * r) / innerWidth * 2 - 1, -((AIM.y + Math.sin(a) * r) / innerHeight) * 2 + 1); RC.setFromCamera(NDC, cam); run.dart(RC.ray.clone(), _mz) } }
+const X0 = () => (W.earth && W.earth.col) || 0xb7a988;
 function fire() {
   if (G.rel > 0 || G.cd > 0) return;
   if (G.mag <= 0) { play('click', { vol: 0.8 }); G.cd = 0.18; startReload(); return }
   if (G.state === 'stand') { prompt('Wait For The Beep', 900, true); return }
-  const run = G.run, sg = G.gun === 'shotgun'; G.mag--; G.cd = sg ? 0.24 : 0.11; G.shots++; hudAmmo(); vmFire(); G.camKick = sg ? 1.9 : 1; G.flash = 1; gunshot(G.gun);
+  const run = G.run, sg = G.gun === 'shotgun'; G.mag--; G.cd = sg ? 0.24 : 0.11; G.shots++; hudAmmo(); vmFire(); G.camKick = sg ? 1.9 : 1; G.kr = rnd(-1, 1); G.flash = 1; gunshot(G.gun);
   if (run.early && run.early()) { /* counted as a false start */ }
   NDC.set(AIM.x / innerWidth * 2 - 1, -(AIM.y / innerHeight) * 2 + 1); cam.updateMatrixWorld(); RC.setFromCamera(NDC, cam); const T = run.hit.filter(m => m.userData.tgt.on && m.visible);
   let h = RC.intersectObjects([...T, ...run.solid, ...W.solid], false)[0], got = [];
   if (sg) { for (const t of run.t) if (t.on && t.rp && !t.down) { t.mesh.getWorldPosition(_c); const s = _d.copy(_c).project(cam), dx = (s.x + 1) / 2 * innerWidth - AIM.x, dy = (1 - s.y) / 2 * innerHeight - AIM.y; if (Math.hypot(dx, dy) < t.rp * PXK()) got.push(t) } }
   else { if (h && h.object.userData.tgt) got = [h.object.userData.tgt]; else { /* a shot that misses a round target by a hair still counts */ let best = null, bd = 1e9; for (const m of T) { const t = m.userData.tgt; if (!t.r) continue; t.mesh.getWorldPosition(_c); const dist = _c.distanceTo(cam.position), px = innerHeight / 2 / Math.tan(cam.fov * Math.PI / 360) / dist, s = _d.copy(_c).project(cam), d = Math.hypot((s.x + 1) / 2 * innerWidth - AIM.x, (1 - s.y) / 2 * innerHeight - AIM.y); if (d < t.r * px + 12 * PXK() && d < bd && (!h || dist < h.distance + 0.5)) { bd = d; best = { object: m, point: _c.clone().lerp(RC.ray.at(dist, new THREE.Vector3()), 0.6), distance: dist } } } if (best) { h = best; got = [best.object.userData.tgt] } } }
   if (got.length) { G.hits++; XH.classList.add('hit'); G.hitFlash = 0.12; for (const t of got) { if (sg) t.hit({ point: t.mesh.position.clone() }); else { h.dir = RC.ray.direction.clone(); t.hit(h) } } hudPips() }
-  else { if (h) { surface(h); if (sg) for (let i = 0; i < 7; i++) { NDC.x += rnd(-0.03, 0.03); NDC.y += rnd(-0.03, 0.03); RC.setFromCamera(NDC, cam); const q = RC.intersectObjects(W.solid, false)[0]; if (q && q.object.userData.kind === 'dirt') puff(q.point, 0xb7a988, 0.7, 1, 0.4) } } if (run.miss) run.miss() }
+  else { if (h) { surface(h); if (sg) for (let i = 0; i < 7; i++) { NDC.x += rnd(-0.03, 0.03); NDC.y += rnd(-0.03, 0.03); RC.setFromCamera(NDC, cam); const q = RC.intersectObjects(W.solid, false)[0]; if (q && q.object.userData.kind === 'dirt') puff(q.point, X0(), 0.8, 2, 0.45) } } if (run.miss) run.miss() }
 }
 
 // ---------- bot (showcase attract and ?bot) ----------
@@ -200,30 +216,30 @@ function stepBot(dt) {
 const LK = new THREE.Vector3(), FL = new THREE.PointLight(0xffc27a, 0, 9, 1.8);
 function stepCam(dt) { if (!W) return; const nx = clamp(AIM.x / innerWidth * 2 - 1, -1, 1), ny = clamp(1 - AIM.y / innerHeight * 2, -1, 1); G.camKick *= Math.exp(-dt * 15);
   const l = cam.userData.look || (G.run && G.state !== 'title' && G.state !== 'select' ? L().look : [0, 1.25, -12]); _d.set(...l); if (G.state === 'stand' || !LK.lengthSq()) LK.copy(_d); else LK.lerp(_d, 1 - Math.exp(-dt * 5));
-  cam.position.copy(W.eye); if (Q.get('cam')) { const c = Q.get('cam').split(',').map(Number); cam.position.set(c[0], c[1], c[2]); LK.set(c[3], c[4], c[5]) } cam.lookAt(LK); const q = cam.fov / 33; cam.rotateY(-nx * 0.012 * q); cam.rotateX((ny * 0.008 + Math.sin(G.t * 1.1) * 0.0022 + G.camKick * 0.011) * q) }
+  cam.position.copy(W.eye); if (Q.get('cam')) { const c = Q.get('cam').split(',').map(Number); cam.position.set(c[0], c[1], c[2]); LK.set(c[3], c[4], c[5]) } const CA = window.__camAt; if (CA) { cam.position.set(CA[0], CA[1], CA[2]); LK.set(CA[3], CA[4], CA[5]); const f = CA[6] || L().fov; if (cam.fov !== f) { cam.fov = f; cam.updateProjectionMatrix() } } cam.lookAt(LK); const q = cam.fov / 33; cam.rotateY(-nx * 0.012 * q); cam.rotateX((ny * 0.008 + Math.sin(G.t * 1.1) * 0.0022 + G.camKick * 0.0125) * q); cam.rotateZ((G.kr || 0) * G.camKick * 0.006); if (G.shake > 0.001) { const s = G.shake * 0.02 * q; cam.rotateX(Math.sin(G.t * 71) * s); cam.rotateY(Math.sin(G.t * 83 + 1) * s) } }
 
 // ---------- main loop ----------
 let last = performance.now(); const CAP = +Q.get('cap') || 0, SPEED = +Q.get('speed') || 1;   /* test switches */
 function frame(now) {
   requestAnimationFrame(frame); if (CAP && now - last < 1000 / CAP - 2) return;
-  const dt = Math.min(0.05, (now - last) / 1000); last = now; const t0 = performance.now();
+  const dt = clamp((now - last) / 1000, 0, 0.05); last = now; const t0 = performance.now();
   if (!G.paused) for (let k = 0; k < SPEED; k++) {
     G.t += dt; G.cd -= dt; if (G.rel > 0 && (G.rel -= dt) <= 0) { G.mag = MAG; G.rel = 0; hudAmmo() }
     if (G.state === 'stand' && G.t >= G.beepAt && (!G.run.ready || G.run.ready())) { G.state = 'play'; G.run.live = true; play('beep', { bus: AU.ui, vol: 0.8, vary: 0, send: 0.2 }); prompt('Go', 450, true) }
     stepBot(dt); if (G.gun === 'foam') { AIM.fresh2 = AIM.fresh; if ((AIM.fresh || AIM.hold) && PLAY()) fireFoam(); AIM.fresh = false } if (AIM.fresh) { AIM.fresh = false; if (PLAY()) { if (AIM.out) startReload(); else fire() } }
-    if (G.run) G.run.step(dt); if (G.state === 'play') { hudVal(); hudPips(); if (G.run.foam) hudFoam(); if (G.run.done()) finish() }
+    if (G.shake > 0.001) G.shake *= Math.exp(-dt * 5.5); if (G.run) G.run.step(dt); if (G.state === 'play') { hudVal(); hudPips(); if (G.run.foam) hudFoam(); if (G.run.done()) finish() }
     else if (G.state === 'ending') { G.run.live = false; G.endT += dt; if (G.endT > 1.05 && !(G.run.outro && G.run.outro(G.endT))) showResults() }
     stepFX(dt); if (W) for (const s of W.steps) s(G.t, dt); stepFar(dt, G.state === 'stand' || (G.state === 'play' && C().id === 'draw'));
   }
   if (G.hitFlash > 0 && (G.hitFlash -= dt) <= 0) XH.classList.remove('hit');
-  G.flash *= Math.exp(-dt * 32); FL.intensity = G.flash * (W && W.id === 'lane' ? 14 : W && W.id === 'arena' ? 0 : 5) + (G.run && G.run.home ? 1.6 : 0); FL.color.set(G.run && G.run.home ? 0xf4f2ea : 0xffc27a);
+  G.flash *= Math.exp(-dt * 38); FL.intensity = G.flash * look()[4] + (G.run && G.run.home ? 1.6 : 0); FL.distance = look()[5]; FL.color.set(G.run && G.run.home ? 0xf4f2ea : 0xffc27a);
   stepVM(dt); stepCam(dt); XH.style.transform = `translate(${AIM.x}px,${AIM.y}px)`; XH.classList.toggle('out', AIM.out); XH.style.display = OPT.xh || inMenu() ? '' : 'none';
   if (Q.has('nodraw')) { G.ms = performance.now() - t0; return }
-  if (W) { if (FL.parent !== W.S) W.S.add(FL); FL.position.set(0.15, 1.5, -0.9); R.render(W.S, cam) } drawVM(); G.ms = performance.now() - t0; if (Q.has('trace') && G.ms > 25) console.warn('slow', G.ms.toFixed(0), G.state, C().id, G.li + 1, 'shots', G.shots, 'programs', R.info.programs.length, 'tex', R.info.memory.textures);
+  if (W) { if (FL.parent !== W.S) W.S.add(FL); FL.position.set(0.2, W.eye.y - 0.1, W.eye.z - 1); R.render(W.S, cam) } drawVM(); G.ms = performance.now() - t0; if (Q.has('trace') && G.ms > 25) console.warn('slow', G.ms.toFixed(0), G.state, C().id, G.li + 1, 'shots', G.shots, 'programs', R.info.programs.length, 'tex', R.info.memory.textures);
 }
 
 // ---------- menus wiring ----------
-$('bPlay').onclick = () => { unlock(); toSelect() }; $('bAgain').onclick = () => begin(G.ci, G.li); $('bZones').onclick = () => toSelect(); $('bSelBack').onclick = () => toTitle(); $('tabR').onclick = () => { G.set = 'real'; buildMenus() }; $('tabT').onclick = () => { G.set = 'theme'; buildMenus() };
+$('bPlay').onclick = () => { unlock(); toSelect() }; $('bAgain').onclick = () => begin(G.ci, G.li); $('bZones').onclick = () => toSelect(); $('bSelBack').onclick = () => toTitle(); for (const [t, s] of TABS) $(t).onclick = () => { G.set = s; buildMenus() };
 $('bResume').onclick = () => resume(); $('bRestart').onclick = () => { G.paused = false; begin(G.ci, G.li) }; $('bQuit').onclick = () => { G.paused = false; toSelect() };
 function sheet() { const s = document.querySelector('.sheet.on'); if (!s) return false; s.classList.remove('on'); return true }
 window.__sheet = () => sheet() || (G.state === 'select' ? (toTitle(), true) : false); const openS = id => () => { sheet(); $(id).classList.add('on'); const c = $(id).querySelector('.chg'); if (c) c.scrollTop = 0 };
@@ -240,21 +256,22 @@ const TM = [], tm = n => TM.push(n + ' ' + Math.round(performance.now()));
 async function boot() {
   tm('start');
   await Promise.all([document.fonts.load('84px "Saira Stencil"'), document.fonts.load('700 26px "Barlow SC"')]).catch(() => {}); fxInit(); warm();
-  const [hands, sg] = await Promise.all([glb('assets/fp/fp_hands.glb'), glb('assets/fp/fp_shotgun.glb'), loadProps(), loadToys()]);
+  const [hands, sg] = await Promise.all([glb('assets/fp/fp_hands.glb'), glb('assets/fp/fp_shotgun.glb'), loadProps()]);
   prewarm(); tm('props');
-  if (hands) { buildVM(hands); if (sg) buildShotgun(sg); buildToys() }
-  VEN.bay = await buildBay(); tm('bay'); VEN.lane = await buildLane(); tm('lane'); VEN.field = await buildField(); tm('field'); VEN.arena = await buildArena(); tm('arena'); await loaded(); tm('loaded');
-  /* draw every place, every target and both guns once behind the loading screen, so nothing is built mid-round */
-  const keep = R.getPixelRatio(); R.setSize(320, 180, false); fit0(); FX.S = VEN.bay.S;
-  for (const c of COURSES) { const V = VEN[c.venue]; FX.S = V.S; tone(V); V.S.add(FL); for (const l of c.levels) { const r = l.build(V); if (r.showAll) r.showAll(true); warmMarks(r); cam.position.copy(V.eye); cam.lookAt(...l.look); cam.fov = 60; cam.updateProjectionMatrix(); const f = []; r.g.traverse(o => { if (o.frustumCulled) { o.frustumCulled = false; f.push(o) } }); for (const x of [new THREE.Vector3(0, 1, -5)]) { spark(x, 2, x); puff(x, 0xffffff); chips(x, 0x8a6a42, 1) } R.render(V.S, cam); f.forEach(o => o.frustumCulled = true); r.end(); clearFX(); tm(c.id) } }
-  if (VM.on) { const v = [VM.hold.visible, VM.flash.visible]; VM.flash.visible = true; if (VM.sgHold) { VM.sgHold.visible = VM.sgFlash.visible = true } tone(VEN.bay); for (const gun of ['pistol', 'shotgun']) { G.gun = gun; vmFire() } G.gun = 'pistol'; R.render(VM.S, VM.cam); VM.flash.visible = false; if (VM.sgHold) VM.sgHold.visible = VM.sgFlash.visible = false; for (const x of VM.shells.splice(0)) VM.S.remove(x.o); if (VM.foam) { tone(VEN.arena); const h = VM.hold.visible; VM.hold.visible = false; VM.foam.visible = true; R.render(VM.S, VM.cam); VM.foam.visible = false; VM.hold.visible = h } tone(VEN.bay) }
-  R.setPixelRatio(keep); fit(); const lp = store.get('last', null); if (Array.isArray(lp) && COURSES[lp[0]] && COURSES[lp[0]].levels[lp[1]]) { G.ci = lp[0]; G.li = lp[1] }
+  if (hands) { buildVM(hands); if (sg) buildShotgun(sg) }
+  VEN.bay = await buildBay(); tm('bay'); await loaded(); tm('loaded'); warmVenue('bay'); tm('warm');
+  { const lp = store.get('last', null); if (Array.isArray(lp)) { const id = typeof lp[0] === 'number' ? ['plates', 'plink', 'bull', 'popups', 'clays', 'draw', 'foam'][lp[0]] : lp[0], i = COURSES.findIndex(c => c.id === id); if (i >= 0 && COURSES[i].levels[lp[1]]) { G.ci = i; G.li = lp[1] } } }
   toTitle(); if (BOT) { G.bot = true; BOTS.wait = 0.4; screen(null) } last = performance.now(); requestAnimationFrame(frame);
   setTimeout(() => { $('load').classList.add('gone'); document.documentElement.classList.remove('sc-wait'); window.__ready = true; window.__TM = TM }, 200);
 }
+/* draw a place, all its targets and the gun used there once, small, so nothing is built mid-round */
+function warmVenue(id) { const V = VEN[id], keep = R.getPixelRatio(), was = W, g0 = G.gun, f0 = cam.fov; R.setSize(320, 180, false); fit0(); fxTo(V); tone(V); V.S.add(FL); W = V;
+  for (const c of COURSES) if (c.venue === id) for (const l of c.levels) { const r = l.build(V); r.shake = r.shout = () => {}; if (r.showAll) r.showAll(true); warmMarks(r); cam.position.copy(V.eye); cam.lookAt(...l.look); cam.fov = 60; cam.updateProjectionMatrix(); const f = []; r.g.traverse(o => { if (o.frustumCulled) { o.frustumCulled = false; f.push(o) } }); warmFX(); stepFX(0.02); R.render(V.S, cam); f.forEach(o => o.frustumCulled = true); r.end(); clearFX() }
+  if (VM.on) { const v = [VM.hold.visible, VM.sgHold && VM.sgHold.visible, VM.foam && VM.foam.visible]; for (const gun of id === 'arena' ? ['foam'] : ['pistol', 'shotgun']) { G.gun = gun; VM.hold.visible = gun === 'pistol'; if (VM.sgHold) VM.sgHold.visible = gun === 'shotgun'; if (VM.foam) VM.foam.visible = gun === 'foam'; vmFire(); stepGunFX(0.004); R.render(VM.S, VM.cam) } for (const x of VM.shells.splice(0)) VM.S.remove(x.o); clearFX(); for (const k in VM.sp) VM.sp[k][0] = VM.sp[k][1] = 0; VM.heat = VM.lit = 0; [VM.hold.visible] = v; if (VM.sgHold) VM.sgHold.visible = v[1]; if (VM.foam) VM.foam.visible = !!v[2] }
+  G.gun = g0; W = was; V.warm = true; if (was) { fxTo(was); tone(was) } R.setPixelRatio(keep); cam.fov = f0; fit() }
 function fit0() { cam.aspect = 16 / 9; cam.updateProjectionMatrix() }
 /* self-update: phones keep the old page for a while; if the page on the server names a newer version, load it */
 function checkUpdate() { if (BOT) return; fetch(location.pathname + '?u=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).then(t => { const m = t.match(/main\.js\?v=([0-9.]+)/);
   if (m && m[1] !== VERSION && !PLAY() && !sessionStorage.getItem('gr.up' + m[1])) { sessionStorage.setItem('gr.up' + m[1], 1); location.replace(location.pathname + '?v=' + m[1] + location.hash) } }).catch(() => {}) }
 checkUpdate(); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate() });
-boot(); Object.assign(window, { __AU: AU, __G: G, __AIM: AIM, __cam: cam, __R: R, __begin: begin, __VEN: VEN, __fire: () => { AIM.fresh = true }, __VM: VM, __sel: toSelect });
+boot(); Object.assign(window, { __COURSES: COURSES, __AU: AU, __G: G, __AIM: AIM, __cam: cam, __R: R, __begin: begin, __VEN: VEN, __fire: () => { AIM.fresh = true }, __VM: VM, __sel: toSelect, __need: need });
