@@ -40,7 +40,7 @@ export function plan(type, n, seed) {
     while (left > 0 && fails < 900) { const far = Math.pow(R(), type === 'long' || type === 'plink' ? 0.8 : 1.15), z = V.z[0] + (V.z[1] - V.z[0]) * far, p = KINDS[type](n > 12 ? 0.84 : 1, R, left, z, t => L.some(q => q.t === t)); if (fails > 500 && p.c > 1 && R() < 0.8) { fails++; continue }
       p.z = z; p.g = type === 'long' ? rise(z) : 0; const d = EYE[2] - z, lim = Math.min(V.x ? V.x * (1 + d / 40) : 99, type === 'long' ? 99 : 6.3) - p.hw; p.x = (R() * 2 - 1) * Math.min(um * d - p.f[0], lim); const b = p.b = box(p);
       if (lim < 0 || b.v0 < vc - T * 0.72 || b.v1 > vc + T * (Math.min(Math.abs(b.u0), Math.abs(b.u1)) < T * 0.36 || b.u0 * b.u1 < 0 ? 0.62 : 0.8)) { fails++; continue }
-      /* the gun in your hand covers this corner */ if (b.u1 > T * AS * 0.05 && b.u0 < T * AS * 0.24 && b.v0 < vc - T * 0.3) { fails++; continue }
+      /* the gun in your hand covers this corner; the rifle's barrel and scope reach further across */ if (type === 'long') { const U = T * AS, u = Math.max(b.u0 / U, 0.12); if (b.u1 > U * 0.12 && b.u0 < U * 0.74 && b.v0 < vc - T * (0.21 + (u - 0.12) * 0.36)) { fails++; continue } } else if (b.u1 > T * AS * 0.05 && b.u0 < T * AS * 0.24 && b.v0 < vc - T * 0.3) { fails++; continue }
       if (fails < 650 && L.some(q => q.b.d < b.d ? crosses(q, p) : crosses(p, q))) { fails++; continue }
       if (L.some(q => { const c = q.b; return (b.u0 < c.u1 + gap && b.u1 > c.u0 - gap && b.v0 < c.v1 + gap && b.v1 > c.v0 - gap) || (Math.abs(p.z - q.z) < 0.7 && Math.abs(p.x - q.x) < p.hw + q.hw + 0.08) })) { fails++; if (fails % 200 === 0) gap *= 0.6; continue }
       L.push(p); left -= p.c }

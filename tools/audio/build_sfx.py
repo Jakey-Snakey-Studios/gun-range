@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 A='C:/Users/jayda/Downloads/Game Assets/Audio/'; SR=48000
 OUT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','sfx','r3'); os.makedirs(OUT,exist_ok=True)
 SRC=dict(de='*/*Desert Eagle*/*4m Left*',defar='*/*Desert Eagle*/*65m*',mag='*/*Desert Eagle*/*Magazine*',glock='*/*Indoor Gun*/Glock*',mp5='*/*Indoor Gun*/MP5*',ak='*/*Indoor Gun*/AK5*',moss='*/*Indoor Gun*/Mossberg*',
- sg='*/*SPAS-12*/*3m Behind*',sgfar='*/*SPAS-12*/*20m*',pump='*/*SPAS-12*/*Pump Action Fast*',shells='*/*Lynx*/*Shell*',lynxfar='*/*Lynx*/*65m*',svdfar='*/*Dragunov*/*30m*',svdmag='*/*Dragunov*/*Magazine*',
+ sg='*/*SPAS-12*/*3m Behind*',sgfar='*/*SPAS-12*/*20m*',pump='*/*SPAS-12*/*Pump Action Fast*',shells='*/*Lynx*/*Shell*',lynxfar='*/*Lynx*/*65m*',svdfar='*/*Dragunov*/*30m*',svdmag='*/*Dragunov*/*Magazine*',svdd='*/*Dragunov*/*DESIGNED*',lynxn='*/*Lynx*/*4m Left*',
  iron='*/*Metal Hit*/Iron*',oil='*/*Metal Hit*/Oil*',toolbox='*/*Metal Hit*/Toolbox*',ring='*/*Torturing*/METLImpt*',scrap='*/*Torturing*/METLCrsh*',bell='*/*Sound Effects Coll*/BELL*',
  glass='*/*- Glass/GLASBrk*',glass2='*/*Foley Ess*/*Glass 114*',shards='*/*Tripod/*glass_falling*',card='*/*Cardboard*/*Impact*',crumple='*/*Cardboard*/*Crumple*',wood='*/*Historical*/WEAPBlnt*',rock='*/*Foley Ess*/*Rock Dropping*',
  bimp='*/Freesound CC0/bullet-impacts*',tiles='*/*Game Night*/*Tiles*',bar='*/*Stone Impact/*steel_bar*',lever='*/*Lever Switch/*switch_014*',lever2='*/*Lever Switch/*small_003*',air='*/*Steampunk Gad*/AIR*',whoosh='*/*Distinct Whooshes/*Airy*',
@@ -72,6 +72,11 @@ S['carrier']=lambda:loop('gears',.6,1.6,.3,hp=150)
 for i,t in enumerate([10.13,11.60]): S[f'creak{i+1}']=lambda t=t:mix(L('creak',t,.45,1.1,hp=400,fout=.2),mono=True)
 for i,(k,t,r,lp) in enumerate([('defar',10.21,1,1700),('svdfar',5.34,1,1500),('lynxfar',9.19,1,900),('sgfar',7.92,.95,1300)]): S[f'lane{i+1}']=lambda k=k,t=t,r=r,lp=lp:mix(L(k,t,2.8,r,hp=70,lp=lp,fin=.004,fout=1.5),peak=-3)
 for i,(k,t,r,lp) in enumerate([('moss',3.73,1,900),('glock',20.41,.96,700),('moss',7.43,1.12,800)]): S[f'booth{i+1}']=lambda k=k,t=t,r=r,lp=lp:mix(L(k,t,1.6,r,hp=60,lp=lp,fin=.004,fout=.9),peak=-3)
+# ---------- the scoped rifle: a real 7.62 rifle close up, a little of a .50 under it, and the same rifle from 30 m for the tail ----------
+for i,(t,r) in enumerate([(0,1.0),(9,1.03),(18,.97),(27,1.015)]): S[f'rifle{i+1}']=lambda t=t,r=r:mix(L('svdd',0,1.7,r,hp=34,fout=1.0,snap=False),L('lynxn',t,.5,1.3,db=-6,hp=45,fout=.35),drive=2.0)
+for i,t in enumerate([.34,10.34,20.34]): S[f'riflefar{i+1}']=lambda t=t:mix(L('svdfar',t+.03,3.2,hp=75,fin=.01,fout=1.7,snap=False),peak=-3)
+for i,t in enumerate([.26,2.16,4.20]): S[f'boltup{i+1}']=lambda t=t:mix(L('lever2',0,.08,1.3,db=-6,hp=500,fout=.05),L('pump',t,.24,1.25,hp=200,at=.07,fout=.1),drive=1.3,mono=True)
+for i,t in enumerate([.83,2.55,4.67]): S[f'boltdn{i+1}']=lambda t=t:mix(L('pump',t,.24,1.25,hp=200,fout=.1),L('lever2',0,.08,1.15,db=-5,hp=400,at=.13,fout=.05),drive=1.3,mono=True)
 # ---------- the foam blaster stage ----------
 for i,(r,t) in enumerate([(1.5,.02),(1.62,2.40),(1.4,4.84),(1.55,7.25),(1.7,9.64)]): S[f'foam{i+1}']=lambda r=r,t=t:mix(L('pop',.03,.16,r,hp=110,fout=.07),L('air',t,.16,1.25,db=-5,hp=700,fout=.12),L('lever2',.08,.12,1.5,db=-7,hp=300,fout=.06),drive=1.6,mono=True)
 for i,(t,r) in enumerate([(2.61,1.7),(5.31,1.85),(7.82,1.6),(9.88,1.95)]): S[f'bonk{i+1}']=lambda t=t,r=r:mix(L('sewer',t,.3,r,hp=130,fout=.16),L('plas',.21,.25,1.2,db=-4,hp=300,fout=.15),L('hpop',.05,.15,1.1,db=-5,fout=.08),drive=1.6,mono=True)

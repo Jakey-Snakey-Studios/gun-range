@@ -18,7 +18,11 @@ export const cam = new THREE.PerspectiveCamera(33, innerWidth / innerHeight, 0.0
 export const PIC = createLook({ R, cam, plain: HANDHELD, mood: { display: true, tone: R.toneMapping, exposure: R.toneMappingExposure, bloom: [0, 0, 1], vignette: 0.1 } });
 
 const MAN = new THREE.LoadingManager(); let busy = false;
-MAN.onProgress = (u, a, b) => { $('lbar').firstChild.style.width = (100 * a / b).toFixed(0) + '%' }; MAN.onStart = () => { busy = true }; MAN.onLoad = () => { busy = false };
+/* the loading bar: files really loaded for this place out of the files it needs (the count from last time, until the real one passes it), up to 90%.
+   The last tenth is setting out the targets. It never runs backwards */
+const BAR = { a: 0, b: 0, a0: 0, b0: 0, w: 0, id: '', n: 40 };
+export const bar = { set(p) { BAR.w = Math.max(BAR.w, Math.min(100, p)); const l = $('lbar'); l.firstChild.style.width = BAR.w.toFixed(1) + '%'; l.setAttribute('aria-valuenow', Math.round(BAR.w)) }, start(id) { Object.assign(BAR, { a0: BAR.a, b0: BAR.b, w: 0, id, n: store.get('files.' + id, 40) }); bar.set(2) }, prep(t) { store.set('files.' + BAR.id, Math.max(1, BAR.b - BAR.b0)); bar.set(70); $('loadT').textContent = t } };
+MAN.onProgress = (u, a, b) => { BAR.a = a; BAR.b = b; bar.set(68 * (a - BAR.a0) / Math.max(b - BAR.b0, BAR.n)) }; MAN.onStart = () => { busy = true }; MAN.onLoad = () => { busy = false };
 export const loaded = () => new Promise(r => { const f = () => busy ? setTimeout(f, 60) : r(); setTimeout(f, 60) });
 const GL = fitModels(new GLTFLoader(MAN)), TL = new THREE.TextureLoader(MAN); GL.setMeshoptDecoder(MeshoptDecoder);
 export const glb = p => GL.loadAsync(p).catch(e => { console.warn('skip', p, e); return null });

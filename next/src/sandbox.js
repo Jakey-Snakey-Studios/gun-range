@@ -31,14 +31,14 @@ export function SANDBOX(K) {
     /* every layout makes its own timbers and sheets: hand them back when it goes */
     const e = r.end.bind(r); r.end = () => { e(); r.g.traverse(o => { if (o.geometry && o.geometry.type === "BoxGeometry" && !o.geometry.userData.keep) o.geometry.dispose() }) }; return r };
   const open = (id, name, venue, gun, how, tip, o, build) => ({ id, name, set: o.set || 'real', free: true, venue, gun, match: o.match, how, tip, levels: SIZES.map(n => ({ n, sub: `${n} Targets`, goals: [], fov: o.fov, look: o.look, build: V => build(V, n) })) });
-  const flat = (type, id, name, venue, how, tip, o = {}) => open(id, name, venue, 'pistol', how, tip, { ...VIEW[type], ...o }, (V, n) => lay(V, type, n));
+  const flat = (type, id, name, venue, how, tip, o = {}) => open(id, name, venue, o.gun || 'pistol', how, tip, { ...VIEW[type], ...o }, (V, n) => lay(V, type, n));
   const foam = (id, name, shows, how) => open('sb-' + id, name, id, 'foam', how, how, { set: 'theme', fov: 46, look: [0, 2.35, -10] }, (V, n) => { const r = arcade(new Run(V), { free: n, seed: SB.seed, time: Infinity, max: 40, show: [9, 9], gap: [0, 0.4], shows, every: 9, pow: 16, goals: [1] }); return r });
   /* names are working titles: Jacob picks */
   return [
     flat('plink', 'sb-plink', 'Plinking Range', 'bay', 'Cans And Bottles', 'Cans And Bottles On Shelves, Drums And Ropes'),
     flat('steel', 'sb-steel', 'Steel Range', 'bay', 'Plates, Gongs And Poppers', 'Plates, Poppers And Gongs, Sometimes A Dueling Tree Or A Texas Star'),
     flat('paper', 'sb-paper', 'Paper Boards', 'bay', 'Fresh Paper, 5 To 21 Metres', 'Bullseyes And Silhouettes At 5 To 21 Metres. Reset For Fresh Paper', { match: true }),
-    flat('long', 'sb-long', 'Long Range', 'hills', 'Steel Out To 94 Metres', 'Steel Animals And Gongs Up A Hillside, 34 To 94 Metres Out'),
+    flat('long', 'sb-long', 'Long Range', 'hills', 'Steel Out To 94 Metres', 'Scoped Rifle. Steel Animals And Gongs Up A Hillside, 34 To 94 Metres Out', { gun: 'rifle' }),
     flat('quarry', 'sb-quarry', 'Quarry Range', 'quarry', 'Water Cans And Gongs', 'Water Cans Burst. Red Cans Set Off Everything Near Them'),
     open('sb-clays', 'Clay Field', 'field', 'shotgun', 'Clays, Round After Round', 'Round After Round. More Targets, More In The Air At Once', { fov: 38, look: [0, 4.3, -16] }, (V, n) => clays(new Run(V), { free: n, seed: SB.seed, seq: [], sp: 1 })),
     foam('yard', 'Pumpkin Hill', ['bats', 'ghosts', 'arc', 'pumps'], 'Discs Among The Graves, With Bats, Ghosts And Pumpkins'),

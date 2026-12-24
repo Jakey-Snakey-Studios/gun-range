@@ -1,5 +1,15 @@
 # Gun Range Changelog
 
+## 0.6.1 The Scoped Rifle (24 Dec 2026, Test Page Only)
+- **The Long Range has its own gun:** a walnut bolt-action rifle with a scope, at true size, five rounds.
+- **The scope is always up.** A round picture, three times closer, follows the aim, so there is still only one trigger. The shot lands on the crosshair, and a near miss counts as a miss.
+- **The bolt works by itself** after every shot: handle up, back, case out, forward, down. A pull just before it closes fires as soon as it does.
+- **Rifle sounds** from recordings: a close 7.62 shot with a .50 under it, its own far tail for the echoes, bolt open and close, five rounds going in.
+- **Loading bar** counts the files that have really arrived and never runs backwards.
+- The rifle loads with the hillside, not at start-up.
+- **Dueling tree:** the rusty arms no longer cut through the face of the plates. The knock-down rack had the same fault at the foot of each plate.
+- **Single plates on a post** now stand on a hinge instead of floating just above it.
+
 ## 0.6.0 Sandbox Ranges (24 Dec 2026, Test Page Only)
 - **Two menus:** Gun Range and Fantasy Range, one tab each. Both show their sandboxes on top and their trials below, on one screen.
 - **Nine sandbox ranges** with no clock and no medals: Plinking Range, Steel Range, Paper Boards, Long Range, Quarry Range, Clay Field, and one in each fantasy place.

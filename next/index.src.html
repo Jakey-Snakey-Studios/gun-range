@@ -48,6 +48,8 @@ body:has(.screen.on) #hud{opacity:0}
 #rounds{display:flex;gap:calc(.35*var(--u));justify-content:flex-end}
 #rounds i{width:calc(.9*var(--u));height:calc(3*var(--u));clip-path:polygon(50% 0,80% 7%,100% 26%,100% 89%,88% 89%,88% 93%,100% 93%,100% 100%,0 100%,0 93%,12% 93%,12% 89%,0 89%,0 26%,20% 7%);background:linear-gradient(180deg,#b9763e 0 30%,transparent 30%),linear-gradient(90deg,#8a5a1c,#e9b85a 40%,#fff0c0 54%,#a26c20);transition:opacity .1s}
 #rounds i.spent{background:#14130f;opacity:.55}
+#rounds.rf i{height:calc(4.3*var(--u))}#rounds.rf i:nth-child(n+6){display:none}
+#xh.scp .r,#xh.scp .s{display:none}
 #ammo p{font-weight:700;font-size:calc(1.2*var(--u));margin-top:calc(.5*var(--u));color:#fff}
 #prompt{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%);font-family:var(--fh);font-size:clamp(36px,calc(5.4*var(--u)),190px);line-height:1;color:#fff;opacity:0;transition:opacity .12s;white-space:nowrap}
 #prompt.on{opacity:1}#prompt.or{color:#ff8a3a}
@@ -93,7 +95,7 @@ body:has(.screen.on) #hud{opacity:0}
 #load{position:fixed;inset:0;z-index:80;background:#14130f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(1.6*var(--u));transition:opacity .5s}
 #load.gone{opacity:0;pointer-events:none}
 #load .logo{font-size:calc(6*var(--u));color:var(--paint)}#load .logo em{color:var(--or)}
-#loadT{font:700 calc(1.7*var(--u))/1 var(--fb,inherit);color:#b9b2a2;min-height:1em}#lbar{width:calc(22*var(--u));height:6px;background:rgba(236,230,218,.16)}#lbar i{display:block;height:100%;width:0;background:var(--or);transition:width .2s}
+#loadT{font:700 calc(1.7*var(--u))/1 var(--fb,inherit);color:#b9b2a2;min-height:1em}#lbar{width:calc(34*var(--u));height:calc(.7*var(--u));background:rgba(236,230,218,.16)}#lbar i{display:block;height:100%;width:0;background:var(--or);transition:width .2s}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:15}
 #tReload,#tPause{display:none;position:absolute;pointer-events:auto;font-family:var(--fh);border:0;cursor:pointer;color:#1a0d04}
 html.touch #tReload,html.touch #tPause{display:block}html.touch #ammo p{display:none}
@@ -202,6 +204,7 @@ html.touch #sbx{right:calc(12*var(--u));flex-wrap:wrap}
 <div id="cred" class="screen sheet"><div class="sign"><h2>Credits</h2><div class="chg scroll">
   <h4>Hands And Pistol</h4><div>"Pistol Animations (BLENDER)" by martinezequielgorno, from Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted for the game</div>
   <h4>Match Pistol</h4><div>"HK P9s with Sport version" by lightningocelot, from Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted for the game</div>
+  <h4>Scoped Rifle</h4><div>"Winchester Model 70" by martlab, from Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted for the game</div>
   <h4>Shotgun</h4><div>"Italian Hunting Shotgun" by IcaroArrigoni, from Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted for the game</div>
   <h4>Pine Trees</h4><div>"Pine trees pack (lowpoly, game ready, LODs)" by LOLIPOP, from Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted for the game</div>
   <h4>Foam Blaster</h4><div>This work is based on "Nerf Gun - Free Download!" by TonyGalindo3d, from Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, recoloured and split into moving parts</div>
@@ -213,11 +216,11 @@ html.touch #sbx{right:calc(12*var(--u));flex-wrap:wrap}
 </div><div class="row"><button class="btn" data-back data-first>Back</button></div></div></div>
 <script>window.JSS_MENU={playing:function(){return !document.querySelector('.screen.on')||!!document.querySelector('#select.on')},back:function(){return window.__sheet?__sheet():false}};window.JSS_PAD={playing:window.JSS_MENU.playing,back:window.JSS_MENU.back}</script><script src="jss-menu.js?v=__V__"></script>
 
-<div id="load"><div class="logo">Gun <em>Range</em></div><div id="loadT"></div><div id="lbar"><i></i></div></div>
+<div id="load"><div class="logo">Gun <em>Range</em></div><div id="loadT"></div><div id="lbar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
 <div id="border"></div>
 <div id="xh"><svg viewBox="-22 -22 44 44"><circle class="s" r="13"/><circle class="r" r="13"/><path class="s" d="M-21 0h7M14 0h7M0 -21v7M0 14v7"/><path class="r" d="M-21 0h7M14 0h7M0 -21v7M0 14v7"/><circle class="d" r="2.2"/></svg></div>
 
-<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/","./lib/jss-look.js":"./lib/jss-look.js?v=__V__","./lib/jss-fx.js":"./lib/jss-fx.js?v=__V__","./__D__src/lowmem.js":"./__D__src/lowmem.js?v=__V__","./__D__src/plan.js":"./__D__src/plan.js?v=__V__","./__D__src/sandbox.js":"./__D__src/sandbox.js?v=__V__","./__D__src/core.js":"./__D__src/core.js?v=__V__","./__D__src/audio.js":"./__D__src/audio.js?v=__V__","./__D__src/sfx-list.js":"./__D__src/sfx-list.js?v=__V__","./__D__src/fx.js":"./__D__src/fx.js?v=__V__","./__D__src/venues.js":"./__D__src/venues.js?v=__V__","./__D__src/places.js":"./__D__src/places.js?v=__V__","./__D__src/courses.js":"./__D__src/courses.js?v=__V__","./__D__src/tour.js":"./__D__src/tour.js?v=__V__","./__D__src/arena.js":"./__D__src/arena.js?v=__V__","./__D__src/arcade.js":"./__D__src/arcade.js?v=__V__","./__D__src/main.js":"./__D__src/main.js?v=__V__"}}</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/","./lib/jss-look.js":"./lib/jss-look.js?v=__V__","./lib/jss-fx.js":"./lib/jss-fx.js?v=__V__","./__D__src/lowmem.js":"./__D__src/lowmem.js?v=__V__","./__D__src/plan.js":"./__D__src/plan.js?v=__V__","./__D__src/sandbox.js":"./__D__src/sandbox.js?v=__V__","./__D__src/rifle.js":"./__D__src/rifle.js?v=__V__","./__D__src/core.js":"./__D__src/core.js?v=__V__","./__D__src/audio.js":"./__D__src/audio.js?v=__V__","./__D__src/sfx-list.js":"./__D__src/sfx-list.js?v=__V__","./__D__src/fx.js":"./__D__src/fx.js?v=__V__","./__D__src/venues.js":"./__D__src/venues.js?v=__V__","./__D__src/places.js":"./__D__src/places.js?v=__V__","./__D__src/courses.js":"./__D__src/courses.js?v=__V__","./__D__src/tour.js":"./__D__src/tour.js?v=__V__","./__D__src/arena.js":"./__D__src/arena.js?v=__V__","./__D__src/arcade.js":"./__D__src/arcade.js?v=__V__","./__D__src/main.js":"./__D__src/main.js?v=__V__"}}</script>
 <script src="jss-pad.js"></script>
 <script type="module" src="__D__src/main.js?v=__V__"></script>
 <script>window.JSS_CFG={slug:'gun-range',title:'#title.on',orient:'landscape',uiSfx:true,uiIn:'.screen'}</script>

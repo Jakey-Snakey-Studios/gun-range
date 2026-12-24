@@ -40,13 +40,14 @@ export function gunshot(gun) {
   if (gun === 'foam') { play('foam', { bus: AU.shots, vol: 0.42, pan: 0.1, send: 0.05 }); return }
   const inside = AU.venue === 'lane'; duck(0.12, inside ? 0.5 : 0.7);
   if (gun === 'shotgun') { play('sg', { bus: AU.shots, vol: 1, vary: 1 }); play('sgfar', { bus: AU.shots, vol: 0.7, delay: 0.03 }) }
+  else if (gun === 'rifle') { play('rifle', { bus: AU.shots, vol: 1 }); play('riflefar', { bus: AU.shots, vol: 0.75, delay: 0.035 }) }
   else if (inside) { play('indoor', { bus: AU.shots, vol: 0.9 }) }
   else { play('shot', { bus: AU.shots, vol: 0.9 }); play('shotfar', { bus: AU.shots, vol: 0.6 * (DRY[AU.venue] ?? 1), delay: 0.028 }) }
-  for (const [d, v, lp] of ECHO[AU.venue] || []) play(gun === 'shotgun' ? 'sgfar' : 'shotfar', { bus: AU.shots, vol: v, delay: d, lp, pan: rnd(-0.6, 0.6) });
+  for (const [d, v, lp] of ECHO[AU.venue] || []) play(gun === 'shotgun' ? 'sgfar' : gun === 'rifle' ? 'riflefar' : 'shotfar', { bus: AU.shots, vol: v * (gun === 'rifle' ? 1.35 : 1), delay: d, lp, pan: rnd(-0.6, 0.6) });
   /* the push in the chest under the crack, and the slide slamming back and shut */
-  play('thump', { bus: AU.shots, vol: gun === 'shotgun' ? 0.6 : 0.42 }); if (gun !== 'shotgun') play('slide', { vol: 0.26, delay: 0.034, pan: 0.08 });
+  play('thump', { bus: AU.shots, vol: gun === 'pistol' ? 0.42 : 0.6 }); if (gun === 'rifle') { play('boltup', { vol: 0.5, delay: 0.27, pan: 0.12, send: 0.05 }); play('boltdn', { vol: 0.55, delay: 0.55, pan: 0.1, send: 0.05 }) } else if (gun !== 'shotgun') play('slide', { vol: 0.26, delay: 0.034, pan: 0.08 });
   /* the empty case lands on the slab: one knock, then a smaller bounce */
-  const d = rnd(0.42, 0.58), r = gun === 'shotgun' ? 0.62 : 1; play('brass', { vol: 0.2, delay: d, pan: 0.45, rate: r, send: 0.1 }); if (Math.random() < 0.7) play('brass', { vol: 0.09, delay: d + rnd(0.11, 0.17), pan: 0.55, rate: r * 1.12 });
+  const d = rnd(0.42, 0.58) + (gun === 'rifle' ? 0.4 : 0), r = gun === 'shotgun' ? 0.62 : gun === 'rifle' ? 0.8 : 1; play('brass', { vol: 0.2, delay: d, pan: 0.45, rate: r, send: 0.1 }); if (Math.random() < 0.7) play('brass', { vol: 0.09, delay: d + rnd(0.11, 0.17), pan: 0.55, rate: r * 1.12 });
 }
 /* a sound out on the range: distance sets when it arrives, how dull it is and how much of the place comes back with it */
 export function at(f, p, cam, o = {}) {
@@ -55,6 +56,7 @@ export function at(f, p, cam, o = {}) {
 }
 export function reloadSound(gun, T) {
   if (gun === 'shotgun') { for (let i = 0; i < 4; i++) play('shellin', { vol: 0.42, delay: 0.12 + i * (T - 0.45) / 4, pan: 0.15, send: 0.05 }); play('pump', { vol: 0.6, delay: T - 0.42, pan: 0.1, send: 0.08 }); return }
+  if (gun === 'rifle') { play('boltup', { vol: 0.5, delay: 0.1, pan: 0.12, send: 0.05 }); for (let i = 0; i < 5; i++) play('shellin', { vol: 0.4, delay: 0.42 + i * 0.32, pan: 0.12, rate: 1.12, send: 0.05 }); play('boltdn', { vol: 0.55, delay: 2.12, pan: 0.1, send: 0.05 }); return }
   play('magout', { vol: 0.5, delay: 0.1, pan: 0.15, send: 0.05 }); play('magin', { vol: 0.75, delay: T * 0.56, pan: 0.1, send: 0.06 }); play('rack', { vol: 0.62, delay: T * 0.8, pan: 0.12, send: 0.06 });
 }
 /* the place itself: birds and wind outside, air handling inside, and other shooters on the far lanes */

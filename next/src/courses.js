@@ -51,7 +51,7 @@ function hinged(run, x, y, z, mesh, up, o = {}) {
 function rack(run, n, z, y = 0.92, r = 0.2, gap = 0.52, x0 = 0) {
   const w = n * gap + 0.38, ru = rust(); run.box(w, 0.06, 0.06, ru, x0, y, z, 'steel'); run.box(w, 0.05, 0.05, ru, x0, y - 0.62, z + 0.02, 'steel'); for (const s of [-1, 1]) { run.box(0.06, y, 0.06, ru, x0 + s * (w / 2 - 0.03), y / 2, z, 'steel'); run.box(0.06, 0.05, 0.9, ru, x0 + s * (w / 2 - 0.03), 0.03, z, 'steel'); const d = run.box(0.04, 0.95, 0.04, ru, x0 + s * (w / 2 - 0.03), y * 0.45, z - 0.24, 'steel'); d.rotation.x = 0.5 }
   run.box(w - 0.1, 0.04, 0.04, ru, x0, y - 0.09, z - 0.27, 'steel'); for (const s of [-1, 1]) run.box(0.04, 0.04, 0.3, ru, x0 + s * (w / 2 - 0.15), y - 0.09, z - 0.13, null);
-  for (let i = 0; i < n; i++) { const x = x0 + (i - (n - 1) / 2) * gap, m = new THREE.Mesh(disc(r), white()); m.position.y = r + 0.09; const t = hinged(run, x, y + 0.03, z + 0.035, m, 0.24, { r, pitch: 0.95 + i * 0.035 }); const st = new THREE.Mesh(boxUV(0.05, 0.1, 0.012, ru), ru); st.position.y = 0.05; st.castShadow = true; t.pv.add(st) }
+  for (let i = 0; i < n; i++) { const x = x0 + (i - (n - 1) / 2) * gap, m = new THREE.Mesh(disc(r), white()); m.position.y = r + 0.09; const t = hinged(run, x, y + 0.03, z + 0.035, m, 0.24, { r, pitch: 0.95 + i * 0.035 }); const st = new THREE.Mesh(boxUV(0.05, 0.1, 0.008, ru), ru); st.position.y = 0.05; st.castShadow = true; t.pv.add(st) }
 }
 function gong(run, x0, x1, z, gx, r, H, sq) {
   const ru = rust(), wd = wood(); for (const x of [x0, x1]) { run.box(0.11, H + 0.06, 0.11, wd, x, (H + 0.06) / 2, z, 'wood'); const b = run.box(0.07, 1.1, 0.07, wd, x, 0.42, z - 0.36, 'wood'); b.rotation.x = 0.7 }
@@ -68,7 +68,7 @@ function popper(run, x, z) { const m = new THREE.Mesh(popGeo(), orange()); run.b
 /* dueling tree: six paddles, all starting on the left; each hit swings one round the back to the other side */
 function tree(run, x, z) {
   run.box(0.09, 2.35, 0.09, rust(), x, 1.17, z, 'steel'); run.box(1.1, 0.05, 0.09, rust(), x, 0.03, z, 'steel'); run.box(0.09, 0.05, 1.1, rust(), x, 0.03, z, 'steel');
-  for (let i = 0; i < 6; i++) { const y = 0.62 + i * 0.31, pv = new THREE.Group(); pv.position.set(x, y, z); run.add(pv); const m = new THREE.Mesh(disc(0.142), white()), b = new THREE.Mesh(disc(0.139, 0.006), orange()); m.position.x = -0.3; b.position.set(-0.3, 0, -0.011); b.castShadow = true; const arm = new THREE.Mesh(boxUV(0.2, 0.05, 0.012, rust()), rust()); arm.position.x = -0.1; arm.castShadow = true; pv.add(m, b, arm);
+  for (let i = 0; i < 6; i++) { const y = 0.62 + i * 0.31, pv = new THREE.Group(); pv.position.set(x, y, z); run.add(pv); const m = new THREE.Mesh(disc(0.142), white()), b = new THREE.Mesh(disc(0.139, 0.006), orange()); m.position.x = -0.3; b.position.set(-0.3, 0, -0.011); b.castShadow = true; const arm = new THREE.Mesh(boxUV(0.2, 0.05, 0.012, rust()), rust()); arm.position.set(-0.1, 0, -0.004); /* inside the plates, never level with a face */ arm.castShadow = true; pv.add(m, b, arm);
     const t = { a: 0, to: 0, w: 0, r: 0.142, down: false, pitch: 0.92 + i * 0.05 }; t.hit = h => { steelHit(t, h); t.to = t.to ? 0 : Math.PI; t.down = !!t.to; t.w = t.to ? 9 : -9; t.moving = true };
     t.step = dt => { if (!t.moving) return; t.a += t.w * dt; if (t.w > 0 ? t.a >= Math.PI : t.a <= 0) { t.a = t.to; t.moving = false; at('steel', pv.position, cam, { shot: false, vol: 0.4, rate: 1.25 }) } pv.rotation.y = t.a }; run.tgt(t, m); b.userData.tgt = t; run.hit.push(b) }
 }
