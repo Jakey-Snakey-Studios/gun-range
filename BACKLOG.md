@@ -6,7 +6,6 @@ PC first (RTX laptop, desktop browser, 1920x1080, light gun or mouse, aim for 10
 
 ## 1.0 Checklist (Locked Dec 20, 2026; anything new goes to 1.1)
 - [x] 0.1.4 phone and iPad memory fix: works on Jacob's phone, live. Still to check on a real iPad — Dec 22, 2026
-- [ ] Take the shared look 0.6.3 (Showcase `studio/jss-look.js`, f95b626) with the next update: marks survive `clone()`, no more streaky scuffs. Not yet run in this game; keep `JSS_SOFT` on photo textures.
 - [ ] Three ranges: Steel Plates, Plinking, Pop-Ups, with medals and a range-select screen. Built in 0.3.0 with three more (test page), waits on Jacob's sign-off
 - [ ] Calibration range: corner and centre targets for each gun, off-screen reload and button check, Sinden border toggle
 - [ ] Two players side by side (P1 and P2 lanes or a shared range, scored separately), using the shared cabinet layer
@@ -16,6 +15,7 @@ PC first (RTX laptop, desktop browser, 1920x1080, light gun or mouse, aim for 10
 - [ ] Jacob's sign-off on the cabinet
 
 ## Now
+- [ ] Take the shared look 0.6.3 (Showcase `studio/jss-look.js`, f95b626) with the next update: marks survive `clone()`, no more streaky scuffs. Not yet run in this game; keep `JSS_SOFT` on photo textures.
 - [x] 0.2.0 UI and menu design pass on the test page — Dec 23, 2026
 - [x] Jacob signed off 0.2.0 and it went live — Dec 23, 2026
 - [ ] Jacob's verdict on the 0.1.0 Steel Plates style frame.
