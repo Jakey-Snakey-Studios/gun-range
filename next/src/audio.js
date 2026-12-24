@@ -8,7 +8,7 @@ const lastOf = {};
 /* round robin without repeats: the same take never plays twice in a row */
 function take(f) { const l = FAM[f]; if (!l) return f; if (l.length === 1) return l[0]; let n; do n = l[Math.random() * l.length | 0]; while (n === lastOf[f]); lastOf[f] = n; return n }
 const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-const IRS = { lane: 'ir_in', arena: 'ir_in' }, IR = () => IRS[AU.venue] || 'ir_out', AMB = { bay: ['amb_field', 0.2], field: ['amb_field', 0.24], lane: ['amb_hall', 0.17], arena: ['amb_toy', 0.36], desert: ['amb_desert', 0.3], quarry: ['amb_quarry', 0.24], snow: ['amb_snow', 0.4], town: ['amb_quarry', 0.2], house: ['amb_quarry', 0.2], night: ['amb_night', 0.45] };
+const IRS = { lane: 'ir_in' }, IR = () => IRS[AU.venue] || 'ir_out', AMB = { bay: ['amb_field', 0.2], field: ['amb_field', 0.24], lane: ['amb_hall', 0.17], yard: ['amb_toy', 0.3], hangar: ['amb_toy', 0.36], lagoon: ['amb_toy', 0.36], desert: ['amb_desert', 0.3], quarry: ['amb_quarry', 0.24], snow: ['amb_snow', 0.4], town: ['amb_quarry', 0.2], house: ['amb_quarry', 0.2], night: ['amb_night', 0.45] };
 /* what comes back off the land after a shot: seconds, loudness, dullness. Rock walls answer twice, a street slaps, snow swallows it */
 const ECHO = { quarry: [[0.34, 0.36, 2600], [0.82, 0.22, 1500], [1.5, 0.12, 900]], desert: [[0.72, 0.17, 1200]], town: [[0.13, 0.26, 3400], [0.27, 0.13, 2200]], night: [[0.5, 0.15, 1200]] }, DRY = { snow: 0.42 };
 function node(gain, to) { const g = AU.ctx.createGain(); g.gain.value = gain; g.connect(to); return g }
@@ -66,7 +66,7 @@ let hum = null; export function setVenue(v) { AU.venue = v; ambience(); if (hum)
 export function humOn(on) { if (on && !hum) hum = play('amb_hum', { bus: AU.amb, vol: 0.12, loop: true, vary: 0 }); if (!on && hum) { hum.stop(); hum = null } }
 let far = 4, burst = 0; AU.onFar = null;
 export function stepFar(dt, quiet) {
-  if (quiet || AU.venue === 'arena' || !AU.ctx || AU.ctx.state !== 'running') return; if ((far -= dt) > 0) return;
+  if (quiet || 'yard hangar lagoon'.includes(AU.venue) || !AU.ctx || AU.ctx.state !== 'running') return; if ((far -= dt) > 0) return;
   const inside = AU.venue === 'lane', pan = rnd(-0.8, 0.8); if (burst <= 0) burst = 1 + (Math.random() * 4 | 0); burst--;
   play(inside ? 'booth' : 'lane', { bus: AU.amb, vol: inside ? rnd(0.16, 0.26) : rnd(0.1, 0.2), pan, rate: rnd(0.94, 1.06) }); if (AU.onFar) AU.onFar(pan);
   far = burst > 0 ? rnd(0.5, 1.6) : rnd(5, 13);

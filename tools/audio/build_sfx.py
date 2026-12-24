@@ -11,7 +11,7 @@ SRC=dict(de='*/*Desert Eagle*/*4m Left*',defar='*/*Desert Eagle*/*65m*',mag='*/*
  bimp='*/Freesound CC0/bullet-impacts*',tiles='*/*Game Night*/*Tiles*',bar='*/*Stone Impact/*steel_bar*',lever='*/*Lever Switch/*switch_014*',lever2='*/*Lever Switch/*small_003*',air='*/*Steampunk Gad*/AIR*',whoosh='*/*Distinct Whooshes/*Airy*',
  gears='*/*Steampunk Gad*/MECHGear*',creak='*/*Squeaky*/DOORGate_W*',road='*/*UK Motorway/*Night07*',noon='*/*Forest Amb*/*Spring Noon Deciduous*',ric22='*/Freesound CC0/22-ric*',
  pop='*/*Kawaii*/*Syringe*',hpop='*/*Kawaii*/*Hand Pop*',comic='*/*90s*/Comedic*',power='*/*90s*/Short*',sewer='*/*Plastic Tex*/*Sewer*',plas='*/*Qantum*/*Plastic*',bag='*/*Plastic Tex*/*Bag*',coins='*/Freesound CC0/drop-coins*',goofy='*/*Bolt*/*Goofy*',
- hatch='*/*Dinosaurs Vol. 1/*Hatch*',raptor='*/*Dinosaurs Vol. 1/*Raptor*',trex='*/*Dinosaurs Vol. 1/*T Rex*',alarm='*/*Retrof*/*alarm*',ding='*/*User Inter*/*Confirm*',sel='*/*User Inter*/*Select*',boom='*/*/EXPLReal*',mine='*/*Warfare 2*/Tank Mine*',watr='*/*/WATRMisc*',st1='*/*Stone Impact/*stone_impact_015*',st2='*/*Stone Impact/*stone_impact_041*',arc='*/*High Volt*/*surge_discharge*002_01*',hum='*/*High Volt*/*hum_low_003*',owls='*/*Forest Amb*/*Tawny*',conif='*/*Forest Amb*/*Coal Tit*',bells='*/*Christmas*/*Bells*',hbeep='*/*Futuristic User*/*beep_038*',mus='Music/Pixabay/331music*')
+ hatch='*/*Dinosaurs Vol. 1/*Hatch*',raptor='*/*Dinosaurs Vol. 1/*Raptor*',trex='*/*Dinosaurs Vol. 1/*T Rex*',alarm='*/*Retrof*/*alarm*',ding='*/*User Inter*/*Confirm*',sel='*/*User Inter*/*Select*',boom='*/*/EXPLReal*',airy='*/*Distinct Whoosh*/*Airy*Gust 11*',mine='*/*Warfare 2*/Tank Mine*',watr='*/*/WATRMisc*',st1='*/*Stone Impact/*stone_impact_015*',st2='*/*Stone Impact/*stone_impact_041*',arc='*/*High Volt*/*surge_discharge*002_01*',hum='*/*High Volt*/*hum_low_003*',owls='*/*Forest Amb*/*Tawny*',conif='*/*Forest Amb*/*Coal Tit*',bells='*/*Christmas*/*Bells*',hbeep='*/*Futuristic User*/*beep_038*',mus='Music/Pixabay/331music*')
 @functools.lru_cache(None)
 def src(k):
     f=glob.glob(A+SRC[k]); assert f,k
@@ -105,6 +105,9 @@ S['boom2']=lambda:mix(L('boom',0,2.3,1.14,hp=28,fout=.9),L('mine',.78,6,1.08,db=
 for i,r in enumerate([1.3,1.5]): S[f'splash{i+1}']=lambda r=r:mix(L('watr',.08,.8,r,hp=160,fout=.4),L('sewer',2.61,.2,1.5,db=-4,hp=130,fout=.12),L('card',.02,.15,.8,db=-5,lp=1500),mono=True)
 S['cut1']=lambda:mix(L('lever',.25,.5,.8,hp=60,fout=.3),L('arc',.03,1.3,.9,db=-7,hp=300,at=.04,fout=.9),drive=1.3)
 S['relight1']=lambda:mix(L('lever',.5,.5,.9,hp=60,fout=.3),L('arc',.03,.5,1.2,db=-10,hp=300,at=.04,fout=.3),drive=1.3)
+for i,r in enumerate([1.25,1.1,1.4]): S[f'squash{i+1}']=lambda r=r:mix(L('sewer',2.61,.25,r*1.05,db=-1,hp=90,fout=.15),L('watr',.1,.4,r*.8,db=-5,hp=140,fout=.25),L('card',.02,.18,r*.62,db=-1,lp=2600),mono=True)
+for i,r in enumerate([1.0,1.2]): S[f'whoosh{i+1}']=lambda r=r:mix(L('airy',.42,1.0,r,hp=140,fout=.5),mono=True)
+S['thunder1']=lambda:mix(L('mine',.78,6,.52,db=0,hp=28,lp=1100,at=.12,fout=3.5),L('boom',.05,2.2,.5,db=-8,hp=28,lp=500,at=.2,fout=1.2),drive=1.4)
 S['bell1']=lambda:mix(L('bell',.0,2.6,1.0,hp=200,fout=1.6),mono=True)
 S['amb_desert']=lambda:loop('conif',30,40,3,hp=40,lp=420)
 S['amb_quarry']=lambda:loop('noon',62,40,3,hp=60,lp=900)

@@ -108,7 +108,7 @@ html.touch #tReload,html.touch #tPause{display:block}html.touch #ammo p{display:
 html.touch #hud.foam #tReload{display:none}
 .foamPop{animation-duration:.7s;font-size:calc(3*var(--u))}.foamPop.m2{color:#8dffef}.foamPop.m3{color:#ffe14a}.foamPop.m4{color:#ffa53a}.foamPop.m5{color:#ff7ac0;font-size:calc(3.8*var(--u))}
 .tabs{display:flex;gap:calc(.7*var(--u));margin:0 auto 0 calc(2.4*var(--u))}.tab.on{background:var(--or);color:#1a0d04}
-#select.theme #cards{grid-template-columns:1fr}#select.theme .card{display:grid;grid-template-columns:1.5fr 1fr;grid-template-rows:auto auto 1fr;gap:0 calc(2.4*var(--u))}#select.theme .card .ph{grid-row:1/4;aspect-ratio:1.9}#select.theme .card h3{font-size:calc(3.6*var(--u));margin-top:calc(.4*var(--u))}#select.theme .card p{font-size:calc(1.5*var(--u))}#select.theme .lv{grid-template-columns:1fr;align-self:end}
+#select.theme .card .ph{aspect-ratio:1.45}#select.theme .card h3{font-size:calc(2.9*var(--u))}
 #rounds.sg i{background:linear-gradient(180deg,#b3201a 0 72%,transparent 72%),linear-gradient(90deg,#8a5a1c,#e9b85a 40%,#fff0c0 54%,#a26c20);clip-path:inset(0 round 2px)}#rounds.sg i.spent{background:#14130f}
 .big b#rTime small{display:block;font-size:calc(1.6*var(--u));color:#4a4639;margin-top:calc(.7*var(--u))}
 #res{justify-content:flex-start;padding-left:max(5vw,env(safe-area-inset-left));background:linear-gradient(90deg,rgba(14,13,10,.5),rgba(14,13,10,0) 60%)}#res .sign{width:calc(48*var(--u))}#res .row{flex-wrap:nowrap}#res .row .btn{padding:0 calc(1.35*var(--u))}#res .row .btn.go{padding:0 calc(2*var(--u))}
@@ -136,7 +136,7 @@ html.touch #hud.foam #tReload{display:none}
 <div id="title" class="screen"><div class="sign">
   <h1 class="logo">Gun<br> <em>Range</em></h1>
   <div class="tagline">Beat The Shot Timer</div>
-  <div class="lane"><h3>Thirteen Stages, Forty Levels</h3><p>The Home Range, Six More To Visit And A Foam Blaster Arena</p></div>
+  <div class="lane"><h3>Fifteen Stages, Forty-Five Levels</h3><p>The Home Range, Six More To Visit And Three Foam Blaster Worlds</p></div>
   <div class="row"><button class="btn go" id="bPlay" data-first>Start</button></div>
   <div class="row nav"><button class="btn" id="bHow">How To Play</button><button class="btn" id="bSet">Settings</button><button class="btn" id="bChg">What's New</button><button class="btn" id="bCred">Credits</button></div>
   <p class="soon" id="tally"></p>
@@ -185,7 +185,7 @@ html.touch #hud.foam #tReload{display:none}
   <h4>Shotgun</h4><div>"FPS Character Animation Pack Saps-12" by DuqueCD7, from Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted for the game</div>
   <h4>Pine Trees</h4><div>"Pine trees pack (lowpoly, game ready, LODs)" by LOLIPOP, from Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, adapted for the game</div>
   <h4>Foam Blaster</h4><div>This work is based on "Nerf Gun - Free Download!" by TonyGalindo3d, from Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, recoloured and split into moving parts</div>
-  <h4>Foam Arena</h4><div>Monsters by Quaternius, targets, barrels and coins by KayKit, trucks by Kenney, CC0. Music: "High Energy Rock" by 331music, Pixabay</div>
+  <h4>Foam Stages</h4><div>From Sketchfab, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, resized and lit for the game: "Halloween graveyard pack" by rudolfs, "Grave Stone Collection" by Kigha, "Old tree" by evolveduk, "Angler's house" by SAIKIRAN PANDHINA, "Fishing Boat" by Rafael Rodrigues, "Cartoon Crab (Animated)" by Jungle Jim, "The Kraken" by Fabian van Dorst. Hangar, drones, bats and bees by Quaternius; street lamp, pier, buoy, fern and kegs from Poly Haven, CC0. Music: "High Energy Rock" by 331music, Pixabay</div>
   <h4>Sky, Props And Surfaces</h4><div>Poly Haven, ambientCG and Kenney, CC0. Town buildings and props made with Meshy AI</div>
   <h4>Sound</h4><div>Sonniss GDC Game Audio Bundles: Pole Position, Dramatic Cat, Justsoundeffects, Mechanical Wave, BluezoneCorp, Sonic Bat, UberDuo, 344 Audio, InMotionAudio, Jake Fielding, Rescopic Sound, Rogue Waves, Doex Studio, CB Sounddesign and Bolt</div>
   <h4>Typefaces</h4><div>Saira Stencil One and Barlow Semi Condensed, SIL Open Font License</div>
@@ -197,7 +197,7 @@ html.touch #hud.foam #tReload{display:none}
 <div id="border"></div>
 <div id="xh"><svg viewBox="-22 -22 44 44"><circle class="s" r="13"/><circle class="r" r="13"/><path class="s" d="M-21 0h7M14 0h7M0 -21v7M0 14v7"/><path class="r" d="M-21 0h7M14 0h7M0 -21v7M0 14v7"/><circle class="d" r="2.2"/></svg></div>
 
-<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/","./lib/jss-look.js":"./lib/jss-look.js?v=__V__","./__D__src/lowmem.js":"./__D__src/lowmem.js?v=__V__","./__D__src/core.js":"./__D__src/core.js?v=__V__","./__D__src/audio.js":"./__D__src/audio.js?v=__V__","./__D__src/sfx-list.js":"./__D__src/sfx-list.js?v=__V__","./__D__src/fx.js":"./__D__src/fx.js?v=__V__","./__D__src/venues.js":"./__D__src/venues.js?v=__V__","./__D__src/places.js":"./__D__src/places.js?v=__V__","./__D__src/courses.js":"./__D__src/courses.js?v=__V__","./__D__src/tour.js":"./__D__src/tour.js?v=__V__","./__D__src/arena.js":"./__D__src/arena.js?v=__V__","./__D__src/main.js":"./__D__src/main.js?v=__V__"}}</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/","./lib/jss-look.js":"./lib/jss-look.js?v=__V__","./__D__src/lowmem.js":"./__D__src/lowmem.js?v=__V__","./__D__src/core.js":"./__D__src/core.js?v=__V__","./__D__src/audio.js":"./__D__src/audio.js?v=__V__","./__D__src/sfx-list.js":"./__D__src/sfx-list.js?v=__V__","./__D__src/fx.js":"./__D__src/fx.js?v=__V__","./__D__src/venues.js":"./__D__src/venues.js?v=__V__","./__D__src/places.js":"./__D__src/places.js?v=__V__","./__D__src/courses.js":"./__D__src/courses.js?v=__V__","./__D__src/tour.js":"./__D__src/tour.js?v=__V__","./__D__src/arena.js":"./__D__src/arena.js?v=__V__","./__D__src/arcade.js":"./__D__src/arcade.js?v=__V__","./__D__src/main.js":"./__D__src/main.js?v=__V__"}}</script>
 <script src="jss-pad.js"></script>
 <script type="module" src="__D__src/main.js?v=__V__"></script>
 <script>window.JSS_CFG={slug:'gun-range',title:'#title.on',orient:'landscape',uiSfx:true,uiIn:'.screen'}</script>
