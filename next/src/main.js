@@ -1,5 +1,5 @@
 // Gun Range: a light-gun range game. This file: input, guns in hand, the round flow, HUD, menus and the bot.
-import { THREE, HANDHELD, $, Q, rnd, clamp, lerp, pick, store, R, cam, glb, img, loaded, fxInit, fxTo, FX, stepFX, stepGunFX, clearFX, gunScene, warmFX, muzzle, wisp, faceN, hitSteel, hitGround, hitWood, hitStone, puff, chips } from './core.js';
+import { THREE, HANDHELD, $, Q, rnd, clamp, lerp, pick, store, R, PIC, cam, glb, img, loaded, fxInit, fxTo, FX, stepFX, stepGunFX, clearFX, gunScene, warmFX, muzzle, wisp, faceN, hitSteel, hitGround, hitWood, hitStone, puff, chips } from './core.js';
 import { loadProps, buildBay, buildLane, buildField } from './venues.js';
 import { buildHouse, buildDesert, buildQuarry, buildSnow, buildTown, buildNight } from './places.js';
 import { loadToys, buildArena, toyGuns } from './arena.js';
@@ -23,13 +23,15 @@ const SHOWCASE = /showcase/.test(location.hash), BOT = SHOWCASE || Q.has('bot');
 if (SHOWCASE) document.documentElement.classList.add('sc-wait');
 const post = cap => { if (SHOWCASE) try { parent.postMessage({ jssCap: cap }, '*') } catch (e) {} };
 const PXK = () => innerHeight / 1080;
-function fit() { R.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); if (VM.cam) { VM.cam.aspect = cam.aspect; VM.cam.updateProjectionMatrix() } }
+function fit() { R.setSize(innerWidth, innerHeight); PIC.fit(); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); if (VM.cam) { VM.cam.aspect = cam.aspect; VM.cam.updateProjectionMatrix() } }
 addEventListener('resize', fit);
 audioInit(store.get('vol', 1));
 
 // ---------- places ----------
 const VEN = {}; let W = null; const tone = V => { R.toneMapping = V.tone || THREE.AgXToneMapping; R.toneMappingExposure = V.exp || 1.15 };
-const BUILD = { bay: () => buildBay(), house: buildHouse, lane: buildLane, field: buildField, arena: async () => { await loadToys(); buildToys(); return buildArena() }, desert: buildDesert, quarry: buildQuarry, snow: buildSnow, town: buildTown, night: buildNight };
+/* toys are meant to look like clean shiny plastic; range steel, timber and the real guns take the studio wear */
+const mats = (o, f) => { if (o.material) for (const m of [].concat(o.material)) if (m.isMeshStandardMaterial) f(m) }, clean = o => mats(o, m => { if (!m.userData.tex) m.defines = { ...m.defines, JSS_RAW: '' } });
+const BUILD = { bay: () => buildBay(), house: buildHouse, lane: buildLane, field: buildField, arena: async () => { await loadToys(); buildToys(); const V = await buildArena(); V.S.traverse(o => clean(o)); return V }, desert: buildDesert, quarry: buildQuarry, snow: buildSnow, town: buildTown, night: buildNight };
 /* how each place lights the gun in your hands: key colour, key strength, sky strength, how bright the day is beside the muzzle flash, and how far the flash reaches */
 const LOOK = { lane: [0xf4f2ea, 1.7, 0.75, 0.3, 170, 20], arena: [0xfff0d8, 2.6, 1.35, 1, 0, 9], desert: [0xffedcc, 3, 1.5, 1, 22, 12], quarry: [0xfff2e2, 2.6, 1.5, 1, 22, 12], snow: [0xfff0dc, 2.6, 1.8, 0.95, 26, 12], town: [0xffe2b4, 2.7, 1.2, 0.8, 34, 14], night: [0xbfd0ff, 0.5, 0.2, 0, 3600, 80], bay: [0xfff0d8, 2.6, 1.35, 1, 26, 12] }, look = () => LOOK[W && W.id] || LOOK.bay;
 function go(id) { if (W === VEN[id]) return; if (W && W.sun && W.sun.shadow.map) { W.sun.shadow.map.dispose(); W.sun.shadow.map = null } W = VEN[id]; fxTo(W); setVenue(id); tone(W); if (VM.on) { const l = look(); VM.key.color.set(l[0]); VM.key.intensity = l[1]; VM.sky.intensity = l[2] } }
@@ -41,7 +43,7 @@ function buildVM(g) {
   V.S.add(V.sky = new THREE.HemisphereLight(0xe4ecff, 0x6b5a45, 1.35)); const k = V.key = new THREE.DirectionalLight(0xfff0d8, 2.6); k.position.set(-1.4, 1.4, 1.2); V.S.add(k);
   V.hold = new THREE.Group(); V.S.add(V.hold); const m = g.scene; m.rotation.y = Math.PI; m.position.set(0, -0.13, -0.1); V.hold.add(m);
   R.localClippingEnabled = true; const near = [new THREE.Plane(new THREE.Vector3(0, 0, -1), -0.16)];
-  m.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = o.receiveShadow = false; if (o.material.name === 'arms') { o.material.clippingPlanes = near; o.material.needsUpdate = true } } });
+  m.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.castShadow = o.receiveShadow = false; if (o.material.name !== 'arms') mats(o, k => { k.defines = { ...k.defines, JSS_WEAR: '0.07' } }); if (o.material.name === 'arms') { o.material.clippingPlanes = near; o.material.needsUpdate = true } } });
   V.mx = new THREE.AnimationMixer(m); const clip = n => g.animations.find(a => a.name.endsWith(n));
   for (const [k2, n] of [['idle', 'Idle'], ['fire', 'Fire'], ['reload', 'Reload_easy']]) { const c = clip(n); if (!c) continue; const a = V.mx.clipAction(c); if (k2 !== 'idle') { a.setLoop(THREE.LoopOnce); a.clampWhenFinished = true } V.act[k2] = a }
   if (V.act.idle) V.act.idle.play(); V.mx.addEventListener('finished', e => { if (e.action !== V.act.idle && V.act.idle) { V.act.idle.reset().play(); V.act.idle.crossFadeFrom(e.action, 0.12, false) } });
@@ -79,10 +81,10 @@ function vmReload(t) { const V = VM; if (!V.on || !V.act.reload || G.gun === 'sh
 
 
 /* the shotgun for the clays: measured, turned so the long axis points downrange, held low on the right */
-function buildShotgun(g) { const V = VM, m = g.scene, h = V.sgHold = new THREE.Group(), i = new THREE.Group(); m.updateMatrixWorld(true); i.add(m); i.rotation.y = SGROT; i.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(i), s = b.getSize(new THREE.Vector3()), k = 0.92 / s.z; i.scale.setScalar(k); i.updateMatrixWorld(true); b.setFromObject(i); const c = b.getCenter(new THREE.Vector3()); i.position.set(-c.x, -b.max.y, -b.max.z); h.add(i); m.traverse(o => { if (o.isMesh) o.frustumCulled = false });
+function buildShotgun(g) { const V = VM, m = g.scene, h = V.sgHold = new THREE.Group(), i = new THREE.Group(); m.traverse(o => mats(o, k => { if (k.name !== 'arms') k.defines = { ...k.defines, JSS_WEAR: '0.07' } })); m.updateMatrixWorld(true); i.add(m); i.rotation.y = SGROT; i.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(i), s = b.getSize(new THREE.Vector3()), k = 0.92 / s.z; i.scale.setScalar(k); i.updateMatrixWorld(true); b.setFromObject(i); const c = b.getCenter(new THREE.Vector3()); i.position.set(-c.x, -b.max.y, -b.max.z); h.add(i); m.traverse(o => { if (o.isMesh) o.frustumCulled = false });
   h.visible = false; V.S.add(h); V.hullM = new THREE.MeshStandardMaterial({ color: 0xb3201a, roughness: 0.55 }) }
 /* the foam blaster: "Nerf Gun" by TonyGalindo3d (CC BY 4.0), one model in three colours. The drum turns a sixth and the slide jumps with every dart */
-function buildToys() { const V = VM, q = toyGuns(); if (!V.on || !q || V.foam) return; const o = q.scene; V.foam = new THREE.Group(); V.foam.add(o); o.scale.setScalar(0.92); o.traverse(m => { if (m.isMesh) { m.frustumCulled = false; V.foamM = m.material } }); V.drum = o.getObjectByName('drum'); V.slideO = o.getObjectByName('slide'); V.slide0 = V.slideO.position.z; V.foamM.envMapIntensity = 1; V.skins = { std: V.foamM.map, rapid: q.rapid, spread: q.spread }; V.foam.visible = false; V.S.add(V.foam) }
+function buildToys() { const V = VM, q = toyGuns(); if (!V.on || !q || V.foam) return; const o = q.scene; V.foam = new THREE.Group(); V.foam.add(o); o.scale.setScalar(0.92); o.traverse(m => { clean(m); if (m.isMesh) { m.frustumCulled = false; V.foamM = m.material } }); V.drum = o.getObjectByName('drum'); V.slideO = o.getObjectByName('slide'); V.slide0 = V.slideO.position.z; V.foamM.envMapIntensity = 1; V.skins = { std: V.foamM.map, rapid: q.rapid, spread: q.spread }; V.foam.visible = false; V.S.add(V.foam) }
 const SGROT = Math.PI;
 
 // ---------- input: the cursor is the aim (mouse or light gun). Off screen or right click reloads ----------
@@ -235,7 +237,7 @@ function frame(now) {
   G.flash *= Math.exp(-dt * 38); FL.intensity = G.flash * look()[4] + (G.run && G.run.home ? 1.6 : 0); FL.distance = look()[5]; FL.color.set(G.run && G.run.home ? 0xf4f2ea : 0xffc27a);
   stepVM(dt); stepCam(dt); XH.style.transform = `translate(${AIM.x}px,${AIM.y}px)`; XH.classList.toggle('out', AIM.out); XH.style.display = OPT.xh || inMenu() ? '' : 'none';
   if (Q.has('nodraw')) { G.ms = performance.now() - t0; return }
-  if (W) { if (FL.parent !== W.S) W.S.add(FL); FL.position.set(0.2, W.eye.y - 0.1, W.eye.z - 1); R.render(W.S, cam) } drawVM(); G.ms = performance.now() - t0; if (Q.has('trace') && G.ms > 25) console.warn('slow', G.ms.toFixed(0), G.state, C().id, G.li + 1, 'shots', G.shots, 'programs', R.info.programs.length, 'tex', R.info.memory.textures);
+  if (W) { if (FL.parent !== W.S) W.S.add(FL); FL.position.set(0.2, W.eye.y - 0.1, W.eye.z - 1); PIC.render(W.S, drawVM) } G.ms = performance.now() - t0; if (Q.has('trace') && G.ms > 25) console.warn('slow', G.ms.toFixed(0), G.state, C().id, G.li + 1, 'shots', G.shots, 'programs', R.info.programs.length, 'tex', R.info.memory.textures);
 }
 
 // ---------- menus wiring ----------
@@ -266,8 +268,8 @@ async function boot() {
 }
 /* draw a place, all its targets and the gun used there once, small, so nothing is built mid-round */
 function warmVenue(id) { const V = VEN[id], keep = R.getPixelRatio(), was = W, g0 = G.gun, f0 = cam.fov; R.setSize(320, 180, false); fit0(); fxTo(V); tone(V); V.S.add(FL); W = V;
-  for (const c of COURSES) if (c.venue === id) for (const l of c.levels) { const r = l.build(V); r.shake = r.shout = () => {}; if (r.showAll) r.showAll(true); warmMarks(r); cam.position.copy(V.eye); cam.lookAt(...l.look); cam.fov = 60; cam.updateProjectionMatrix(); const f = []; r.g.traverse(o => { if (o.frustumCulled) { o.frustumCulled = false; f.push(o) } }); warmFX(); stepFX(0.02); R.render(V.S, cam); f.forEach(o => o.frustumCulled = true); r.end(); clearFX() }
-  if (VM.on) { const v = [VM.hold.visible, VM.sgHold && VM.sgHold.visible, VM.foam && VM.foam.visible]; for (const gun of id === 'arena' ? ['foam'] : ['pistol', 'shotgun']) { G.gun = gun; VM.hold.visible = gun === 'pistol'; if (VM.sgHold) VM.sgHold.visible = gun === 'shotgun'; if (VM.foam) VM.foam.visible = gun === 'foam'; vmFire(); stepGunFX(0.004); R.render(VM.S, VM.cam) } for (const x of VM.shells.splice(0)) VM.S.remove(x.o); clearFX(); for (const k in VM.sp) VM.sp[k][0] = VM.sp[k][1] = 0; VM.heat = VM.lit = 0; [VM.hold.visible] = v; if (VM.sgHold) VM.sgHold.visible = v[1]; if (VM.foam) VM.foam.visible = !!v[2] }
+  for (const c of COURSES) if (c.venue === id) for (const l of c.levels) { const r = l.build(V); r.shake = r.shout = () => {}; if (r.showAll) r.showAll(true); warmMarks(r); cam.position.copy(V.eye); cam.lookAt(...l.look); cam.fov = 60; cam.updateProjectionMatrix(); const f = []; r.g.traverse(o => { if (o.frustumCulled) { o.frustumCulled = false; f.push(o) } }); warmFX(); stepFX(0.02); PIC.render(V.S); f.forEach(o => o.frustumCulled = true); r.end(); clearFX() }
+  if (VM.on) { const v = [VM.hold.visible, VM.sgHold && VM.sgHold.visible, VM.foam && VM.foam.visible]; for (const gun of id === 'arena' ? ['foam'] : ['pistol', 'shotgun']) { G.gun = gun; VM.hold.visible = gun === 'pistol'; if (VM.sgHold) VM.sgHold.visible = gun === 'shotgun'; if (VM.foam) VM.foam.visible = gun === 'foam'; vmFire(); stepGunFX(0.004); PIC.render(V.S, () => { const ac = R.autoClear; R.autoClear = false; R.clearDepth(); R.render(VM.S, VM.cam); R.autoClear = ac }) } for (const x of VM.shells.splice(0)) VM.S.remove(x.o); clearFX(); for (const k in VM.sp) VM.sp[k][0] = VM.sp[k][1] = 0; VM.heat = VM.lit = 0; [VM.hold.visible] = v; if (VM.sgHold) VM.sgHold.visible = v[1]; if (VM.foam) VM.foam.visible = !!v[2] }
   G.gun = g0; W = was; V.warm = true; if (was) { fxTo(was); tone(was) } R.setPixelRatio(keep); cam.fov = f0; fit() }
 function fit0() { cam.aspect = 16 / 9; cam.updateProjectionMatrix() }
 /* self-update: phones keep the old page for a while; if the page on the server names a newer version, load it */

@@ -7,7 +7,7 @@ const T = {};   /* loaded toys */
 const MON = ['Alien', 'Cactus', 'Crab', 'Cyclops', 'Ghost', 'GreenDemon', 'Panda', 'Skull', 'Yeti'], FLY = ['Bat', 'Bee', 'Cthulhu'], BIG = 'YellowDragon';
 /* the three shelves: things pop up just behind each front board */
 const TIER = [{ z: -5.4, y: 0.82, w: 8.4, a: 0xd81868, b: 0xb00f58, x: [-2.2, -0.75, 0.75, 2.2] }, { z: -7.2, y: 1.78, w: 10.6, a: 0x0a86d8, b: 0x0769b4, x: [-3.3, -1.65, 0, 1.65, 3.3] }, { z: -9, y: 2.86, w: 12.8, a: 0xf09a08, b: 0xd97c04, x: [-4, -2, 0, 2, 4] }];
-const plastic = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.32, metalness: 0, envMapIntensity: 1, ...o });
+const plastic = (c, o = {}) => new THREE.MeshStandardMaterial({ defines: { STANDARD: '', JSS_RAW: '' }, color: c, roughness: 0.32, metalness: 0, envMapIntensity: 1, ...o });
 
 export async function loadToys() {
   const L = [...MON, ...FLY, BIG].map(n => ['m_' + n, n]).concat([['kit', 'kit'], ['blaster', 'blaster'], ...['green', 'purple', 'red', 'yellow'].map(c => ['truck_' + c, 'truck_' + c])]); T.sk = Object.fromEntries(['rapid', 'spread'].map(k => { const t = img('assets/toys/blaster_' + k + '.webp'); t.flipY = false; return [k, t] }));

@@ -1,4 +1,5 @@
 // Shared by every range: renderer, loading, materials, instancing, particles, loose bodies.
+import { createLook } from '../../lib/jss-look.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
@@ -9,10 +10,12 @@ export const $ = id => document.getElementById(id), Q = new URLSearchParams(loca
 export const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, pick = a => a[Math.random() * a.length | 0];
 export const store = { get: (k, d) => { try { const v = localStorage.getItem('gr.' + k); return v == null ? d : JSON.parse(v) } catch (e) { return d } }, set: (k, v) => { try { localStorage.setItem('gr.' + k, JSON.stringify(v)) } catch (e) {} } };
 
-export const R = new THREE.WebGLRenderer({ canvas: $('c'), antialias: true, powerPreference: 'high-performance' });
+export const R = new THREE.WebGLRenderer({ canvas: $('c'), antialias: HANDHELD || Q.get('look') === '0', powerPreference: 'high-performance' });
 R.setPixelRatio(Math.min(devicePixelRatio, 1.5)); R.setSize(innerWidth, innerHeight);
 R.toneMapping = THREE.AgXToneMapping; R.toneMappingExposure = 1.15; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.localClippingEnabled = true;
 export const cam = new THREE.PerspectiveCamera(33, innerWidth / innerHeight, 0.05, 900);
+/* the shared studio look: keeps every range's own sky, tone and light, adds contact shadows, wear, sharpening and grain. Phones, tablets and ?look=0 draw as before */
+export const PIC = createLook({ R, cam, plain: HANDHELD, mood: { display: true, tone: R.toneMapping, exposure: R.toneMappingExposure, bloom: [0, 0, 1], vignette: 0.1 } });
 
 const MAN = new THREE.LoadingManager(); let busy = false;
 MAN.onProgress = (u, a, b) => { $('lbar').firstChild.style.width = (100 * a / b).toFixed(0) + '%' }; MAN.onStart = () => { busy = true }; MAN.onLoad = () => { busy = false };
@@ -23,11 +26,12 @@ export const hdr = p => new RGBELoader(MAN).loadAsync(p);
 const TEX = {};
 export function tx(n, rep = [1, 1], srgb) { const k = n + rep; let t = TEX[k]; if (!t) { const base = TEX['@' + n]; t = TEX[k] = TL.load('assets/tex/' + n + '.webp'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace } return t }
 const MATS = {};
-export function pbr(n, rep = [1, 1], o = {}) { const k = n + rep + JSON.stringify(o); if (MATS[k]) return MATS[k]; const m = MATS[k] = new THREE.MeshStandardMaterial({ map: tx(n + '_c', rep, true), normalMap: tx(n + '_n', rep), roughnessMap: tx(n + '_r', rep), roughness: o.rough ?? 1, metalness: o.metal ?? 0, color: o.col ?? 0xffffff, normalScale: new THREE.Vector2(o.ns ?? 1, o.ns ?? 1), envMapIntensity: o.env ?? 1, side: o.two ? THREE.DoubleSide : THREE.FrontSide }); m.userData = { tex: n, rep }; return m }
+export function pbr(n, rep = [1, 1], o = {}) { const k = n + rep + JSON.stringify(o); if (MATS[k]) return MATS[k]; const m = MATS[k] = new THREE.MeshStandardMaterial({ map: tx(n + '_c', rep, true), normalMap: tx(n + '_n', rep), roughnessMap: tx(n + '_r', rep), roughness: o.rough ?? 1, metalness: o.metal ?? 0, color: o.col ?? 0xffffff, normalScale: new THREE.Vector2(o.ns ?? 1, o.ns ?? 1), envMapIntensity: o.env ?? 1, side: o.two ? THREE.DoubleSide : THREE.FrontSide }); m.userData = { tex: n, rep }; if (!(o.metal > 0.2)) m.defines = { ...m.defines, JSS_SOFT: '' }; return m }
 export const img = p => { const t = TL.load(p); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t };
 /* two ground surfaces blended by a "mix" attribute (0 = dirt, 1 = grass), sampled at two sizes so the tiling doesn't show */
 export function blendMat(a, b, o = {}) {
   const m = new THREE.MeshStandardMaterial({ map: tx(a + '_c', [1, 1], true), normalMap: tx(a + '_n'), roughness: 1, color: o.col ?? 0xffffff, normalScale: new THREE.Vector2(o.ns ?? 1.1, o.ns ?? 1.1), envMapIntensity: o.env ?? 0.9 });
+  m.defines = { ...m.defines, JSS_SOFT: '' }; /* soil: no chips of bare metal */
   const mb = tx(b + '_c', [1, 1], true), nb = tx(b + '_n');
   m.onBeforeCompile = s => { s.uniforms.mapB = { value: mb }; s.uniforms.nrmB = { value: nb }; s.uniforms.tintB = { value: new THREE.Color(o.colB ?? 0xffffff) };
     s.vertexShader = 'attribute float mix2; varying float vMix;\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vMix = mix2;');
