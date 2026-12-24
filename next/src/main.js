@@ -127,7 +127,7 @@ setBorder(OPT.border); setBw(OPT.bw); $('oXh').textContent = OPT.xh ? 'On' : 'Of
 const MAG = 8, RT = { pistol: 1.05, shotgun: 1.45 };
 const G = { state: 'title', paused: false, t: 0, shots: 0, hits: 0, mag: MAG, rel: 0, cd: 0, beepAt: 0, bot: false, camKick: 0, hitFlash: 0, set: 'real', ci: 0, li: 0, run: null, gun: 'pistol', flash: 0 };
 const C = () => COURSES[G.ci], L = () => C().levels[G.li], pts = c => !!c.points;
-const fmt = (c, v) => pts(c) ? String(Math.round(v)) : v.toFixed(2), better = (c, a, b) => pts(c) ? a > b : a < b;
+const fmt = (c, v) => pts(c) ? Math.round(v).toLocaleString('en-CA') : v.toFixed(2), better = (c, a, b) => pts(c) ? a > b : a < b;
 const key = (c, l) => `best.${c.id}.${l}`, bestOf = (c, l) => store.get(key(c, l), c.id === 'plates' && l === 0 ? store.get('best.plates', null) : null);
 const medalOf = (c, l, v) => { const g = c.levels[l].goals, ok = q => pts(c) ? v >= q : v <= q; return v == null ? '' : ok(g[0]) ? 'gold' : ok(g[1]) ? 'silver' : ok(g[2]) ? 'bronze' : 'none' };
 const MEDAL_NAME = { gold: 'Gold', silver: 'Silver', bronze: 'Bronze', none: 'No Medal' }, UNIT = c => c.id === 'clays' ? 'Clays' : pts(c) ? 'Points' : c.avg ? 'Second Average' : 'Seconds';
@@ -150,7 +150,7 @@ let foamK = ''; function hudFoam() { const m = G.run.mult(), t = G.run.powTxt(),
 /* a score at the target itself, so it reads where you hit */
 function sayAt(x, y, txt, m) { if ($('hud').querySelectorAll('.pop').length > 14) return; const d = document.createElement('div'); d.className = 'pop foamPop m' + m; d.textContent = txt; d.style.left = clamp(x, 0.05, 0.95) * innerWidth + 'px'; d.style.top = clamp(y, 0.12, 0.92) * innerHeight + 'px'; $('hud').appendChild(d); setTimeout(() => d.remove(), 700) }
 let pipKey = ''; function hudPips(force) { const l = G.run ? G.run.pips() : [], k = l.join(''); if (k === pipKey && !force) return; pipKey = k; const p = $('pips'); if (p.children.length !== l.length) p.innerHTML = l.map(() => '<i></i>').join(''); l.forEach((v, i) => p.children[i].classList.toggle('on', !!v)) }
-function hudVal() { const c = C(), r = G.run; $('tVal').textContent = pts(c) ? Math.round(r.value()) : (r.clock ? r.clock() : r.time).toFixed(2); const b = bestOf(c, G.li), x = r.clockTxt ? r.clockTxt() : ''; $('tBest').textContent = x || (b != null ? 'Best ' + fmt(c, b) : pts(c) ? 'Gold ' + L().goals[0] : 'Gold ' + L().goals[0].toFixed(2)) }
+function hudVal() { const c = C(), r = G.run; $('tVal').textContent = pts(c) ? Math.round(r.value()).toLocaleString('en-CA') : (r.clock ? r.clock() : r.time).toFixed(2); const b = bestOf(c, G.li), x = r.clockTxt ? r.clockTxt() : ''; $('tBest').textContent = x || (b != null ? 'Best ' + fmt(c, b) : pts(c) ? 'Gold ' + fmt(c, L().goals[0]) : 'Gold ' + L().goals[0].toFixed(2)) }
 
 function clearRun() { if (G.run) { G.run.end(); G.run = null } clearFX() }
 /* a place is built the first time you go there, behind the loading sign */
@@ -165,7 +165,7 @@ function showResults() { G.state = 'done';
   const c = C(), v = G.val, med = medalOf(c, G.li, v), best = bestOf(c, G.li), nb = best == null || better(c, v, best); if (nb && !G.bot) store.set(key(c, G.li), v); const g = L().goals;
   $('rTitle').textContent = `${c.name}, Level ${G.li + 1}`; $('rTime').innerHTML = fmt(c, v) + `<small>${G.run.max && pts(c) ? 'Of ' + G.run.max + ' ' : ''}${UNIT(c)}</small>`; const mb = $('rMedal'); mb.textContent = MEDAL_NAME[med]; mb.className = 'medalBadge m-' + med;
   $('rShots').textContent = G.shots; $('rHits').textContent = G.hits; $('rAcc').textContent = Math.min(100, Math.round(100 * G.hits / Math.max(1, G.shots))) + '%'; $('rBest').textContent = fmt(c, nb && !G.bot ? v : best ?? v); $('rNew').classList.toggle('hide', !(nb && !G.bot && best != null));
-  const up = { none: [2, 'Bronze'], bronze: [1, 'Silver'], silver: [0, 'Gold'] }[med]; $('rGoals').textContent = up ? pts(c) ? `${Math.ceil(g[up[0]] - v)} more for ${up[1]}.` : `${(v - g[up[0]]).toFixed(2)} seconds off ${up[1]}.` : 'Top Medal. Beat Your Own Best Next.';
+  const up = { none: [2, 'Bronze'], bronze: [1, 'Silver'], silver: [0, 'Gold'] }[med]; $('rGoals').textContent = up ? pts(c) ? `${fmt(c, Math.ceil(g[up[0]] - v))} more for ${up[1]}.` : `${(v - g[up[0]]).toFixed(2)} seconds off ${up[1]}.` : 'Top Medal. Beat Your Own Best Next.';
   const nx = G.li < c.levels.length - 1 ? [G.ci, G.li + 1] : G.ci < COURSES.length - 1 ? [G.ci + 1, 0] : null, bn = $('bNext'); bn.classList.toggle('hide', !nx); if (nx) { bn.textContent = nx[1] ? 'Next Level' : 'Next Range'; bn.onclick = () => begin(...nx) } const good = med !== 'none' && nx; bn.classList.toggle('go', !!good); $('bAgain').classList.toggle('go', !good);
   screen('res'); buildMenus(); post(`${c.name}: ${fmt(c, v)} ${UNIT(c)}, ${MEDAL_NAME[med]}`); if (window.__log) __log.push([c.id, G.li + 1, fmt(c, v), MEDAL_NAME[med], G.shots, G.hits]);
   if (G.bot) setTimeout(() => { if (G.bot && G.state === 'done' && !Q.has('hold')) { const k = BOTL ? 0 : 1; { const nc = (G.ci + k) % COURSES.length; begin(nc, Math.min(G.li, COURSES[nc].levels.length - 1)) } } }, 3000);
