@@ -1,5 +1,13 @@
 # Gun Range Changelog
 
+## 0.5.2 Clean-Up (24 Dec 2026, Test Page Only)
+- **Painted steel:** the shared look's scuff layer drew sideways streaks on plates, silhouettes and lane rails. `pbr()` surfaces now all take `JSS_SOFT`, and their `clone()` keeps it (three.js drops extra defines when a material is cloned).
+- **Quarry:** the two rock walls met in a straight cut line. One now tucks behind the other, with boulders at the foot.
+- **Night Range:** the fill light's daytime sun lit one hill after lights-out. It is turned behind the bank, and faint, even moonlight shows the targets.
+- **Pause:** a trigger pull in the same instant as Esc no longer fires on resume.
+- **Medals checked** with pretend weak, average and strong players (`tools/qa/medals.mjs`, estimates only). No medal is impossible and no gold is automatic for a weak player. Goals unchanged.
+- New tools: `tools/qa/medals.mjs`, `tools/qa/cost.mjs` (what a frame is spent on), and `?skill=` on the test bot.
+
 ## 0.5.1 New Look (23 Dec 2026, Test Page Only)
 - **Shared studio look** (`lib/jss-look.js` 0.6.2, in its keep-colours mode): contact shadows, surface wear, sharpening and light grain. Every range keeps its own sky, tone and light.
 - Foam stages and toys stay clean (no wear). Phones and tablets draw as before.

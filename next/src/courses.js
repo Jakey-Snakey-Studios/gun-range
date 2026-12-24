@@ -151,7 +151,7 @@ function bullseye(run, L) {
   run.tick = dt => { if (run.live) { left -= dt; if (L.to) goal = clamp(goal - L.speed * dt, -L.to, 0) } const d = goal - z, sp = run.home ? 9 : run.live ? 6 : 7; if (Math.abs(d) > 0.02) { z += clamp(d, -sp * dt, sp * dt); w += clamp(d, -1, 1) * dt * 2.2; motor(true) } else motor(false); c.position.z = z; w += (-a * 34 - w * 2.4) * dt; a += w * dt; sw.rotation.x = a };
   run.ready = () => Math.abs(goal - z) < 0.05; run.isDone = () => shots.length >= N || left <= 0; run.val = () => run.score; run.clockTxt = () => Math.max(0, left).toFixed(1) + ' Seconds Left'; run.pipList = () => Array.from({ length: N }, (_, i) => i < shots.length ? 1 : 0);
   /* the target rides home so you can read your group */
-  run.outro = tt => { run.home = true; goal = -2.05; cam.userData.look = [-0.29, 1.83, -2.05]; return tt < 0.5 + Math.abs(L.to || L.d) / 9 + 2.2 }; const e0 = run.end.bind(run); run.end = () => { motor(false); e0() }; run.bot = () => shots.length < N ? m.getWorldPosition(V3()).add(V3(rnd(-0.07, 0.07), rnd(-0.07, 0.07), 0)) : null; return run;
+  run.outro = tt => { run.home = true; goal = -2.05; cam.userData.look = [-0.29, 1.83, -2.05]; return tt < 0.5 + Math.abs(L.to || L.d) / 9 + 2.2 }; const e0 = run.end.bind(run); run.end = () => { motor(false); e0() }; run.bot = () => shots.length < N ? m.getWorldPosition(V3()).add(window.__steady ? V3() : V3(rnd(-0.07, 0.07), rnd(-0.07, 0.07), 0)) : null; return run;
 }
 
 // ---------- clays ----------

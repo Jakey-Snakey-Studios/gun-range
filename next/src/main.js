@@ -7,8 +7,9 @@ import { STAGES } from './arcade.js';
 import { COURSES, warm, prewarm, warmMarks } from './courses.js';
 import { AU, audioInit, unlock, play, at, gunshot, reloadSound, setVol, setVenue, stepFar } from './audio.js';
 
-export const VERSION = '0.5.1';
+export const VERSION = '0.5.2';
 const CHANGES = [
+  ['0.5.2 Clean-Up', ['Painted steel shows real chips instead of sideways streaks.', 'The quarry wall no longer has a cut line down it.', 'Night Range: soft moonlight when the floodlights go out, so targets can be found.', 'A shot pulled just as you pause no longer goes off when you resume.']],
   ['0.5.1 New Look', ['Guns, barrels and steel targets look used, with scuffs, dust and chipped paint.', 'Soft shadows where things touch, and a sharper picture on every range.', 'The foam stages keep their clean, bright colours.', 'Phones and tablets look the same as before.']],
   ['0.5.0 Range Tour', ['Six more ranges with three levels each: Desert Silhouettes, The Quarry, Snow Biathlon, Cowboy Town, Shoot House and Night Range.', 'New muzzle fire, smoke, sparks and recoil. The flash lights the gun and, in the dark, the range.', 'Every surface answers a bullet its own way: steel throws sparks and lead dust, dirt spurts, wood splinters, rock chips, glass and water spray.', 'More weight in the shot, and echoes that fit each place.', 'The foam stage is rebuilt as three full places, Pumpkin Hill, Launch Bay and Crab Cove, with 25 or more targets at every distance, creatures that carry them, exploding barrels and three giants.', 'The foam blaster has an aim beam, and darts leave a streak', 'A new foam blaster with a drum that turns. It changes colour with Rapid and Spread.', 'Fixed the flickering labels on bottles and the joints on the plinking posts.', 'The game opens sooner: each range is set up the first time you visit it.']],
   ['0.4.1 Sound Picks', ['A bigger echo on the outdoor pistol and the shotgun, and a drier shot indoors.']],
@@ -175,7 +176,7 @@ function toTitle() { clearRun(); go('bay'); cam.fov = 33; cam.updateProjectionMa
 function toSelect() { if (G.state !== 'title') { clearRun(); go('bay'); cam.fov = 33; cam.updateProjectionMatrix(); showSet() } G.state = 'select'; G.paused = false; hud(false); buildMenus(); screen('select') }
 /* the title looks at a real course, not an empty bay */
 function showSet() { G.run = COURSES[0].levels[2].build(VEN.bay) }
-function pause() { G.paused = true; screen('pause') }
+function pause() { G.paused = true; AIM.fresh = AIM.hold = false; /* a pull caught by the pause must not go off on resume */ screen('pause') }
 function resume() { G.paused = false; screen(null) }
 function startReload(loud) { if (G.gun === 'foam' || !PLAY() || G.rel > 0) return; if (G.mag === MAG) { if (loud) prompt('Already Full', 700); return } const T = RT[G.gun]; G.rel = T; vmReload(T); reloadSound(G.gun, T); $('reloadTip').classList.remove('on') }
 
@@ -211,11 +212,16 @@ function fire() {
 }
 
 // ---------- bot (showcase attract and ?bot) ----------
+window.__steady = !!Q.get('skill');
+/* test switch ?skill=reaction s, tracking speed, aim error px at 1080p, seconds between shots: a player of that skill instead of the perfect bot */
+const SKILL = Q.get('skill') && Q.get('skill').split(',').map(Number), gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(6.2832 * Math.random());
 const BOTS = { wait: 0 }, BOTL = Q.has('c'); function stopBot() { G.bot = false }
 function stepBot(dt) {
   if (!G.bot) return; if (G.state === 'title') { if ((BOTS.wait -= dt) <= 0) { const c = Math.max(0, COURSES.findIndex(c => c.id === Q.get('c'))); begin(c, clamp((+Q.get('l') || 1) - 1, 0, COURSES[c].levels.length - 1)) } return }
   if (G.state !== 'play') return; if (G.gun !== 'foam' && G.mag === 0 && G.rel <= 0) { startReload(); return } const p = G.run.aim(); if (!p || !isFinite(p.x + p.y + p.z)) return; const px = PXK();
-  p.project(cam); const x = (p.x + 1) / 2 * innerWidth, y = (1 - p.y) / 2 * innerHeight, k = 1 - Math.exp(-dt * (Q.get('fast') ? 30 : 11)); AIM.x += (x - AIM.x) * k; AIM.y += (y - AIM.y) * k; AIM.out = false;
+  p.project(cam); let x = (p.x + 1) / 2 * innerWidth, y = (1 - p.y) / 2 * innerHeight;
+  if (SKILL) { const [re, , er, gap] = SKILL, B = BOTS, aimOff = () => { B.ex = gauss() * er * px; B.ey = gauss() * er * px }; if (B.run !== G.run) { B.run = G.run; B.lx = -1e4; aimOff() } const mx = x - B.lx, my = y - B.ly; if (Math.hypot(mx, my) > 45 * px) B.re = re * rnd(0.8, 1.25); else if (B.re <= 0) { AIM.x += mx * 0.92; AIM.y += my * 0.92 } B.lx = x; B.ly = y; if ((B.re -= dt) > 0) { if (G.gun === 'foam') AIM.hold = true; return } B.wait -= dt; x += B.ex; y += B.ey; const q = 1 - Math.exp(-dt * SKILL[1]); AIM.x += (x - AIM.x) * q; AIM.y += (y - AIM.y) * q; AIM.out = false; if (G.gun === 'foam') { AIM.hold = true; if (B.wait <= 0) { aimOff(); B.wait = 0.3 } return } if (Math.hypot(x - AIM.x, y - AIM.y) < (G.gun === 'shotgun' ? 24 : 5) * px && B.wait <= 0 && G.rel <= 0) { AIM.fresh = true; aimOff(); B.wait = gap * rnd(0.8, 1.25) } return }
+  const k = 1 - Math.exp(-dt * (Q.get('fast') ? 30 : 11)); AIM.x += (x - AIM.x) * k; AIM.y += (y - AIM.y) * k; AIM.out = false;
   if (G.gun === 'foam') { AIM.hold = true; return }
   if (Math.hypot(x - AIM.x, y - AIM.y) < (G.gun === 'shotgun' ? 30 : 9) * px && (BOTS.wait -= dt) <= 0 && G.rel <= 0) { AIM.fresh = true; BOTS.wait = rnd(0.1, 0.24) }
 }
