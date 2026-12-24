@@ -1,5 +1,8 @@
 # Gun Range Changelog
 
+## 0.5.6 Smoother Bullseye (24 Dec 2026, Test Page Only)
+- The paper target is drawn in plain memory, so a bullet hole no longer stalls the first shot.
+
 ## 0.5.5 One Menu, Two New Guns (24 Dec 2026, Test Page Only)
 - **Pick A Range** shows all 15 ranges at once under three headings, with the total beside the title. The old tabs hid nine of them.
 - **Smaller windows scroll:** wheel, drag, arrow keys, Page Up/Down, controller (stick, D-pad, LB/RB), or one trigger on the big Up and Down arrows. The three tabs come back there as jumps to each heading.

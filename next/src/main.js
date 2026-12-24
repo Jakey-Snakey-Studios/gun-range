@@ -7,8 +7,9 @@ import { STAGES } from './arcade.js';
 import { COURSES, warm, prewarm, warmMarks } from './courses.js';
 import { AU, audioInit, unlock, play, at, gunshot, reloadSound, setVol, setVenue, stepFar } from './audio.js';
 
-export const VERSION = '0.5.5';
+export const VERSION = '0.5.6';
 const CHANGES = [
+  ['0.5.6 Smoother Bullseye', ['No more short freeze on the first shot at a paper target.']],
   ['0.5.5 One Menu, Two New Guns', ['The shotgun is now a standard walnut semi-auto.', 'A match pistol for the Olympic events: Bullseye and Snow Biathlon.', 'Thin leather shooting gloves in place of the thick canvas ones.', 'Pick A Range shows all 15 ranges together, under three headings.', 'On a smaller window the list scrolls: wheel, drag, arrow keys, controller, or shoot the big arrows.']],
   ['0.5.4 Tune-Up', ['The latest shared studio graphics. Scuffs on the guns look like real chips.']],
   ['0.5.3 Bigger Bangs', ['The red cans at The Quarry go up in a real rolling fireball.']],
