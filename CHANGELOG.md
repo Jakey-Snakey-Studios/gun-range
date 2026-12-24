@@ -1,5 +1,11 @@
 # Gun Range Changelog
 
+## 0.5.1 New Look (23 Dec 2026, Test Page Only)
+- **Shared studio look** (`lib/jss-look.js` 0.6.2, in its keep-colours mode): contact shadows, surface wear, sharpening and light grain. Every range keeps its own sky, tone and light.
+- Foam stages and toys stay clean (no wear). Phones and tablets draw as before.
+- Add `?look=0` to the test page address for the old picture.
+- All new draws of a place must go through `PIC.render`, never `R.render` straight to the screen.
+
 ## 0.5.0 Range Tour (23 Dec 2026, Test Page Only)
 - **Six new ranges, 18 levels** (Range Tour tab; names are Jacob's call): Desert Silhouettes, The Quarry, Snow Biathlon, Cowboy Town, Shoot House, Night Range. Each has its own sky, ground, light, air and echo.
 - **New rules in some levels:** left to right by row (desert), exploding red cans (quarry), miss penalties and a lane relay (snow), power cuts and muzzle-flash-only shooting (night).

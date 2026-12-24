@@ -7,8 +7,9 @@ import { STAGES } from './arcade.js';
 import { COURSES, warm, prewarm, warmMarks } from './courses.js';
 import { AU, audioInit, unlock, play, at, gunshot, reloadSound, setVol, setVenue, stepFar } from './audio.js';
 
-export const VERSION = '0.5.0';
+export const VERSION = '0.5.1';
 const CHANGES = [
+  ['0.5.1 New Look', ['Guns, barrels and steel targets look used, with scuffs, dust and chipped paint.', 'Soft shadows where things touch, and a sharper picture on every range.', 'The foam stages keep their clean, bright colours.', 'Phones and tablets look the same as before.']],
   ['0.5.0 Range Tour', ['Six more ranges with three levels each: Desert Silhouettes, The Quarry, Snow Biathlon, Cowboy Town, Shoot House and Night Range.', 'New muzzle fire, smoke, sparks and recoil. The flash lights the gun and, in the dark, the range.', 'Every surface answers a bullet its own way: steel throws sparks and lead dust, dirt spurts, wood splinters, rock chips, glass and water spray.', 'More weight in the shot, and echoes that fit each place.', 'The foam stage is rebuilt as three full places, Pumpkin Hill, Launch Bay and Crab Cove, with 25 or more targets at every distance, creatures that carry them, exploding barrels and three giants.', 'The foam blaster has an aim beam, and darts leave a streak', 'A new foam blaster with a drum that turns. It changes colour with Rapid and Spread.', 'Fixed the flickering labels on bottles and the joints on the plinking posts.', 'The game opens sooner: each range is set up the first time you visit it.']],
   ['0.4.1 Sound Picks', ['A bigger echo on the outdoor pistol and the shotgun, and a drier shot indoors.']],
   ['0.4.0 The First Themed Stage', ['A foam blaster arena with four levels: bullseyes, monsters, a turning wheel with flyers, and a giant to finish.', 'Hold the trigger to keep firing. There is no reloading on this stage.', 'Shoot a floating blaster to use it: Rapid fires faster, Spread fires five darts at once.', 'Hits close together build a multiplier up to five times.', 'Fill the ten dots before time runs out for a Bonus Round.', 'Pick A Range now has two pages: Real Range and Themed Stages.']],
