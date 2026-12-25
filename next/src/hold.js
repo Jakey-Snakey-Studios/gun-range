@@ -13,7 +13,7 @@ const BEND = { k: { value: 3 }, p: { value: new THREE.Vector3() }, f: { value: n
 export function bendArm(m) { m.onBeforeCompile = s => { s.uniforms.uBk = BEND.k; s.uniforms.uBp = BEND.p; s.uniforms.uBf = BEND.f; s.vertexShader = 'uniform float uBk; uniform vec3 uBp, uBf;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n float bq = max(0., dot(uBp - mvPosition.xyz, uBf) - .09); mvPosition.y -= uBk * bq * bq; mvPosition.y = mix(mvPosition.y, min(mvPosition.y, mvPosition.z * .56 - .015), smoothstep(.03, .13, bq)); gl_Position = projectionMatrix * mvPosition;') }; m.customProgramCacheKey = () => 'bend' }
 const H = { gun: '', x: 0, y: 0, yaw: 0, pit: 0, roll: 0, vx: 0 }, O = new THREE.Vector3();
 export function stepHold(V, gun, dt, nx, ny, t) {
-  const c = HOLDS[gun], h = H, T = Math.tan(V.cam.fov * Math.PI / 360), A = V.cam.aspect, z = c.rest[2], R = Math.max(0, nx), B = Math.max(0, -ny), tx = c.rest[0] + nx * c.sx * T * A * -z - (c.over || 0) * R * R, ty = c.rest[1] + ny * c.sy * T * -z + (c.lift || 0) * B * B;
+  const c = HOLDS[gun], h = H, T = Math.tan(V.cam.fov * Math.PI / 360), A = V.cam.aspect, z = c.rest[2], R = Math.max(0, nx), B = Math.max(0, -ny), tx = c.rest[0] + nx * c.sx * T * A * -z - (c.over || 0) * R * R, ty = c.rest[1] + ny * c.sy * T * -z + (c.lift || 0) * B * B * (1 - 0.75 * R);
   /* the point on the cursor's line, a little way out: aiming the barrel there makes it point at the cursor on screen, wherever the hand is */
   const aim = () => { const dx = nx * T * A * c.D - h.x, dy = ny * T * c.D - h.y - c.bore, dz = c.D + z; return [-Math.atan2(dx, dz), Math.atan2(dy, Math.hypot(dx, dz))] };
   if (h.gun !== gun) { h.gun = gun; h.x = tx; h.y = ty; [h.yaw, h.pit] = aim(); h.roll = h.vx = 0 }
