@@ -7,6 +7,8 @@ export const DAYS = 6, COUNT = 4;
 let dice = Math.random; export const chance = () => dice();
 export function seeded(n, f) { const was = dice; dice = rng(n); try { return f() } finally { dice = was } }
 export function outside(f) { const was = dice; dice = Math.random; try { return f() } finally { dice = was } }
+/* choices made while a round is played. Each kind of choice (k) has its own row of dice, so how fast you shoot cannot change what the others roll. No number: plain chance */
+export function rolls(n) { const R = {}; return (k, f) => { if (!n) return f(); const was = dice; dice = R[k] || (R[k] = rng([...k].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 1000003, n % 1000003))); try { return f() } finally { dice = was } } }
 const two = v => String(v).padStart(2, '0'), MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 export const dayKey = (d = new Date()) => +`${d.getFullYear()}${two(d.getMonth() + 1)}${two(d.getDate())}`;
 export const dayName = k => `${MON[(k / 100 | 0) % 100 - 1]} ${k % 100}`;
@@ -26,4 +28,4 @@ export function addDay(S, day, m) { const o = S.days[day], had = !!(o && o.full)
 export function nextSeason(S, ini) { S.past.push({ n: S.n, i: ini, s: totalOf(S) }); S.past = S.past.slice(-20); S.n++; S.days = Array(DAYS).fill(null); return S }
 /* the daily: the first try is the one that counts, and it is written down round by round, so walking out keeps what was scored so far. log: the last week, newest first */
 export function readDaily(o) { return (Array.isArray(o) ? o : []).filter(c => c && c.d > 20000000 && c.d < 99999999 && cardOf(c)).map(c => ({ d: c.d, ...cardOf(c) })).sort((a, b) => b.d - a.d).slice(0, 7) }
-export function putDaily(L, d, m) { const c = { d, s: int(m.s), r: int(m.r, 10), full: !!m.full, run: runOf(m.run) }; return readDaily([c, ...L.filter(x => x.d !== d)]) }
+export function putDaily(L, d, m) { const c = { d, s: int(m.s), r: int(m.r, 10), full: !!m.full, run: runOf(m.run) }; /* the card being shot always stays, even when the clock was set back behind the others */ return [c, ...readDaily(L.filter(x => x.d !== d)).slice(0, 6)].sort((a, b) => b.d - a.d) }

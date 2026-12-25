@@ -14,6 +14,8 @@ function show() { for (let i = 0; i < 3; i++) $('iniL').children[i].textContent 
 /* the first letter replaces the name that was there */
 function letter(c) { if (fresh) name = ''; fresh = false; if (name.length < 3) name += c; show() }
 function del() { fresh = false; name = name.slice(0, -1); show() }
+/* Esc or Back on somebody else's sheet signs nothing. False when it was a Top 10 score, which done() keeps */
+export function leave() { if (!give) return false; give = null; $('ini').classList.remove('on'); return true }
 export function done() { if (give) { const f = give; give = null; if (name) store.set('ini', name); $('ini').classList.remove('on'); f(name || ini()); return } if (name) { const l = read(), o = l.find(o => o.id === cur); if (o) { o.n = name; write(l) } store.set('ini', name) } $('ini').classList.remove('on'); if (ask()) return; drawTop(cur); $('top').classList.add('on') }
 export function drawTop(hl = 0) { const l = read(); $('topB').innerHTML = l.length ? l.map((o, i) => `<div class="hs${o.id && o.id === hl ? ' me' : ''}"><i>${i + 1}</i><b>${o.n}</b><span>${o.r} Of 10 Rounds</span><em>${num(o.s)}</em></div>`).join('') : '<p>No Matches Yet. Finish One To Set The First Score.</p>' }
 $('iniG').innerHTML = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c => `<button class="btn" data-l="${c}">${c}</button>`).join('') + '<button class="btn w" data-l="del">Delete</button><button class="btn w go" id="iniOk" data-l="ok" data-first>Done</button>';
