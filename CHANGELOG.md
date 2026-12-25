@@ -1,5 +1,17 @@
 # Gun Range Changelog
 
+## 0.7.0 Match Mode, Pins And Runners (24 Dec 2026, Test Page Only)
+- **Match Mode** (`next/src/match.js`, buttons on the title and range menus): ten short rounds dealt from every range, a different mix each time, three misses and it is over.
+- **Twenty-three challenges** on all 13 places: six targets with six shots, one bullet, only the red plates, chain reactions, clays, the scoped rifle, lights out, foam rushes and more. Each one gets harder toward round ten.
+- **Score:** 500 for a cleared round, up to 500 for time left, 200 for not wasting a shot, times a streak of up to x2. The last round counts double.
+- **Bowling Pins** (`next/src/pins.js`): three levels and the Pin Tables sandbox. A pin counts once it is off the table; a hit in the middle drives it off, an edge hit only knocks it over.
+- **Running Target** (`next/src/runner.js`): steel boars, rams and turkeys cross between two screens on a trolley. The orange heart pays 10, the rest 5.
+- A card before every round gives the goal, and covers the loading of a new place. A match visits four away places at most.
+
+## 0.6.3 Free Hands (24 Dec 2026, Test Page Only)
+- **Every gun moves the same way** (`next/src/hold.js`): the hand slides with the cursor, the barrel always points at it, and a fast swing leans the gun over. The long guns are a touch heavier.
+- **Clays wait for you.** The next throw came 0.75 s after the last clay broke, but a reload took 1.45 s. Now there is 1.6 s between throws, the gun fills itself when it is too low for the next one, the thrower waits until it is up again, and Pull shows just before each throw. The shotgun reload is 1.25 s.
+
 ## 0.6.2 Cleaner Type (24 Dec 2026, Live)
 - **Goes live** in place of 0.2.0, with everything from 0.3.0 to 0.6.2 below. Best times and medals carry over.
 - **Menus and game screen** use Saira Condensed for titles and Saira Semi Condensed for everything else (Jacob's pick of three).

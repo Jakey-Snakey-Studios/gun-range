@@ -20,6 +20,14 @@ PC first (RTX laptop, desktop browser, 1920x1080, light gun or mouse, aim for 10
 - [ ] Jacob's verdict on the 0.1.0 Steel Plates style frame.
 - [ ] GitHub repo Jakey-Snakey-Studios/gun-range and Pages, then push.
 
+## 0.7.0 Match Mode, Pins And Runners (Test Page, 24 Dec 2026)
+Jacob, 24 Dec: guns must move freely and follow the cursor, all of them the same way; more time to reload between clays; then Match Mode.
+- [x] One movement for every gun, clays wait for the reload.
+- [x] Match Mode: ten rounds, three misses, 23 challenges.
+- [x] Bowling Pins and Running Target trials, Pin Tables sandbox.
+- [ ] Jacob: play a match and say if the rounds are too easy or too hard, and pick names (Match Mode, Bowling Pins, Running Target, Pin Tables and the round names are working titles).
+- [ ] Ideas not started: sporting clays, a three-gun course, wind on the Long Range, a daily match.
+
 ## 0.6.0 Sandbox Ranges (Test Page, 24 Dec 2026)
 Jacob, 24 Dec: split the menu into the gun range and the fantasy range; next to the trials, a sandbox range for each type with Randomize, Reset Targets and 6, 10 or 20 targets.
 - [x] Two menus, nine sandboxes, a new long range hillside.

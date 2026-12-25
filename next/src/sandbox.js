@@ -7,7 +7,7 @@ const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 /* the layout on show. main.js changes the seed for Randomize and leaves it alone for Reset */
 export const SB = { seed: 1, fresh() { SB.seed = 1 + Math.floor(Math.random() * 1e6) } };
 export function SANDBOX(K) {
-  const { Run, once, rack, gong, popper, tree, star, can, bottle, wood, pine, orange, white, holeMat, mark, clays, arcade } = K, T = K.kit;
+  const { Run, once, rack, gong, popper, tree, star, can, bottle, wood, pine, orange, white, holeMat, mark, clays, arcade, pin, pinTable } = K, T = K.kit;
   /* everything built inside f stands on ground at height y */
   const on = (r, y, f) => { if (!y) return f(); const g = r.g, s = new THREE.Group(); s.position.y = y; g.add(s); r.g = s; f(); r.g = g };
   const shelf = (r, p) => { const wd = wood(), w = p.w + 0.14; r.box(w, 0.05, 0.26, wd, p.x, p.y - 0.025, p.z, 'wood'); r.box(w - 0.12, 0.14, 0.045, wd, p.x, p.y - 0.3, p.z + 0.05, 'wood'); for (const s of [-1, 1]) { const X = p.x + s * (w / 2 - 0.1); r.box(0.11, p.y - 0.05, 0.11, wd, X, (p.y - 0.05) / 2, p.z - 0.02, 'wood'); r.box(0.09, 0.07, 0.62, wd, X, 0.035, p.z - 0.02, 'wood') } };
@@ -30,6 +30,12 @@ export function SANDBOX(K) {
     r.count = () => { const l = r.need(); return [l.reduce((a, t) => a + (t.down ? 1 : 0), 0), l.length] }; r.isDone = () => false; if (type === 'paper') r.info = () => 'Score ' + r.score;
     /* every layout makes its own timbers and sheets: hand them back when it goes */
     const e = r.end.bind(r); r.end = () => { e(); r.g.traverse(o => { if (o.geometry && o.geometry.type === "BoxGeometry" && !o.geometry.userData.keep) o.geometry.dispose() }) }; return r };
+  SANDBOX.lay = lay;
+  /* tables and drums in rows, far ones between the near ones. Every pin counts once it is off its table */
+  const pinLay = (V, n) => { const r = new Run(V); r.reuse = true; r.say = () => {}; const R = rng(SB.seed), j = a => (R() - 0.5) * a, side = R() < 0.5 ? 1 : -1;
+    const drum = (x, z) => { T.drum(r, [[x, z]]); pin(r, { x, z, y: T.DH, w: 0.56, d: 0.56 }, x, z) }, row = (x, z, c) => pinTable(r, x, z, c, { back: R() < 0.5 });
+    if (n < 10) { row(side * 0.6 + j(0.4), -7.6 + j(0.8), 4); for (const s of [-1, 1]) drum(side * 0.6 + s * 2.6 + j(0.3), -8.4 + j(1)) } else if (n < 20) { row(-2 + j(0.3), -7.8 + j(0.8), 4); row(2 + j(0.3), -8.6 + j(0.8), 4); drum(j(0.3), -9.4 + j(0.6)); drum(side * 4.3 + j(0.2), -10.6 + j(0.6)) } else { row(-1.95 + j(0.2), -7.9, 5); row(1.95 + j(0.2), -7.9, 5); row(side * 2.9 + j(0.3), -12.4 + j(0.4), 5); drum(j(0.3), -9.4); drum(-side * 1.2, -12.3 + j(0.5)); drum(-side * 2.3, -11.4 + j(0.4)); drum(-side * 3.4, -12.3 + j(0.5)); drum(-side * 4.4, -11.2 + j(0.4)) }
+    r.count = () => { const l = r.need(); return [l.reduce((a, t) => a + (t.down ? 1 : 0), 0), l.length] }; r.isDone = () => false; return r };
   const open = (id, name, venue, gun, how, tip, o, build) => ({ id, name, set: o.set || 'real', free: true, venue, gun, match: o.match, how, tip, levels: SIZES.map(n => ({ n, sub: `${n} Targets`, goals: [], fov: o.fov, look: o.look, build: V => build(V, n) })) });
   const flat = (type, id, name, venue, how, tip, o = {}) => open(id, name, venue, o.gun || 'pistol', how, tip, { ...VIEW[type], ...o }, (V, n) => lay(V, type, n));
   const foam = (id, name, shows, how) => open('sb-' + id, name, id, 'foam', how, how, { set: 'theme', fov: 46, look: [0, 2.35, -10] }, (V, n) => { const r = arcade(new Run(V), { free: n, seed: SB.seed, time: Infinity, max: 40, show: [9, 9], gap: [0, 0.4], shows, every: 9, pow: 16, goals: [1] }); return r });
@@ -37,6 +43,7 @@ export function SANDBOX(K) {
   return [
     flat('plink', 'sb-plink', 'Plinking Range', 'bay', 'Cans And Bottles', 'Cans And Bottles On Shelves, Drums And Ropes'),
     flat('steel', 'sb-steel', 'Steel Range', 'bay', 'Plates, Gongs And Poppers', 'Plates, Poppers And Gongs, Sometimes A Dueling Tree Or A Texas Star'),
+    open('sb-pins', 'Pin Tables', 'bay', 'pistol', 'Bowling Pins On Tables And Drums', 'Bowling Pins On Tables And Drums. Hit The Middle To Drive Them Off', { fov: 29, look: [0, 1.05, -8.5] }, pinLay),
     flat('paper', 'sb-paper', 'Paper Boards', 'bay', 'Fresh Paper, 5 To 21 Metres', 'Bullseyes And Silhouettes At 5 To 21 Metres. Reset For Fresh Paper', { match: true }),
     flat('long', 'sb-long', 'Long Range', 'hills', 'Steel Out To 94 Metres', 'Scoped Rifle. Steel Animals And Gongs Up A Hillside, 34 To 94 Metres Out', { gun: 'rifle' }),
     flat('quarry', 'sb-quarry', 'Quarry Range', 'quarry', 'Water Cans And Gongs', 'Water Cans Burst. Red Cans Set Off Everything Near Them'),

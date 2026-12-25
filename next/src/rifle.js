@@ -1,6 +1,7 @@
 // The scoped rifle for the Long Range: "Winchester Model 70" by martlab (CC BY 4.0). Five rounds, a bolt that is worked by itself after every shot,
 // and a scope that is always up: a round picture, three times closer, that follows the aim. One trigger, nothing to switch.
 import { THREE, R, clamp, lerp } from './core.js';
+import { pose } from './hold.js';
 export const RF = { MAG: 5, RT: 2.5, CYCLE: 0.86, ZOOM: 3, RAD: 0.165 };
 const ease = (t, a, b) => { const x = clamp((t - a) / (b - a), 0, 1); return x * x * (3 - 2 * x) };
 const AX = 0.063;   /* height of the bolt's own axis in the model */
@@ -17,11 +18,10 @@ function boltAt(V, rel) {
   if (rel > 0) { const r = RF.RT - rel; up = Math.max(up, ease(r, 0.05, 0.18) - ease(r, 2.24, 2.36)); back = Math.max(back, ease(r, 0.17, 0.32) - ease(r, 2.08, 2.24)) }
   return [up, back];
 }
-export function stepRifle(V, dt, rel, nx, ny) {
+export function stepRifle(V, dt, rel) {
   if (!V.rfHold) return; const t0 = V.rfT; V.rfT += dt; const [up, back] = boltAt(V, rel); V.rfTurn.rotation.z = up * 1.12; V.rfSlide.position.z = back * 0.094;
   const w = rel > 0 ? ease(RF.RT - rel, 0, 0.3) - ease(RF.RT - rel, 2.2, 2.5) : 0, j = up * 0.012;
-  V.rfHold.rotation.set(V.pit * 1.2 + V.sp.p[0] * 0.4 + w * 0.16, 0.07 + V.yaw * 1.4 + V.sp.y[0], -0.03 + V.sp.r[0] + w * 0.4 + j * 3, 'YXZ');
-  V.rfHold.position.set(0.24 + nx * 0.018, -0.17 + ny * 0.012 - w * 0.02 - j * 0.4, -0.34 + V.sp.z[0] + back * 0.006);
+  pose(V.rfHold, 'rifle', V.sp.p[0] * 0.4 + w * 0.16, V.sp.y[0] * 0.6, V.sp.r[0] + w * 0.4 + j * 3, -w * 0.02 - j * 0.4, V.sp.z[0] + back * 0.006);
   if (t0 < 0.4 && V.rfT >= 0.4) { const s = new THREE.Mesh(V.rfCase, V.shellM); s.position.copy(V.rfEj); s.rotation.x = Math.PI / 2; V.rfHold.localToWorld(s.position); V.S.add(s); V.shells.push({ o: s, v: new THREE.Vector3(0.55 + Math.random() * 0.25, 0.75 + Math.random() * 0.2, 0.12), t: 0 }) }
 }
 

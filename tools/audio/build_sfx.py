@@ -132,4 +132,4 @@ if __name__=='__main__':
     with ThreadPoolExecutor(6) as ex: R=list(ex.map(out,todo))
     for n,d,o,r in R: print('%-10s %5.2fs attack %4.0f ms  rms %5.1f'%(n,d,o,r))
     sz=sum(os.path.getsize(os.path.join(OUT,n+'.mp3')) for n in S); print(len(S),'files',round(sz/1e6,2),'MB')
-    open(os.path.join(OUT,'..','..','next','src','sfx-list.js'),'w',newline='\n').write('/* written by tools/audio/build_sfx.py */\nexport const R3 = '+__import__('json').dumps(list(S))+';\n')
+    open(os.path.join(OUT,'..','..','next','src','sfx-list.js'),'w',newline='\n').write('/* written by tools/audio/build_sfx.py */\nexport const R3 = '+__import__('json').dumps(list(S)+['pin%d'%i for i in range(1,6)])+';\n')
