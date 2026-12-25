@@ -40,7 +40,7 @@ export function TOUR(K) {
   const loop = (r, s) => { r.miss = () => { if (r.live) late(r, s, 'Penalty') } };
 
   const lvl = (sub, goals, fov, look, f) => ({ sub, goals, fov, look, build: R1(f) });
-  TOUR.kit = { sil, beam, jerry, post, drum, slab, DH, black, red, yellow };
+  TOUR.kit = { cut, sil, row, bank5, beam, jerry, post, drum, slab, DH, black, red, yellow };
   return [
     { id: 'desert', name: 'Desert Silhouettes', set: 'tour', venue: 'desert', gun: 'pistol', how: 'Knock The Steel Animals Off Their Rails', levels: [
       lvl('Chickens And Pigs', [8.5, 12, 18], 27, [0, 1.15, -12], r => { row(r, 'chicken', 5, 0.72, 0.95, -9.2, 1.15, black(), { pitch: 1.3 }); row(r, 'pig', 5, 1.12, 1.75, -14.4, 1.3, red(), { pitch: 1.1 }) }),

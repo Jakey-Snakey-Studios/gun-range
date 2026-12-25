@@ -1,6 +1,9 @@
 # Gun Range Changelog
 
-## 0.10.2 Quick Draw (25 Dec 2026, Test Page Only)
+## 0.10.2 Goes Public (25 Dec 2026)
+Live on Jacob's yes the same day, up from 0.6.2: everything from 0.6.3 to 0.10.2 below. Checked by script; no real light gun, controller, cabinet or iPad yet.
+
+## 0.10.2 Quick Draw (25 Dec 2026)
 Speed only: same picture, same hits.
 - **Faster hit tests** (`next/src/quickray.js`): each shot used to check every triangle of every solid thing in the place (up to 105,800 in one mesh). Big shapes now get a tree of boxes while their place loads, and a shot looks only at the triangles near its line. It covers bullets and the foam blaster's aim.
 - Tests: `tools/qa/rays.mjs` (the new hit test against three.js's own, 500 rays in every place), `tools/qa/shotcost.mjs` (processor time of a frame with shots in it, same shots before and after).

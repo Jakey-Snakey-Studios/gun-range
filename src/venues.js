@@ -5,7 +5,7 @@ const SUN = new THREE.Vector3(-0.879, 0.454, 0.145).normalize();
 const n1 = (x, z) => Math.sin(x * 0.9 + z * 0.37) * 0.5 + Math.sin(x * 0.23 - z * 0.61 + 1.3) * 0.8 + Math.sin(x * 2.1 + z * 1.7) * 0.12;
 const n2 = (x, z) => n1(x * 0.31 + 7, z * 0.27) * 0.6 + n1(x * 1.7, z * 1.3 + 3) * 0.3;
 const _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _v = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1), _e = new THREE.Euler();
-export async function loadProps() { const L = ['picnic:wooden_picnic_table', 'ammo:ammo_box', 'crate:wooden_crate_01', 'mil:old_military_crate', 'barrel:Barrel_01', 'rocks:rock_moss_set_01', 'grass:grass_clumps', 'oil:oil_tin', 'food:russian_food_cans_01', 'can:can_rusted', 'bottles:wine_bottles_01',
+export async function loadProps() { const L = ['picnic:wooden_picnic_table', 'ammo:ammo_box', 'crate:wooden_crate_01', 'mil:old_military_crate', 'barrel:Barrel_01', 'pin:bowling_pin', 'rocks:rock_moss_set_01', 'grass:grass_clumps', 'oil:oil_tin', 'food:russian_food_cans_01', 'can:can_rusted', 'bottles:wine_bottles_01',
   'pines:pines', 'shrub:shrub_02', 'tyre:old_tyre', 'barrier:concrete_road_barrier', 'duct:modular_airduct_rectangular_01', 'ext:korean_fire_extinguisher_01', 'plastic:plastic_crate_01'];
   await Promise.all(L.map(async l => { const [k, f] = l.split(':'); P[k] = await glb('assets/props/' + f + '.glb') })) }
 const ENVS = {}, SKYS = {};
