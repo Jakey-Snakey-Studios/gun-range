@@ -6,7 +6,7 @@ import { put } from './places.js';
 import { toy } from './arcade.js';
 const Z = -5.2, X = 1.6, S = 0.75, TOP = 0.704 * S, BACK = TOP + 0.17;
 /* where each one stands: [x along the table, 0 front row or 1 the step behind, turn]. ground: beside the table */
-const SPOT = { plates: [-0.98, 1], bull: [-0.68, 1], desert: [-0.36, 1], town: [-0.06, 1], popups: [0.2, 1], night: [0.48, 1], lagoon: [0.76, 1], hangar: [1.02, 1], clays: [-1, 0], plink: [-0.8, 0], pins: [-0.62, 0], runner: [-0.34, 0], snow: [-0.04, 0], draw: [0.14, 0], 'sb-long': [0.34, 0], yard: [0.62, 0], house: [0.94, 0], quarry: [-1.42, 'ground'] };
+const SPOT = { plates: [-0.98, 1], bull: [-0.68, 1], desert: [-0.36, 1], town: [-0.06, 1], popups: [0.2, 1], night: [0.48, 1], lagoon: [0.72, 1], hangar: [1.03, 1], clays: [-1, 0], plink: [-0.8, 0], pins: [-0.62, 0], runner: [-0.34, 0], snow: [-0.04, 0], draw: [0.14, 0], 'sb-long': [0.34, 0], yard: [0.58, 0], house: [0.86, 0], quarry: [-1.42, 'ground'] };
 /* the range behind each season host */
 export const RANGE = { bull: 'bull', clays: 'clays', long: 'sb-long', chain: 'quarry', herd: 'desert', bank: 'snow', gang: 'town', house: 'house', dark: 'night', yard: 'yard', hangar: 'hangar', lagoon: 'lagoon' };
 export function TROPHIES(K) {
@@ -17,7 +17,7 @@ export function TROPHIES(K) {
   const sheet = (kind, w, h, hits) => () => { const tex = paperTex(kind, 512), g = tex.userData.g; if (hits && g) { for (const [u, v] of hits) { const x = u * 512, y = (1 - v) * 512; g.fillStyle = 'rgba(70,64,56,.6)'; g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill(); g.fillStyle = '#14110d'; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill() } tex.needsUpdate = true } const mt = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, side: 2 }); mt.userData.own = true; return lean(solidM(new THREE.PlaneGeometry(w, h), mt), h / 2) };
   const MAKE = {
     plates: () => lean(solidM(disc(0.13), T.red()), 0.13), snow: () => { const g = new THREE.Group(), a = solidM(disc(0.1), T.black()), b = solidM(disc(0.075), white()); b.position.z = 0.012; g.add(a, b); return lean(g, 0.1) },
-    clays: () => { const m = solidM(clayG(), clayM(), 1.9); m.rotation.x = Math.PI / 2; return lean(m, 0.1) }, popups: sheet('sil', 0.2, 0.29), house: () => { const m = solidM(K.card(), tan(), 0.42); return lean(m) },
+    clays: () => { const m = solidM(clayG(), clayM(), 1.9); m.rotation.x = 0.55; /* dome up, tipped toward you */ return lean(m, 0.05) }, popups: sheet('sil', 0.2, 0.29), house: () => { const m = solidM(K.card(), tan(), 0.42); return lean(m) },
     desert: () => lean(solidM(T.cut('ram'), T.yellow(), 0.36)), 'sb-long': () => lean(solidM(T.cut('turkey'), white(), 0.34)), town: () => lean(solidM(T.cut('cowboy'), T.red(), 0.24)), runner: () => { const g = new THREE.Group(), a = solidM(T.cut('pig'), T.black(), 0.52), b = solidM(disc(0.115), orange(), 0.4); b.position.set(-0.062, 0.13, 0.012); g.add(a, b); return lean(g) },
     /* these are made by the ranges themselves: a stand-in for a round catches the object */
     plink: r => { bottle(r, 0, 0, 0, 0, 1) }, draw: r => { can(r, 0, 0, 0, 1, 1) }, pins: r => { pin(r, { x: 0, z: 0, y: 0, w: 1, d: 1 }, 0, 0) }, quarry: r => { T.jerry(r, 0, 0, 0, 0.5, true) } };
