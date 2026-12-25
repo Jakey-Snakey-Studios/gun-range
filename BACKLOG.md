@@ -8,8 +8,8 @@ PC first (RTX laptop, desktop browser, 1920x1080, light gun or mouse, aim for 10
 - [x] 0.1.4 phone and iPad memory fix: works on Jacob's phone, live. Still to check on a real iPad — Dec 22, 2026
 - [ ] Three ranges: Steel Plates, Plinking, Pop-Ups, with medals and a range-select screen. Built in 0.3.0 with three more (test page), waits on Jacob's sign-off
 - [ ] Calibration range: corner and centre targets for each gun, off-screen reload and button check, Sinden border toggle
-- [ ] Two players side by side (P1 and P2 lanes or a shared range, scored separately), using the shared cabinet layer
-- [ ] Coin/start keys, Free Play, attract mode, top 10 with initials per range
+- [x] Two players side by side (P1 and P2 lanes or a shared range, scored separately), using the shared cabinet layer. Built in 0.10.0 (test page), waits for real guns
+- [x] Coin/start keys, Free Play, attract mode, top 10 with initials per range. Built in 0.8.0 and 0.10.0 (test page)
 - [ ] 60 fps on the cabinet's RTX 3050; mouse on PC and touch on iPad still work
 - [ ] Showcase entry
 - [ ] Jacob's sign-off on the cabinet
