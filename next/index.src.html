@@ -25,6 +25,11 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #xh .r{fill:none;stroke:#fff;stroke-width:2;opacity:.95}#xh .s{fill:none;stroke:rgba(0,0,0,.55);stroke-width:4}
 #xh .d{fill:var(--or)}
 html.touch body:has(.screen.on) #xh{display:none}
+/* side by side: player 1 is red, player 2 is blue */
+#xh2{position:fixed;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;pointer-events:none;z-index:60;display:none}#xh2.on{display:block}body:has(.screen.on) #xh2{display:none}#xh2 svg{width:100%;height:100%;overflow:visible}#xh2 .s{fill:none;stroke:rgba(0,0,0,.55);stroke-width:4}#xh2 .r{fill:none;stroke:#5fb0ff;stroke-width:2.6}#xh2 .d{fill:#5fb0ff}#xh2.out{opacity:.35}html.two #xh .r{stroke:#ff5a4d;stroke-width:2.6}html.two #xh .d{fill:#ff5a4d}
+#duo1,#duo2{position:absolute;bottom:var(--e);display:none;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.6)}#duo1{left:max(var(--e),env(safe-area-inset-left))}#duo2{right:max(var(--e),env(safe-area-inset-right));text-align:right}#duo1 b,#duo2 b{display:block;font-weight:700;font-size:calc(1.7*var(--u));color:#fff;padding:calc(.4*var(--u)) calc(.8*var(--u));border-radius:calc(.25*var(--u));width:max-content;background:#c0261a;text-shadow:none}#duo2 b{background:#1d5fae;margin-left:auto}#duo1 em,#duo2 em{display:block;font-family:var(--fh);font-style:normal;font-size:calc(4.6*var(--u));line-height:1.1;color:#fff;font-variant-numeric:tabular-nums}.rds{display:flex;gap:calc(.35*var(--u))}#duo2 .rds{justify-content:flex-end}#hud.side #duo1,#hud.side #duo2{display:block}#hud.side #ammo,#hud.side #combo,#hud.side #reloadTip{display:none}
+.mdots i.s1{background:#c0261a}.mdots i.s2{background:#1d5fae}.mdots i.s0{background:#8d8a80}#mScore .c1,#mScore .c2{font-weight:700;margin-left:calc(1.6*var(--u));white-space:pre}#mScore .c1{color:#b3201a}#mScore .c2{color:#1d5fae}
+#cabN{position:fixed;left:50%;top:8vh;transform:translateX(-50%);z-index:70;background:#1b1a15;color:#fff;font-weight:700;font-size:calc(2*var(--u));padding:calc(1*var(--u)) calc(2*var(--u));border-radius:calc(.3*var(--u));opacity:0;transition:opacity .2s;pointer-events:none}#cabN.on{opacity:1}#cabSet{--cab-head:var(--fh);--cab-body:var(--fb)}
 #xh.hit .r{stroke:var(--or2)}#xh.out{opacity:.35}
 /* Sinden border */
 #border{position:fixed;inset:0;border:var(--bw) solid #fff;pointer-events:none;z-index:70;display:none}
@@ -50,8 +55,8 @@ body:has(.screen.on) #hud{opacity:0}
 #pips i.on{background:rgba(20,19,15,.55);box-shadow:0 0 0 2px var(--or)}
 #ammo{position:absolute;right:max(var(--e),env(safe-area-inset-right));top:max(var(--e),env(safe-area-inset-top));text-align:right}
 #rounds{display:flex;gap:calc(.35*var(--u));justify-content:flex-end}
-#rounds i{width:calc(.9*var(--u));height:calc(3*var(--u));clip-path:polygon(50% 0,80% 7%,100% 26%,100% 89%,88% 89%,88% 93%,100% 93%,100% 100%,0 100%,0 93%,12% 93%,12% 89%,0 89%,0 26%,20% 7%);background:linear-gradient(180deg,#b9763e 0 30%,transparent 30%),linear-gradient(90deg,#8a5a1c,#e9b85a 40%,#fff0c0 54%,#a26c20);transition:opacity .1s}
-#rounds i.spent{background:#14130f;opacity:.55}
+#rounds i,.rds i{width:calc(.9*var(--u));height:calc(3*var(--u));clip-path:polygon(50% 0,80% 7%,100% 26%,100% 89%,88% 89%,88% 93%,100% 93%,100% 100%,0 100%,0 93%,12% 93%,12% 89%,0 89%,0 26%,20% 7%);background:linear-gradient(180deg,#b9763e 0 30%,transparent 30%),linear-gradient(90deg,#8a5a1c,#e9b85a 40%,#fff0c0 54%,#a26c20);transition:opacity .1s}
+#rounds i.spent,.rds i.spent{background:#14130f;opacity:.55}
 #rounds.rf i{height:calc(4.3*var(--u))}#rounds.rf i:nth-child(n+6){display:none}
 #xh.scp .r,#xh.scp .s{display:none}
 #ammo p{font-weight:700;font-size:calc(1.2*var(--u));margin-top:calc(.5*var(--u));color:#fff}
@@ -171,6 +176,7 @@ html.touch #sbx{right:calc(12*var(--u));flex-wrap:wrap}
   <div id="zoneTag"><h2 id="zName">Steel Plates</h2><p id="zSub">Plates At 10 M, Gongs At 18 And 24 M</p><div id="mrow" class="mdots"></div></div>
   <div id="timer"><b id="tVal">0.00</b><span id="tBest"></span><div id="pips"></div><div id="combo">x2</div></div>
   <div id="ammo"><div id="rounds"></div><p id="ammoTip">Right Click Or R To Reload</p></div>
+  <div id="duo1"><b>Player 1</b><em id="sc1">0</em><div id="rounds1" class="rds"></div></div><div id="duo2"><b>Player 2</b><em id="sc2">0</em><div id="rounds2" class="rds"></div></div>
   <div id="prompt"></div><div id="reloadTip"><b>Reload</b><span id="rtH">Pull The Trigger Again Or Shoot Off The Screen</span></div>
   <div id="sbx"><button data-op="mix">Randomize</button><button data-op="reset">Reset Targets</button><span>Targets</span><button class="n" data-op="0">6</button><button class="n" data-op="1">10</button><button class="n" data-op="2">20</button><button data-op="leave">Leave</button></div>
   <button id="tReload">Reload</button><button id="tPause">Pause</button>
@@ -180,10 +186,10 @@ html.touch #sbx{right:calc(12*var(--u));flex-wrap:wrap}
   <h1 class="logo">Gun<br> <em>Range</em></h1>
   <div class="tagline">Beat The Shot Timer</div>
   <div class="lane"><h3>Gun Range And Fantasy Range</h3><p>Fifty-One Trials, Ten Sandboxes, Match Mode</p></div>
-  <div class="row"><button class="btn go" id="bPlay" data-first>Start</button><button class="btn go" id="bMatch">Match Mode</button><button class="btn" id="bTwo">Two Players</button></div>
-  <div class="row"><button class="btn" id="bDaily">Daily Match</button><button class="btn" id="bSeason">The Season</button></div>
+  <div class="row"><button class="btn go" id="bPlay" data-first>Start</button><button class="btn go" id="bMatch">Match Mode</button></div>
+  <div class="row"><button class="btn" id="bTwo">Take Turns</button><button class="btn" id="bSide">Side By Side</button><button class="btn" id="bDaily">Daily Match</button><button class="btn" id="bSeason">The Season</button></div>
   <div class="row nav"><button class="btn" id="bHow">How To Play</button><button class="btn" id="bSet">Settings</button><button class="btn" id="bTop">Top 10</button><button class="btn" id="bChg">What's New</button><button class="btn" id="bCred">Credits</button></div>
-  <p class="soon" id="tally"></p>
+  <p class="soon" id="tally"></p><p class="soon hide" id="coins"></p>
 </div><div id="ver"></div></div>
 
 <div id="select" class="screen"><div class="sign wide">
@@ -212,6 +218,8 @@ html.touch #sbx{right:calc(12*var(--u));flex-wrap:wrap}
   <div class="opt"><div><b>Crosshair</b><span>Turn it off to aim with a light gun's own sights.</span></div><button class="btn" id="oXh">On</button></div>
   <div class="opt"><div><b>Light Gun Border</b><span>A white frame for guns that track the screen by camera, such as Sinden. B turns it on and off.</span></div><button class="btn" id="oBorder">Off</button></div>
   <div class="opt"><div><b>Gun Test</b><span>Shoot five marks to see where your gun lands.</span></div><button class="btn" id="bCal">Start</button></div>
+  <div class="opt"><div><b>Joystick Guns</b><span>For two light guns at once. Line up each one with five shots.</span></div><button class="btn" id="oGun1">Player 1</button><button class="btn" id="oGun2">Player 2</button></div>
+  <div class="opt"><div><b>Coins</b><span>Keys 5 and 6 add a coin.</span></div><button class="btn" id="oCoin">Free Play</button></div>
   <div class="opt"><div><b>Border Width</b></div><button class="btn" id="oBw">3</button></div></div>
   <div class="row"><button class="btn" data-back id="bSetDone">Back</button></div>
 </div></div>
@@ -255,8 +263,10 @@ html.touch #sbx{right:calc(12*var(--u));flex-wrap:wrap}
 <div id="mcard"><div class="sign"><p id="mRound">Round 1 Of 10</p><h2 id="mName">Steel Rush</h2><p id="mGoal"></p><div class="mi"><span id="mTime"></span><span id="mGun"></span><span id="mRace" class="hide"></span></div><div class="mf"><div id="mDots" class="mdots"></div><span id="mLife"></span><span id="mScore"></span></div></div></div>
 <div id="border"></div>
 <div id="xh"><svg viewBox="-22 -22 44 44"><circle class="s" r="13"/><circle class="r" r="13"/><path class="s" d="M-21 0h7M14 0h7M0 -21v7M0 14v7"/><path class="r" d="M-21 0h7M14 0h7M0 -21v7M0 14v7"/><circle class="d" r="2.2"/></svg></div>
+<div id="xh2"><svg viewBox="-22 -22 44 44"><circle class="s" r="13"/><circle class="r" r="13"/><path class="s" d="M-21 0h7M14 0h7M0 -21v7M0 14v7"/><path class="r" d="M-21 0h7M14 0h7M0 -21v7M0 14v7"/><circle class="d" r="2.2"/></svg></div>
+<div id="cabN" role="status"></div>
 
-<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/","./lib/jss-look.js":"./lib/jss-look.js?v=__V__","./lib/jss-fx.js":"./lib/jss-fx.js?v=__V__","./__D__src/lowmem.js":"./__D__src/lowmem.js?v=__V__","./__D__src/plan.js":"./__D__src/plan.js?v=__V__","./__D__src/sandbox.js":"./__D__src/sandbox.js?v=__V__","./__D__src/rifle.js":"./__D__src/rifle.js?v=__V__","./__D__src/season.js":"./__D__src/season.js?v=__V__","./__D__src/trophies.js":"./__D__src/trophies.js?v=__V__","./__D__src/match.js":"./__D__src/match.js?v=__V__","./__D__src/pins.js":"./__D__src/pins.js?v=__V__","./__D__src/runner.js":"./__D__src/runner.js?v=__V__","./__D__src/board.js":"./__D__src/board.js?v=__V__","./__D__src/cal.js":"./__D__src/cal.js?v=__V__","./__D__src/hold.js":"./__D__src/hold.js?v=__V__","./__D__src/core.js":"./__D__src/core.js?v=__V__","./__D__src/audio.js":"./__D__src/audio.js?v=__V__","./__D__src/sfx-list.js":"./__D__src/sfx-list.js?v=__V__","./__D__src/fx.js":"./__D__src/fx.js?v=__V__","./__D__src/venues.js":"./__D__src/venues.js?v=__V__","./__D__src/places.js":"./__D__src/places.js?v=__V__","./__D__src/courses.js":"./__D__src/courses.js?v=__V__","./__D__src/tour.js":"./__D__src/tour.js?v=__V__","./__D__src/arena.js":"./__D__src/arena.js?v=__V__","./__D__src/arcade.js":"./__D__src/arcade.js?v=__V__","./__D__src/main.js":"./__D__src/main.js?v=__V__"}}</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/","./lib/jss-look.js":"./lib/jss-look.js?v=__V__","./lib/jss-fx.js":"./lib/jss-fx.js?v=__V__","./__D__src/lowmem.js":"./__D__src/lowmem.js?v=__V__","./__D__src/plan.js":"./__D__src/plan.js?v=__V__","./__D__src/sandbox.js":"./__D__src/sandbox.js?v=__V__","./__D__src/rifle.js":"./__D__src/rifle.js?v=__V__","./__D__src/season.js":"./__D__src/season.js?v=__V__","./__D__src/trophies.js":"./__D__src/trophies.js?v=__V__","./__D__src/match.js":"./__D__src/match.js?v=__V__","./__D__src/pins.js":"./__D__src/pins.js?v=__V__","./__D__src/runner.js":"./__D__src/runner.js?v=__V__","./__D__src/board.js":"./__D__src/board.js?v=__V__","./__D__src/cal.js":"./__D__src/cal.js?v=__V__","./__D__src/side.js":"./__D__src/side.js?v=__V__","./__D__src/cabinet.js":"./__D__src/cabinet.js?v=__V__","./__D__src/hold.js":"./__D__src/hold.js?v=__V__","./__D__src/core.js":"./__D__src/core.js?v=__V__","./__D__src/audio.js":"./__D__src/audio.js?v=__V__","./__D__src/sfx-list.js":"./__D__src/sfx-list.js?v=__V__","./__D__src/fx.js":"./__D__src/fx.js?v=__V__","./__D__src/venues.js":"./__D__src/venues.js?v=__V__","./__D__src/places.js":"./__D__src/places.js?v=__V__","./__D__src/courses.js":"./__D__src/courses.js?v=__V__","./__D__src/tour.js":"./__D__src/tour.js?v=__V__","./__D__src/arena.js":"./__D__src/arena.js?v=__V__","./__D__src/arcade.js":"./__D__src/arcade.js?v=__V__","./__D__src/main.js":"./__D__src/main.js?v=__V__"}}</script>
 <script src="jss-pad.js"></script>
 <script type="module" src="__D__src/main.js?v=__V__"></script>
 <script>window.JSS_CFG={slug:'gun-range',title:'#title.on',orient:'landscape',uiSfx:true,uiIn:'.screen'}</script>
