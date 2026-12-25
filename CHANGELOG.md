@@ -1,6 +1,6 @@
 # Gun Range Changelog
 
-## 0.9.0 The Season (Not Published Yet; Names Are Working Names)
+## 0.9.0 The Season (25 Dec 2026, Test Page Only; Names Are Working Names)
 - **Repeatable matches** (`dealFrom` in `next/src/match.js`, `next/src/season.js`): a number always deals the same ten rounds with every target in the same place. Choices made during play (which card turns, what a foam target is worth) repeat too: each kind has its own dice (`rolls`), so shooting faster does not change them.
 - **Daily Match:** one deal a day, made from the date. The first try counts from the moment it starts and is saved round by round; anything after is practice.
 - **The Season:** six match days, each with a host range that is in the deal and stages the last round. Best four of six count, twelve hosts over two seasons. Finishing all six lets you sign the card and opens the next season. One player at a time.
