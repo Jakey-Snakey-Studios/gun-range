@@ -4,6 +4,8 @@
 - **Two Players** in Match Mode: both play the same rounds in turn, each with their own score, misses and streak. Start 1 and Start 2 (keys 1 and 2) work from the title.
 - **Top 10** for Match Mode with three initials, by shooting the letters or typing (`next/src/board.js`, after Steel Badge's board).
 - **Attract mode:** a minute alone on the title and the range plays by itself, then shows the Top 10. A trigger, key or controller button brings the title back. The demo saves nothing.
+- **Steadier aim:** explosions can no longer move the view by more than a quarter of a degree while a round is live.
+- The Pumpkin Hill giant is now the Giant Pumpkin (working title).
 - **Gun Test** in Settings (`next/src/cal.js`): five marks and a shot off the screen show how far off a light gun is and which buttons the game hears.
 
 ## 0.7.0 Match Mode, Pins And Runners (24 Dec 2026, Test Page Only)

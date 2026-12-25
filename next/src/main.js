@@ -7,7 +7,7 @@ import { STAGES } from './arcade.js';
 import { COURSES, POOL, NT, warm, prewarm, warmMarks } from './courses.js';
 import { SB } from './sandbox.js';
 import { ROUNDS, LIVES, GOALS as MGOALS, deal, multOf, scoreOf } from './match.js';
-import { enterRuns, drawTop } from './board.js';
+import { enterRuns, drawTop, done as iniDone } from './board.js';
 import { openCal } from './cal.js';
 import { HOLDS, stepHold, pose, bendArm } from './hold.js';
 import { RF, SCOPE, buildRifle, stepRifle, scopeView, drawScope } from './rifle.js';
@@ -303,7 +303,7 @@ function stepBot(dt) {
 const LK = new THREE.Vector3(), FL = new THREE.PointLight(0xffc27a, 0, 9, 1.8);
 function stepCam(dt) { if (!W) return; const nx = clamp(AIM.x / innerWidth * 2 - 1, -1, 1), ny = clamp(1 - AIM.y / innerHeight * 2, -1, 1); G.camKick *= Math.exp(-dt * 15);
   const l = cam.userData.look || (G.run && G.state !== 'title' && G.state !== 'select' ? L().look : [0, 1.25, -12]); _d.set(...l); if (G.state === 'stand' || G.state === 'card' || !LK.lengthSq()) LK.copy(_d); else LK.lerp(_d, 1 - Math.exp(-dt * 5));
-  cam.position.copy(W.eye); if (Q.get('cam')) { const c = Q.get('cam').split(',').map(Number); cam.position.set(c[0], c[1], c[2]); LK.set(c[3], c[4], c[5]) } if (G.run && G.run.cam && G.state !== 'title' && G.state !== 'select') G.run.cam(cam.position, LK); const CA = window.__camAt; if (CA) { cam.position.set(CA[0], CA[1], CA[2]); LK.set(CA[3], CA[4], CA[5]); const f = CA[6] || L().fov; if (cam.fov !== f) { cam.fov = f; cam.updateProjectionMatrix() } } cam.lookAt(LK); const q = cam.fov / 33; cam.rotateY(-nx * 0.012 * q); cam.rotateX((ny * 0.008 + Math.sin(G.t * 1.1) * 0.0022 + G.camKick * 0.0125) * q); cam.rotateZ((G.kr || 0) * G.camKick * 0.006); if (G.shake > 0.001) { const s = G.shake * 0.02 * q; cam.rotateX(Math.sin(G.t * 71) * s); cam.rotateY(Math.sin(G.t * 83 + 1) * s) } }
+  cam.position.copy(W.eye); if (Q.get('cam')) { const c = Q.get('cam').split(',').map(Number); cam.position.set(c[0], c[1], c[2]); LK.set(c[3], c[4], c[5]) } if (G.run && G.run.cam && G.state !== 'title' && G.state !== 'select') G.run.cam(cam.position, LK); const CA = window.__camAt; if (CA) { cam.position.set(CA[0], CA[1], CA[2]); LK.set(CA[3], CA[4], CA[5]); const f = CA[6] || L().fov; if (cam.fov !== f) { cam.fov = f; cam.updateProjectionMatrix() } } cam.lookAt(LK); const q = cam.fov / 33; cam.rotateY(-nx * 0.012 * q); cam.rotateX((ny * 0.008 + Math.sin(G.t * 1.1) * 0.0022 + G.camKick * 0.0125) * q); cam.rotateZ((G.kr || 0) * G.camKick * 0.006); if (G.shake > 0.001) { const s = Math.min(G.shake * 0.02 * q, G.state === 'play' ? 0.0031 : 1); /* a live round never moves the aim by more than a quarter of a degree */ cam.rotateX(Math.sin(G.t * 71) * s); cam.rotateY(Math.sin(G.t * 83 + 1) * s) } }
 
 // ---------- main loop ----------
 let last = performance.now(); const CAP = +Q.get('cap') || 0, SPEED = +Q.get('speed') || 1;   /* test switches */
@@ -368,7 +368,7 @@ const LIST = (() => {
 // ---------- menus wiring ----------
 $('bPlay').onclick = () => { unlock(); toSelect() }; $('bAgain').onclick = () => G.mt ? mtStart(G.mt.n) : begin(G.ci, G.li); $('bMatch').onclick = $('bSelM').onclick = () => { unlock(); mtStart() }; $('bTwo').onclick = () => { unlock(); mtStart(2) }; $('bCal').onclick = () => { sheet(); openCal() }; $('bZones').onclick = () => toSelect(); $('bSelBack').onclick = () => toTitle();
 $('bResume').onclick = () => resume(); $('bRestart').onclick = () => { G.paused = false; G.mt ? mtStart(G.mt.n) : begin(G.ci, G.li) }; $('bQuit').onclick = () => { G.paused = false; toSelect() };
-function sheet() { const s = document.querySelector('.sheet.on'); if (!s) return false; s.classList.remove('on'); return true }
+function sheet() { const s = document.querySelector('.sheet.on'); if (!s) return false; if (s.id === 'ini') { /* leaving the initials keeps what was typed and lets the next player have a turn */ iniDone(); return true } s.classList.remove('on'); return true }
 window.__sheet = () => sheet() || (G.state === 'select' ? (toTitle(), true) : false); const openS = id => () => { sheet(); $(id).classList.add('on'); const c = $(id).querySelector('.chg'); if (c) c.scrollTop = 0 };
 $('bSet').onclick = $('bPSet').onclick = openS('settings'); $('bHow').onclick = $('bPHow').onclick = openS('how'); $('bChg').onclick = openS('changes'); $('bTop').onclick = $('bRTop').onclick = () => { drawTop(); openS('top')() }; $('bCred').onclick = openS('cred');
 document.querySelectorAll('[data-back]').forEach(b => b.onclick = sheet);
