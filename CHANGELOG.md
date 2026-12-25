@@ -1,6 +1,6 @@
 # Gun Range Changelog
 
-## 0.10.0 Side By Side (Not Published Yet; Name Is A Working Name)
+## 0.10.0 Side By Side (25 Dec 2026, Test Page Only; Name Is A Working Name)
 - **Side By Side** (`next/src/side.js`): two players on one range at once, red against blue, each with a gun, crosshair, rounds and score. Ten pistol rounds; a target pays whoever drops it, a white one costs 200, the round winner gets 300 and the last round counts double. Nothing goes on the Top 10. The old two-player mode is now Take Turns.
 - **Cabinet layer** (`next/src/cabinet.js`, a copy of Steel Badge's with small additions marked in it): light guns in joystick mode with a five-shot setup in Settings, a controller as player 2, start keys 1 and 2, coin keys 5 and 6. Free Play is on until it is turned off in Settings. A coin buys a range or a match; Shoot Again and Next Level on a range are free.
 - **Top 10 for every range level** (`next/src/board.js`): scores go on by themselves under the last initials used; Sign Top 10 on the result card changes them.
