@@ -19,12 +19,12 @@ try {
     fs.writeFileSync(path.join(ROOT, `tools/shots/match_pool_${arg[0]}.jpg`), Buffer.from(sh, 'base64'));
   }
   if (mode === 'full') for (let g = 0; g < (+arg[0] || 1); g++) {
-    await open(`bot&match${process.env.SKILL ? '&skill=' + process.env.SKILL : ''}`); let wait = 0, was = Date.now(), film = 0; const loads = [], reel = [];
+    await open(`bot&match${process.env.SP ? '&' + process.env.SP : ''}${process.env.SKILL ? '&skill=' + process.env.SKILL : ''}`); let wait = 0, was = Date.now(), film = 0; const loads = [], reel = [];
     for (;;) { const s = await pg.evaluate(() => [__G.state, !!(__G.mt && __G.mt.ready)]), now = Date.now(); if (s[0] === 'card' && !s[1]) wait += now - was; else if (wait) { loads.push((wait / 1000).toFixed(1)); wait = 0 } was = now; if (process.env.FILM && now - film > 650) { film = now; reel.push('data:image/jpeg;base64,' + (await pg.screenshot({ type: 'jpeg', quality: 55 })).toString('base64')) } if (s[0] === 'done') break; await zz(50) }
     /* FILM=1: a picture every 0.65 s, in sheets of 48 (tools/shots/film_<sheet>.jpg), to watch the match go by */
     for (let i = 0; i < reel.length; i += 48) { const sh = await pg.evaluate(async p => { const k = document.createElement('canvas'); k.width = 1920; k.height = 180 * Math.ceil(p.length / 6); const x = k.getContext('2d'); for (let i = 0; i < p.length; i++) { const m = new Image(); m.src = p[i]; await m.decode(); x.drawImage(m, i % 6 * 320, (i / 6 | 0) * 180, 318, 178) } return k.toDataURL('image/jpeg', 0.85).split(',')[1] }, reel.slice(i, i + 48)); fs.writeFileSync(path.join(ROOT, `tools/shots/film_${i / 48}.jpg`), Buffer.from(sh, 'base64')) }
     const r = await pg.evaluate(() => ({ L: __log.filter(l => typeof l[0] === 'number'), sc: __G.mt.score, miss: __G.mt.miss, ks: __G.mt.Q.map(q => q.k) }));
-    for (const l of r.L) console.log('   ', l.join('  ')); ok(new Set(r.ks).size === 10 && (r.miss >= 3 || r.L.length === 10), `match ${g + 1}: ${r.sc} points, ${r.miss} misses, waits for new places ${loads.join(' ')} s`);
+    for (const l of r.L) console.log('   ', l.join('  ')); ok(new Set(r.ks).size === (/day=/.test(process.env.SP) ? 9 : 10) && (r.miss >= 3 || r.L.length === 10), `match ${g + 1}: ${r.sc} points, ${r.miss} misses, waits for new places ${loads.join(' ')} s`);
   }
   if (mode === 'flow') {
     await open('deal=six:0,one:0,red:1,cans:0'); const on = id => pg.evaluate(id => !!document.getElementById(id).getClientRects().length && getComputedStyle(document.getElementById(id)).visibility !== 'hidden', id), stat = s => pg.waitForFunction(s => __G.state === s, s, { timeout: 30000 });
