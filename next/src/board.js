@@ -4,13 +4,15 @@ import { $, store } from './core.js';
 const KEY = 'match.top'; let cur = 0, name = '', fresh = true;
 const clean = l => (Array.isArray(l) ? l : []).filter(o => o && o.s > 0 && isFinite(o.s)).map(o => ({ n: String(o.n || '').replace(/[^A-Z]/g, '').slice(0, 3) || 'AAA', s: Math.floor(o.s), r: Math.max(0, Math.min(10, o.r | 0)), id: +o.id || 0 })).sort((a, b) => b.s - a.s).slice(0, 10);
 const read = () => clean(store.get(KEY, [])), write = l => store.set(KEY, l), num = v => v.toLocaleString('en-CA'), ini = () => clean([{ n: store.get('ini', 'AAA'), s: 1 }])[0].n;
-/* s score, r rounds cleared. True when it makes the board, and the initials sheet opens */
-export function enterRun(s, r) { let l = read(); if (!(s > 0) || (l.length === 10 && s <= l[9].s)) return false; name = ini(); fresh = true; cur = Date.now(); l = clean([...l, { n: name, s, r, id: cur }]); write(l); $('iniP').textContent = `Place ${l.findIndex(o => o.id === cur) + 1}, ${num(s)} Points`; show(); $('ini').classList.add('on'); $('iniOk').focus({ preventScroll: true }); return true }
+/* L: one entry a player, { s score, r rounds cleared, who }. Every score that makes the board is saved at once, then each player gets the initials sheet in turn. True when at least one did */
+let line = [];
+export function enterRuns(L) { let l = read(); const t = Date.now(), q = L.filter(o => o.s > 0).map((o, i) => ({ n: ini(), s: o.s, r: o.r, id: t + i, who: o.who || '' })); l = clean([...l, ...q]); line = q.filter(o => l.some(x => x.id === o.id)); if (!line.length) return false; write(l); return ask() }
+function ask() { const o = line.shift(); if (!o) return false; name = ini(); fresh = true; cur = o.id; $('iniP').textContent = `${o.who ? o.who + ': ' : ''}Place ${read().findIndex(x => x.id === cur) + 1}, ${num(o.s)} Points`; show(); $('ini').classList.add('on'); $('iniOk').focus({ preventScroll: true }); return true }
 function show() { for (let i = 0; i < 3; i++) $('iniL').children[i].textContent = name[i] || '\u2013' }
 /* the first letter replaces the name that was there */
 function letter(c) { if (fresh) name = ''; fresh = false; if (name.length < 3) name += c; show() }
 function del() { fresh = false; name = name.slice(0, -1); show() }
-function done() { if (name) { const l = read(), o = l.find(o => o.id === cur); if (o) { o.n = name; write(l) } store.set('ini', name) } $('ini').classList.remove('on'); drawTop(cur); $('top').classList.add('on') }
+function done() { if (name) { const l = read(), o = l.find(o => o.id === cur); if (o) { o.n = name; write(l) } store.set('ini', name) } $('ini').classList.remove('on'); if (ask()) return; drawTop(cur); $('top').classList.add('on') }
 export function drawTop(hl = 0) { const l = read(); $('topB').innerHTML = l.length ? l.map((o, i) => `<div class="hs${o.id && o.id === hl ? ' me' : ''}"><i>${i + 1}</i><b>${o.n}</b><span>${o.r} Of 10 Rounds</span><em>${num(o.s)}</em></div>`).join('') : '<p>No Matches Yet. Finish One To Set The First Score.</p>' }
 $('iniG').innerHTML = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(c => `<button class="btn" data-l="${c}">${c}</button>`).join('') + '<button class="btn w" data-l="del">Delete</button><button class="btn w go" id="iniOk" data-l="ok" data-first>Done</button>';
 $('iniG').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; const c = b.dataset.l; c === 'del' ? del() : c === 'ok' ? done() : letter(c) });

@@ -7,7 +7,7 @@ import { STAGES } from './arcade.js';
 import { COURSES, POOL, NT, warm, prewarm, warmMarks } from './courses.js';
 import { SB } from './sandbox.js';
 import { ROUNDS, LIVES, GOALS as MGOALS, deal, multOf, scoreOf } from './match.js';
-import { enterRun, drawTop } from './board.js';
+import { enterRuns, drawTop } from './board.js';
 import { openCal } from './cal.js';
 import { HOLDS, stepHold, pose, bendArm } from './hold.js';
 import { RF, SCOPE, buildRifle, stepRifle, scopeView, drawScope } from './rifle.js';
@@ -125,10 +125,10 @@ const PLAY = () => G.state === 'play' || G.state === 'stand', inMenu = () => !PL
 addEventListener('pointermove', e => { if (G.bot && e.isTrusted) return; AIM.x = e.clientX; AIM.y = e.clientY; AIM.out = edge(e.clientX, e.clientY) });
 const TOUCHY = HANDHELD; document.documentElement.classList.toggle('touch', TOUCHY);
 addEventListener('pointerdown', e => {
+  if (ATT.on) { unlock(); attStop(); e.preventDefault(); return }
   if (e.target.closest && e.target.closest('#tReload')) { unlock(); startReload(true); return }
   if (e.target.closest && e.target.closest('#tPause')) { if (PLAY() || (G.state === 'card' && G.mt.ready)) pause(); return }
   { const b = e.target.closest && e.target.closest('#sbx button'); if (b && PLAY() && !G.paused && e.button === 0) { unlock(); sandbox(b.dataset.op); return } }
-  if (ATT.on) { unlock(); attStop(); e.preventDefault(); return }
   unlock(); if (G.bot && e.isTrusted && !SHOWCASE) stopBot();
   AIM.x = e.clientX; AIM.y = e.clientY; AIM.out = edge(e.clientX, e.clientY);
   if (G.state === 'card' && !G.paused && e.button === 0) G.mt.skip = true;
@@ -141,7 +141,7 @@ addEventListener('pointerdown', e => {
 document.addEventListener('mouseleave', () => { AIM.out = true });
 addEventListener('contextmenu', e => e.preventDefault()); addEventListener('auxclick', e => e.preventDefault());
 addEventListener('keydown', e => {
-  if (e.repeat) return; const k = e.key.toLowerCase(); unlock(); if (ATT.on) { attStop(); return } if ((k === 'escape' || k === 'p') && sheet()) return;
+  if (e.repeat) return; const k = e.key.toLowerCase(); unlock(); if (ATT.on) { e.preventDefault(); attStop(); return } if ((k === 'escape' || k === 'p') && sheet()) return;
   if (k === 'b') { setBorder(!OPT.border); return }
   /* the cabinet's start buttons: 1 for one player, 2 for two */ if (G.state === 'title' && !document.querySelector('.sheet.on') && (k === '1' || k === '2')) { mtStart(+k); return }
   if (k === 'escape' || k === 'p') { if (PLAY() || (G.state === 'card' && G.mt.ready)) G.paused ? resume() : pause(); else if (G.state === 'select') toTitle(); return }
@@ -237,12 +237,12 @@ function mtJudge(dt) { const M = G.mt, q = M.q, r = G.run; if (q.time) { M.left 
 function mtEnd(ok, why) { const M = G.mt, p = scoreOf(M.q, G.run, ok, M.left, G.shots, G.hits, M.streak); G.state = 'ending'; G.endT = 0; AIM.hold = false; M.res[M.i] = ok; M.score += p; M.shots += G.shots; M.hits += G.hits; if (ok) M.streak++; else { M.streak = 0; M.miss++ } $('reloadTip').classList.remove('on'); $('combo').classList.remove('on'); mtRow($('mrow')); hudPips(); mtHud(); prompt(ok ? `Cleared  +${nCA(p)}` : why, 1400, ok); if (ok) play(M.q.last ? 'jackpot' : 'ding2', { bus: AU.ui, vol: 0.55, vary: 0 }); else play('beep', { bus: AU.ui, rate: 0.55, vol: 0.5, vary: 0 }); if (window.__log) __log.push([M.i + 1, M.q.k, ok ? 'ok' : why, p, +M.left.toFixed(1), M.q.time || 0, G.shots, G.hits]) }
 function mtResults() { G.state = 'done'; const M = G.mt; /* two players: the sheet shows the winner */ M.p = M.P.reduce((b, p, i) => p.score > M.P[b].score ? i : b, 0); const tie = M.n > 1 && M.P[0].score === M.P[1].score, n = M.res.filter(Boolean).length, v = M.score, best = store.get('match.best', null), nb = best == null || v > best; if (nb && !G.bot) store.set('match.best', v); const med = v >= MGOALS[0] ? 'gold' : v >= MGOALS[1] ? 'silver' : v >= MGOALS[2] ? 'bronze' : 'none', up = { none: [2, 'Bronze'], bronze: [1, 'Silver'], silver: [0, 'Gold'] }[med];
   $('rTitle').textContent = M.n > 1 ? tie ? 'A Tie' : `Player ${M.p + 1} Wins` : M.miss >= LIVES ? 'Match Over' : n === M.Q.length ? 'Perfect Match' : 'Match Complete'; $('rTime').innerHTML = nCA(v) + '<small>Points</small>'; const mb = $('rMedal'); mb.textContent = MEDAL_NAME[med]; mb.className = 'medalBadge m-' + med; $('rShots').textContent = M.shots; $('rHits').textContent = M.hits; $('rAcc').textContent = Math.min(100, Math.round(100 * M.hits / Math.max(1, M.shots))) + '%'; $('rBest').textContent = nCA(nb && !G.bot ? v : best ?? v); $('rNew').classList.toggle('hide', !(nb && !G.bot && best != null));
-  $('rGoals').textContent = (M.n > 1 ? M.P.map((p, i) => `Player ${i + 1}: ${nCA(p.score)}`).join(', ') + '. ' : '') + `${n} Of ${M.Q.length} Rounds Cleared. ` + (up ? `${nCA(MGOALS[up[0]] - v)} more for ${up[1]}.` : 'Top Medal. Beat Your Own Best Next.'); $('bNext').classList.add('hide'); $('bRTop').classList.remove('hide'); $('bAgain').textContent = 'New Match'; $('bAgain').classList.add('go'); mtRow($('mrow')); hud(false); screen('res'); buildMenus(); post(`Match: ${nCA(v)} Points, ${MEDAL_NAME[med]}`); if (!G.bot && !Q.has('deal')) enterRun(v, n) }
+  $('rGoals').textContent = (M.n > 1 ? M.P.map((p, i) => `Player ${i + 1}: ${nCA(p.score)}`).join(', ') + '. ' : '') + `${n} Of ${M.Q.length} Rounds Cleared. ` + (up ? `${nCA(MGOALS[up[0]] - v)} more for ${up[1]}.` : 'Top Medal. Beat Your Own Best Next.'); $('bNext').classList.add('hide'); $('bRTop').classList.remove('hide'); $('bAgain').textContent = 'New Match'; $('bAgain').classList.add('go'); mtRow($('mrow')); hud(false); screen('res'); buildMenus(); post(`Match: ${nCA(v)} Points, ${MEDAL_NAME[med]}`); if (!G.bot && !Q.has('deal')) enterRuns(M.P.map((p, i) => ({ s: p.score, r: p.res.filter(Boolean).length, who: M.n > 1 ? `Player ${i + 1}` : '' }))) }
 /* ---------- attract mode: left alone on the title for a minute, the range plays a few rounds by itself, then shows the Top 10, and so on until somebody pulls a trigger ---------- */
 const IDLE = +Q.get('idle') || 60, ATT = { on: '', t: 0, seen: 0, vol: 1 }; for (const e of ['pointermove', 'pointerdown', 'keydown', 'wheel']) addEventListener(e, () => { ATT.t = 0 }, { passive: true, capture: true });
 function attStop() { if (!ATT.on) return false; const d = ATT.on === 'demo'; ATT.on = ''; ATT.t = 0; setVol(ATT.vol); $('att').classList.remove('on'); $('top').classList.remove('on'); G.bot = false; if (d) toTitle(); return true }
 function attDemo() { ATT.on = 'demo'; ATT.seen = 0; $('top').classList.remove('on'); ATT.vol = AU.vol; setVol(AU.vol * 0.35); G.bot = true; $('att').classList.add('on'); mtStart() }
-function attStep(dt) { if (BOT) return; const pad = window.JSSPAD && JSSPAD.pad(); if (pad && pad.buttons.some(b => b.pressed)) { ATT.t = 0; if (attStop()) return } if (ATT.on === 'demo') { ATT.seen += dt; if (G.state === 'done' || (ATT.seen > 70 && G.state === 'card')) { attStop(); ATT.on = 'top'; ATT.seen = 0; ATT.vol = AU.vol; drawTop(); $('top').classList.add('on'); $('att').classList.add('on') } return } if (ATT.on === 'top') { if ((ATT.seen += dt) > 12) attDemo(); return }
+function attStep(dt) { if (BOT) return; const pad = window.JSSPAD && JSSPAD.pad(); if (pad && pad.buttons.some(b => b.pressed)) { ATT.t = 0; if (attStop()) return } if (ATT.on === 'demo') { ATT.seen += dt; if (G.state === 'done' || (ATT.seen > 70 && G.state === 'card')) { attStop(); ATT.on = 'top'; ATT.seen = 0; ATT.vol = AU.vol; drawTop(); $('top').classList.add('on'); $('att').classList.add('on') } return } if (ATT.on === 'top') { /* Esc can close the board without the game hearing it */ if (!$('top').classList.contains('on')) { attStop(); return } if ((ATT.seen += dt) > 12) attDemo(); return }
   if (G.state !== 'title' || document.querySelector('.sheet.on') || document.hidden) { ATT.t = 0; return } if ((ATT.t += dt) > IDLE) attDemo() }
 function toTitle() { mtOff(); clearRun(); go('bay'); cam.fov = 33; cam.updateProjectionMatrix(); cam.userData.look = null; G.state = 'title'; G.paused = false; hud(false); screen('title'); prompt('', 1); showSet(); buildMenus() }
 function toSelect() { mtOff(); half = halfOf(C()); if (G.state !== 'title') { clearRun(); go('bay'); cam.fov = 33; cam.updateProjectionMatrix(); showSet() } G.state = 'select'; G.paused = false; hud(false); buildMenus(); screen('select'); LIST.open() }
