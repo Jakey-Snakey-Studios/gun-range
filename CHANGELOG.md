@@ -1,6 +1,6 @@
 # Gun Range Changelog
 
-## 0.8.0 Two Players And The Top 10 (Not Published Yet)
+## 0.8.0 Two Players And The Top 10 (25 Dec 2026, Test Page Only)
 - **Two Players** in Match Mode: both play the same rounds in turn, each with their own score, misses and streak. Start 1 and Start 2 (keys 1 and 2) work from the title.
 - **Top 10** for Match Mode with three initials, by shooting the letters or typing (`next/src/board.js`, after Steel Badge's board).
 - **Attract mode:** a minute alone on the title and the range plays by itself, then shows the Top 10. A trigger, key or controller button brings the title back. The demo saves nothing.
