@@ -26,7 +26,7 @@ Jacob, 24 Dec: guns must move freely and follow the cursor, all of them the same
 - [x] Match Mode: ten rounds, three misses, 23 challenges.
 - [x] Bowling Pins and Running Target trials, Pin Tables sandbox.
 - [ ] Jacob: play a match and say if the rounds are too easy or too hard, and pick names (Match Mode, Bowling Pins, Running Target, Pin Tables and the round names are working titles).
-- [ ] Ideas not started: sporting clays, a three-gun course, wind on the Long Range, a daily match.
+- [ ] Ideas not started: sporting clays, a three-gun course, wind on the Long Range. (The daily match is written in 0.9.0, not yet seen in play.)
 
 ## 0.6.0 Sandbox Ranges (Test Page, 24 Dec 2026)
 Jacob, 24 Dec: split the menu into the gun range and the fantasy range; next to the trials, a sandbox range for each type with Randomize, Reset Targets and 6, 10 or 20 targets.

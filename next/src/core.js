@@ -5,9 +5,10 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { HANDHELD, PHONE, fitModels } from './lowmem.js';
+import { chance } from './season.js';
 export { THREE, HANDHELD, PHONE };
 export const $ = id => document.getElementById(id), Q = new URLSearchParams(location.search);
-export const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, pick = a => a[Math.random() * a.length | 0];
+export const rnd = (a, b) => a + chance() * (b - a), clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, pick = a => a[chance() * a.length | 0];
 export const store = { get: (k, d) => { try { const v = localStorage.getItem('gr.' + k); return v == null ? d : JSON.parse(v) } catch (e) { return d } }, set: (k, v) => { try { localStorage.setItem('gr.' + k, JSON.stringify(v)) } catch (e) {} } };
 
 export const R = new THREE.WebGLRenderer({ canvas: $('c'), antialias: HANDHELD || Q.get('look') === '0', powerPreference: 'high-performance' });
@@ -72,7 +73,7 @@ const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Eule
 /* a box whose texture runs at real size: 1 UV unit = 1 metre on every face */
 /* a timber: grain along its length, each face cut from inside a single board of the texture, so no seams run across it */
 const BOARDS = { dark_wooden_planks: [[0.065, 0.15], [0.17, 0.26], [0.28, 0.37], [0.39, 0.49], [0.51, 0.6], [0.62, 0.715], [0.735, 0.825]], Planks037A: Array.from({ length: 16 }, (_, i) => [i / 16 + 0.006, (i + 1) / 16 - 0.006]) };
-function timberUV(w, h, d, bd, rep) { const g = new THREE.BoxGeometry(w, h, d), u = g.attributes.uv, n = g.attributes.normal, p = g.attributes.position, S = [w, h, d], len = S.indexOf(Math.max(w, h, d)), off = Math.random(); for (let f = 0; f < 6; f++) { const [a, b] = bd[Math.random() * bd.length | 0], i0 = f * 4, na = [n.getX(i0), n.getY(i0), n.getZ(i0)].map(Math.abs), ax = na.indexOf(Math.max(...na)), rest = [0, 1, 2].filter(k => k !== ax), L = rest.includes(len) ? len : rest[0], X = rest.find(k => k !== L); for (let i = i0; i < i0 + 4; i++) { const q = [p.getX(i), p.getY(i), p.getZ(i)]; u.setXY(i, q[L] * 0.7 / rep[0] + off, (1 - (a + (b - a) * (q[X] / S[X] + 0.5))) / rep[1]) } } return g }
+function timberUV(w, h, d, bd, rep) { const g = new THREE.BoxGeometry(w, h, d), u = g.attributes.uv, n = g.attributes.normal, p = g.attributes.position, S = [w, h, d], len = S.indexOf(Math.max(w, h, d)), off = chance(); for (let f = 0; f < 6; f++) { const [a, b] = bd[chance() * bd.length | 0], i0 = f * 4, na = [n.getX(i0), n.getY(i0), n.getZ(i0)].map(Math.abs), ax = na.indexOf(Math.max(...na)), rest = [0, 1, 2].filter(k => k !== ax), L = rest.includes(len) ? len : rest[0], X = rest.find(k => k !== L); for (let i = i0; i < i0 + 4; i++) { const q = [p.getX(i), p.getY(i), p.getZ(i)]; u.setXY(i, q[L] * 0.7 / rep[0] + off, (1 - (a + (b - a) * (q[X] / S[X] + 0.5))) / rep[1]) } } return g }
 export function boxUV(w, h, d, m) { const bd = m && BOARDS[m.userData.tex]; if (bd) { const s = [w, h, d].sort((a, b) => a - b); if (s[1] < 0.55) return timberUV(w, h, d, bd, m.userData.rep) } const g = new THREE.BoxGeometry(w, h, d), u = g.attributes.uv, n = g.attributes.normal, p = g.attributes.position; for (let i = 0; i < p.count; i++) { const nx = Math.abs(n.getX(i)), ny = Math.abs(n.getY(i)); u.setXY(i, nx > 0.5 ? p.getZ(i) : p.getX(i), ny > 0.5 ? p.getZ(i) : p.getY(i)) } return g }
 
 export * from './fx.js';   /* sparks, smoke, dust, chips and marks */

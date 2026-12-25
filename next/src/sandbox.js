@@ -3,9 +3,10 @@ import { THREE, rnd, pbr, chips, puff, cam } from './core.js';
 import { P, paperTex, RINGK } from './venues.js';
 import { at } from './audio.js';
 import { plan, rng, VIEW, SIZES } from './plan.js';
+import { chance } from './season.js';
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 /* the layout on show. main.js changes the seed for Randomize and leaves it alone for Reset */
-export const SB = { seed: 1, fresh() { SB.seed = 1 + Math.floor(Math.random() * 1e6) } };
+export const SB = { seed: 1, fresh() { SB.seed = 1 + Math.floor(chance() * 1e6) } };
 export function SANDBOX(K) {
   const { Run, once, rack, gong, popper, tree, star, can, bottle, wood, pine, orange, white, holeMat, mark, clays, arcade, pin, pinTable } = K, T = K.kit;
   /* everything built inside f stands on ground at height y */

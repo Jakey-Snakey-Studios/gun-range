@@ -9,9 +9,11 @@ import { TOUR } from './tour.js';
 import { CHALLENGES } from './match.js';
 import { pinTable, pin, PIN } from './pins.js';
 import { runner, runs } from './runner.js';
+import { TROPHIES } from './trophies.js';
+import { chance, outside } from './season.js';
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), _p = V3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4(), _e = new THREE.Euler(), _s = V3(1, 1, 1);
-const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]] } return a };
-const M = {}, once = (k, f) => M[k] || (M[k] = f());
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = chance() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]] } return a };
+const M = {}, once = (k, f) => M[k] || (M[k] = outside(f));
 const rust = () => pbr('Rust009', [2, 2], { metal: 0.45, col: 0x9a8a7a }), wood = () => pbr('dark_wooden_planks', [0.8, 0.8], { col: 0xdac7ae }), pine = () => pbr('Planks037A', [0.8, 0.8], { col: 0xcdb898 });
 const white = () => once('white', () => pbr('SteelWhite', [1, 1], { metal: 0.15, col: 0xffffff, env: 1.1 }).clone()), orange = () => once('orange', () => { const m = pbr('SteelWhite', [1, 1], { metal: 0.12, col: 0xff6a1c, env: 1 }).clone(); return m });
 export function warm() { splatMat(); holeMat(); for (const f of [rust, wood, pine, white, orange, clayM, tan, noShoot, chainM]) f() }
@@ -30,7 +32,7 @@ const chainM = () => once('chain', () => new THREE.MeshStandardMaterial({ color:
 class Run {
   constructor(V) { this.V = V; this.g = new THREE.Group(); V.S.add(this.g); this.t = []; this.hit = []; this.solid = []; this.bodies = []; this.time = 0; this.score = 0; this.live = false; this.over = false }
   add(o, kind) { this.g.add(o); if (kind) { o.userData.kind = kind; this.solid.push(o) } return o }
-  box(w, h, d, m, x, y, z, kind) { let g; if (this.reuse) { /* the sandboxes rebuild often: timbers of the same size (to a centimetre) share one shape, in three cuts of the board */ const q = [w, h, d].map(v => Math.max(0.012, Math.round(v * 100) / 100)); g = once("bx" + q + m.uuid + (Math.random() * 3 | 0), () => { const b = boxUV(...q, m); b.userData.keep = true; return b }) } const o = new THREE.Mesh(g || boxUV(w, h, d, m), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return this.add(o, kind) }
+  box(w, h, d, m, x, y, z, kind) { let g; if (this.reuse) { /* the sandboxes rebuild often: timbers of the same size (to a centimetre) share one shape, in three cuts of the board */ const q = [w, h, d].map(v => Math.max(0.012, Math.round(v * 100) / 100)); g = once("bx" + q + m.uuid + (chance() * 3 | 0), () => { const b = boxUV(...q, m); b.userData.keep = true; return b }) } const o = new THREE.Mesh(g || boxUV(w, h, d, m), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return this.add(o, kind) }
   tgt(t, mesh) { mesh.userData.tgt = t; mesh.castShadow = mesh.receiveShadow = true; t.mesh = t.mesh || mesh; t.on = t.on ?? true; this.hit.push(mesh); if (!this.t.includes(t)) this.t.push(t); return t }
   body(b) { this.bodies.push(b); if (this.bodies.length > 260) { const o = this.bodies.shift(); o.o.removeFromParent() } return b }
   step(dt) { if (this.live) this.time += dt; for (const t of this.t) if (t.step) t.step(dt); for (const b of this.bodies) b.step(dt); if (this.tick) this.tick(dt) }
@@ -42,7 +44,7 @@ class Run {
   end() { this.dead = true; this.V.S.remove(this.g); this.g.traverse(o => { if (o.isInstancedMesh) o.dispose(); /* timbers and steel bars are cut fresh for every layout */ if (o.geometry && o.geometry.type === 'BoxGeometry' && !o.geometry.userData.keep) o.geometry.dispose(); if (o.isSkinnedMesh) o.skeleton.dispose(); if (o.material && o.material.userData.own) { o.material.map && o.material.map.dispose(); o.material.dispose() } }) }
 }
 const plateN = h => { const n = V3(0, 0, 1).transformDirection(h.object.matrixWorld); return n.dot(h.dir) > 0 ? n.negate() : n };
-function steelHit(t, h, big) { hitSteel(h.point, plateN(h), h.object.material.color ? h.object.material.color.getHex() : 0xffffff, big); mark(h.object, h.point, splatMat(), rnd(0.075, 0.11)); at(big ? 'gong' : 'plate', h.point, cam, { vol: big ? 1 : 0.95, rate: t.pitch || 1, send: 0.35 }); if (Math.random() < 0.3) at('rico', h.point, cam, { vol: 0.28, delay: 0.02 }) }
+function steelHit(t, h, big) { hitSteel(h.point, plateN(h), h.object.material.color ? h.object.material.color.getHex() : 0xffffff, big); mark(h.object, h.point, splatMat(), rnd(0.075, 0.11)); at(big ? 'gong' : 'plate', h.point, cam, { vol: big ? 1 : 0.95, rate: t.pitch || 1, send: 0.35 }); if (chance() < 0.3) at('rico', h.point, cam, { vol: 0.28, delay: 0.02 }) }
 
 /* a plate or popper on a hinge at its foot */
 function hinged(run, x, y, z, mesh, up, o = {}) {
@@ -129,8 +131,8 @@ function popups(run, L) {
   const seq = shuffle([...Array(L.n).fill(0), ...Array(L.bad).fill(1)]); while (seq[0]) shuffle(seq); const movers = L.movers || 0; let i = 0, wait = 0.15, open = []; const res = Array(L.n).fill(0); let ni = 0; run.max = L.n * 10; run.unit = 'pts';
   run.tick = dt => { if (!run.live) return;
     for (const o of [...open]) { o.t -= dt; if (o.mv) o.T.base.position.x += o.mv * dt; if (o.t <= 0) { o.T.hide(); open.splice(open.indexOf(o), 1) } }
-    if (open.length || i >= seq.length) { wait = 0.5; return } if ((wait -= dt) > 0) return; const dbl = L.dbl && Math.random() < L.dbl && i + 1 < seq.length ? 2 : 1, F = shuffle(T.filter(t => Math.abs(t.a - Math.PI / 2) < 0.1));
-    if (movers && run.mv && i > 1 && i % Math.floor(seq.length / movers) === 0 && !seq[i]) { const s = Math.random() < 0.5 ? 1 : -1; run.mv.base.position.x = -s * 3.4; const id = ni++; const o = { T: run.mv, t: 2.7, mv: s * 2.45 }; o.T.show(false, z => score(o, z, id)); at('carrier', run.mv.base.position, cam, { shot: false, vol: 0.5, loop: true, stop: 2.7, rate: 1.4 }); open.push(o); i++; return }
+    if (open.length || i >= seq.length) { wait = 0.5; return } if ((wait -= dt) > 0) return; const dbl = L.dbl && chance() < L.dbl && i + 1 < seq.length ? 2 : 1, F = shuffle(T.filter(t => Math.abs(t.a - Math.PI / 2) < 0.1));
+    if (movers && run.mv && i > 1 && i % Math.floor(seq.length / movers) === 0 && !seq[i]) { const s = chance() < 0.5 ? 1 : -1; run.mv.base.position.x = -s * 3.4; const id = ni++; const o = { T: run.mv, t: 2.7, mv: s * 2.45 }; o.T.show(false, z => score(o, z, id)); at('carrier', run.mv.base.position, cam, { shot: false, vol: 0.5, loop: true, stop: 2.7, rate: 1.4 }); open.push(o); i++; return }
     for (let k = 0; k < dbl && F[k]; k++) { const bad = !!seq[i++], id = bad ? -1 : ni++, o = { T: F[k], t: L.show * (dbl > 1 ? 1.35 : 1) }; o.T.show(bad, z => score(o, z, id)); open.push(o) } };
   const PT = { A: 10, C: 6, D: 3 }; const score = (o, z, id) => { if (z === 'X') { run.bad = (run.bad || 0) + 1; run.score = Math.max(0, run.score - 10); run.say('Do Not Shoot  -10', true); o.T.dead = true; o.t = Math.min(o.t, 0.25); play('beep', { rate: 0.55, vol: 0.4, vary: 0 }); return } run.score += PT[z]; run.say('+' + PT[z]); res[id] = z === 'A' ? 1 : 2; o.T.dead = true; o.t = Math.min(o.t, 0.16) };
   run.pipList = () => res.map(r => r ? 1 : 0); run.isDone = () => i >= seq.length && !open.length && ni > 0; run.val = () => run.score; run.bot = () => { const o = open.find(o => !o.T.bad && !o.T.dead && o.T.a < 0.5); return o ? o.T.centre() : null }; return run;
@@ -139,7 +141,7 @@ function draw(run, L) {
   const T = L.at.map(([x, z]) => turner(run, x, z)); const N = L.turns || 5, times = []; let st = 'wait', w = rnd(0.9, 2.2), t = 0, cur = null, dec = null; run.unit = 'avg'; const total = () => times.reduce((a, b) => a + b, 0) / Math.max(1, times.length);
   const over = s => { times.push(s); cur.hide(); if (dec) dec.hide(true); cur = dec = null; st = 'wait'; w = rnd(1.3, 3) };
   run.early = () => { if (st === 'wait' && times.length < N && run.live) { w = Math.max(w, 1.2); run.pen = (run.pen || 0) + 0.2; run.say('Too Early  +0.20', true); return true } };
-  run.tick = dt => { if (!run.live || times.length >= N) return; if (st === 'wait') { if ((w -= dt) <= 0) { const F = shuffle([...T]); cur = F[0]; t = 0; st = 'up'; const s = () => { const v = t + (run.pen || 0); run.pen = 0; run.say(v.toFixed(2)); over(v) }; cur.show(false, s); if (L.decoy && Math.random() < L.decoy) { dec = F[1]; dec.show(true, () => { run.pen = (run.pen || 0) + 0.5; run.say('Wrong Target  +0.50', true); dec && dec.hide(); dec = null }) } } return }
+  run.tick = dt => { if (!run.live || times.length >= N) return; if (st === 'wait') { if ((w -= dt) <= 0) { const F = shuffle([...T]); cur = F[0]; t = 0; st = 'up'; const s = () => { const v = t + (run.pen || 0); run.pen = 0; run.say(v.toFixed(2)); over(v) }; cur.show(false, s); if (L.decoy && chance() < L.decoy) { dec = F[1]; dec.show(true, () => { run.pen = (run.pen || 0) + 0.5; run.say('Wrong Target  +0.50', true); dec && dec.hide(); dec = null }) } } return }
     t += dt; if (t > 2.5) { run.say('Too Slow', true); over(2.5 + (run.pen || 0)); run.pen = 0 } };
   run.pipList = () => Array.from({ length: N }, (_, i) => times[i] != null ? 1 : 0); run.isDone = () => times.length >= N; run.val = total; run.clock = () => st === 'up' ? t : times.length ? times[times.length - 1] : 0; run.bot = () => cur && cur.a < 0.5 ? cur.centre() : null; return run;
 }
@@ -151,7 +153,7 @@ function bullseye(run, L) {
   const N = L.n || 10, shots = []; let a = 0, w = 0, z = -2.2, goal = L.from ?? -L.d, mot = null, left = L.time; run.unit = 'pts'; run.max = N * 10; run.home = false; const face = V3();
   const motor = on => { if (on && !mot) mot = play('carrier', { vol: 0.34, loop: true, rate: 1.15, send: 0.15 }); if (!on && mot) { mot.stop(); mot = null; play('steel', { vol: 0.12, rate: 1.3, send: 0.2 }) } };
   const print = (u, v) => { const g = tex.userData.g, S = 1024, x = u * S, y = (1 - v) * S, r = 0.0098 * S; const q = g.createRadialGradient(x, y, r * 0.8, x, y, r * 2.1); q.addColorStop(0, 'rgba(70,64,56,.85)'); q.addColorStop(1, 'rgba(70,64,56,0)'); g.fillStyle = q; g.beginPath(); g.arc(x, y, r * 2.1, 0, 7); g.fill(); g.strokeStyle = 'rgba(245,238,220,.9)'; g.lineWidth = 2; for (let i = 0; i < 7; i++) { const k = rnd(0, 6.28); g.beginPath(); g.moveTo(x + Math.cos(k) * r, y + Math.sin(k) * r); g.lineTo(x + Math.cos(k) * r * rnd(1.2, 1.7), y + Math.sin(k) * r * rnd(1.2, 1.7)); g.stroke() } g.globalCompositeOperation = 'destination-out'; g.beginPath(); for (let i = 0; i <= 14; i++) { const k = i / 14 * 6.283, q2 = r * rnd(0.88, 1.08); g.lineTo(x + Math.cos(k) * q2, y + Math.sin(k) * q2) } g.fill(); g.globalCompositeOperation = 'source-over'; tex.needsUpdate = true };
-  t.hit = h => { if (!run.live || shots.length >= N) return; const u = h.uv.x, v = h.uv.y, d = Math.hypot(u - 0.5, v - 0.5), s = Math.max(0, Math.min(10, 11 - Math.ceil((d - 0.0098) / RINGK))); shots.push(s); run.score += s; print(u, v); w -= 0.9; at('paper', h.point, cam, { vol: 0.95, send: 0.15 }); puff(h.point, 0xd8ccb0, 0.22, 1, 0.3); chips(h.point, 0xe9dfc4, 4, 0.4, 0.005); run.say(s === 10 ? d < 0.028 ? '10 X' : '10' : String(s)); if (Math.random() < 0.5) at('steel', V3(h.point.x, 1.6, -23), cam, { vol: 0.16, rate: 0.7 }) };
+  t.hit = h => { if (!run.live || shots.length >= N) return; const u = h.uv.x, v = h.uv.y, d = Math.hypot(u - 0.5, v - 0.5), s = Math.max(0, Math.min(10, 11 - Math.ceil((d - 0.0098) / RINGK))); shots.push(s); run.score += s; (run.holes = run.holes || []).push([+u.toFixed(3), +v.toFixed(3)]); print(u, v); w -= 0.9; at('paper', h.point, cam, { vol: 0.95, send: 0.15 }); puff(h.point, 0xd8ccb0, 0.22, 1, 0.3); chips(h.point, 0xe9dfc4, 4, 0.4, 0.005); run.say(s === 10 ? d < 0.028 ? '10 X' : '10' : String(s)); if (chance() < 0.5) at('steel', V3(h.point.x, 1.6, -23), cam, { vol: 0.16, rate: 0.7 }) };
   run.miss = () => { if (run.live && shots.length < N) { shots.push(0); run.say('Miss', true) } };
   run.tick = dt => { if (run.live) { left -= dt; if (L.to) goal = clamp(goal - L.speed * dt, -L.to, 0) } const d = goal - z, sp = run.home ? 9 : run.live ? 6 : 7; if (Math.abs(d) > 0.02) { z += clamp(d, -sp * dt, sp * dt); w += clamp(d, -1, 1) * dt * 2.2; motor(true) } else motor(false); c.position.z = z; w += (-a * 34 - w * 2.4) * dt; a += w * dt; sw.rotation.x = a };
   run.ready = () => Math.abs(goal - z) < 0.05; run.isDone = () => shots.length >= N || left <= 0; run.val = () => run.score; run.clockTxt = () => Math.max(0, left).toFixed(1) + ' Seconds Left'; run.pipList = () => Array.from({ length: N }, (_, i) => i < shots.length ? 1 : 0);
@@ -175,7 +177,7 @@ function clays(run, L) {
   run.bot = () => { const b = birds.find(b => !b.t.down && b.age > 0.55); return b ? b.o.position.clone() : null }; let endw = 0; run.isDone = () => k >= seq.length && !birds.length;
   /* sandbox: rounds that never stop. A bigger count puts more clays up together */
   if (L.free) { let rest = 0; const deal = (n, seed) => { const r = rng(seed), [a, b] = n < 10 ? [1, 2] : n < 20 ? [2, 3] : [4, 5]; for (const q of birds.splice(0)) { q.t.on = false; q.o.visible = false } run.t.length = run.hit.length = res.length = 0; run.score = 0; seq = []; N = run.max = n; k = 0; wait = 1.3; called = false; rest = 0; for (let l = n; l > 0;) { const c = Math.min(l, a + (r() < 0.5 ? b - a : 0)), P = ['T-1', 'T0', 'T1', 'H', 'L'], G = []; for (let i = 0; i < c; i++) G.push(P.splice(r() * P.length | 0, 1)[0]); seq.push(G); l -= c } }; deal(L.free, L.seed); const tk = run.tick;
-    run.sb = { set: deal }; run.count = () => [res.reduce((a, b) => a + b, 0), N]; run.tick = dt => { tk(dt); if (run.live && k >= seq.length && !birds.length) { if (!rest) run.shout(`${run.count()[0]} Of ${N}`, 1500, true); if ((rest += dt) > 2.8) deal(N, Math.random() * 1e6 | 0) } }; run.isDone = () => false } return run;
+    run.sb = { set: deal }; run.count = () => [res.reduce((a, b) => a + b, 0), N]; run.tick = dt => { tk(dt); if (run.live && k >= seq.length && !birds.length) { if (!rest) run.shout(`${run.count()[0]} Of ${N}`, 1500, true); if ((rest += dt) > 2.8) deal(N, chance() * 1e6 | 0) } }; run.isDone = () => false } return run;
 }
 
 const R1 = f => V => { const r = new Run(V); r.say = () => {}; f(r); return r };
@@ -219,3 +221,5 @@ const TRIALS = [
 export const COURSES = [...TRIALS, ...SANDBOX({ Run, once, rack, gong, popper, tree, star, can, bottle, wood, pine, orange, white, holeMat, mark, clays, arcade, pin, pinTable, kit: TOUR.kit })], NT = TRIALS.length;
 /* Match Mode's challenges are built from the same pieces */
 export const POOL = CHALLENGES({ Run, rack, gong, popper, tree, star, can, bottle, rail, popups, draw, bullseye, clays, arcade, white, pinTable, runner: (V, L) => runner(new Run(V), L, { once, wood, rust, orange, disc, steelHit, kit: TOUR.kit }), runs, kit: TOUR.kit, lay: SANDBOX.lay, course: id => COURSES.find(c => c.id === id) });
+/* what the ranges send home, on a table behind the title */
+export const homeTable = TROPHIES({ once, disc, can, bottle, pin, white, orange, tan, clayG, clayM, wood, card: cardShape, kit: TOUR.kit });

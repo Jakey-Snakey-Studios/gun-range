@@ -1,5 +1,13 @@
 # Gun Range Changelog
 
+## 0.9.0 The Season (Not Published Yet; Names Are Working Names)
+- **Repeatable matches** (`dealFrom` in `next/src/match.js`, `next/src/season.js`): a number always deals the same ten rounds with every target in the same place. Clays, cards, runners and foam rounds still make a few choices as they run.
+- **Daily Match:** one deal a day, made from the date. The first try counts and is saved round by round; anything after is practice.
+- **The Season:** six match days, each with a host range that is in the deal and stages the last round. Best four of six count, twelve hosts over two seasons. Finishing all six lets you sign the card and opens the next season. One player at a time.
+- **Race line:** the round card shows how far ahead or behind your last card you are.
+- **Home table** (`next/src/trophies.js`): every range with a medal, or a finished season day, sends one object to a table behind the title. New Bullseye bests also keep where the shots landed.
+- Saves: new names only (`season`, `daily`, `card.bull`). `tools/qa/season.mjs` checks deals, scoring and that 0.6.2 and 0.7.0 saves are still read the same way; `tools/qa/cards.mjs` does it in the running game.
+
 ## 0.8.0 Two Players And The Top 10 (Not Published Yet)
 - **Two Players** in Match Mode: both play the same rounds in turn, each with their own score, misses and streak. Start 1 and Start 2 (keys 1 and 2) work from the title.
 - **Top 10** for Match Mode with three initials, by shooting the letters or typing (`next/src/board.js`, after Steel Badge's board).

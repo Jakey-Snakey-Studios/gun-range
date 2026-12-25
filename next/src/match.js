@@ -2,8 +2,9 @@
 import { rnd, lerp, pick } from './core.js';
 import { VIEW } from './plan.js';
 import { SB } from './sandbox.js';
+import { seeded, chance } from './season.js';
 export const ROUNDS = 10, LIVES = 3, GOALS = [14000, 9500, 5500];
-const shuf = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a };
+const shuf = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(chance() * (i + 1)); [a[i], a[j]] = [a[j], a[i]] } return a };
 const step = (d, a, b) => Math.round(lerp(a, b, d)), sec = (d, a, b) => Math.round(lerp(a, b, d) * 2) / 2;
 const NUM = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 /*
@@ -23,7 +24,7 @@ export function CHALLENGES(K) {
   const foam = (id, name) => ({ k: id, venue: id, gun: 'foam', name, make: d => { const L = course(id).levels[d > 0.5 ? 1 : 0], need = Math.round(lerp(16000, 26000, d) / 1000) * 1000, time = 16; return { goal: `Score ${need.toLocaleString('en-CA')} With The Dart Blaster`, fov: L.fov, look: L.look, time, build: V => { const r = K.arcade(new Run(V), { ...L, boss: 0, time: time + 4, max: 26, show: [2.4, 4], gap: [0.1, 0.8], goals: [need], every: 5, pow: 5 }); r.isDone = () => r.score >= need; r.clockTxt = null; r.goalTxt = () => `${Math.round(r.score).toLocaleString('en-CA')} Of ${need.toLocaleString('en-CA')}`; return r } } } });
   return [
     { ...BAY, k: 'rush', name: 'Steel Rush', make: d => { const n = step(d, 4, 6), p = step(d, 2, 4); return { goal: `Drop All ${n + p} Plates And Poppers`, time: sec(d, 9, 9.5), fov: 30, look: [0, 1.15, -10], build: R(r => { rack(r, n, -10.6); [[-2.3, -9.4], [2.3, -9.4], [-3.4, -11], [3.4, -11]].slice(0, p).forEach(q => popper(r, ...q)) }) } } },
-    { ...BAY, k: 'cans', name: 'Clear The Rail', make: d => { const n = step(d, 6, 9), g = Math.random() < 0.5; return { goal: `${NUM[n]} ${g ? 'Bottles' : 'Cans'}, One Rail`, time: sec(d, 8, 9), fov: 26, look: [0, 1.05, -7], build: R(r => { rail(r, 4, 1, -7); for (let i = 0; i < n; i++) (g ? bottle : can)(r, (i - (n - 1) / 2) * 3.6 / (n - 1), 1, -7, i, 1.42) }) } } },
+    { ...BAY, k: 'cans', name: 'Clear The Rail', make: d => { const n = step(d, 6, 9), g = chance() < 0.5; return { goal: `${NUM[n]} ${g ? 'Bottles' : 'Cans'}, One Rail`, time: sec(d, 8, 9), fov: 26, look: [0, 1.05, -7], build: R(r => { rail(r, 4, 1, -7); for (let i = 0; i < n; i++) (g ? bottle : can)(r, (i - (n - 1) / 2) * 3.6 / (n - 1), 1, -7, i, 1.42) }) } } },
     { ...BAY, k: 'six', name: 'Six For Six', make: d => ({ goal: 'Six Targets, Six Shots, No Reload', time: sec(d, 12, 9), mag: 6, noRel: true, fov: 29, look: [0, 1.25, -10], build: R(r => { const s = lerp(0.23, 0.18, d); [[-3.4, 1, -10.6], [-2, 1.6, -9.4], [-0.75, 1.05, -8.6], [0.75, 1.75, -10], [2.1, 1.1, -9], [3.4, 1.7, -10.6]].forEach(([x, y, z], i) => T.post(r, x, y + rnd(-0.15, 0.15), z, Math.round(s * 50) / 50, i % 2 ? T.red() : white())) }) }) },
     { ...BAY, k: 'one', name: 'One Bullet', make: d => ({ goal: 'One Shot In The Gun. Make It Count', time: sec(d, 6, 4), mag: 1, noRel: true, fov: 22, look: [0, 1.9, -20], build: R(r => { const x = rnd(-2.6, 2.6), q = Math.round(lerp(0.3, 0.2, d) * 50) / 50; gong(r, x - 0.9, x + 0.9, -20, x, q, 2.6) }) }) },
     { ...BAY, k: 'red', name: 'Only The Red', make: d => { const n = step(d, 4, 6), w = step(d, 3, 5); return { goal: `Shoot ${NUM[n]} Red Plates. A White One Loses The Round`, time: sec(d, 8, 7), fov: 29, look: [0, 1.3, -10], build: R(r => { const C = shuf([...Array(n).fill(1), ...Array(w).fill(0)]), m = n + w; C.forEach((red, i) => { const t = T.post(r, (i - (m - 1) / 2) * 7.4 / (m - 1), [1, 1.65, 1.25][i % 3], [-9, -10.4, -9.8][i % 3], 0.2, red ? T.red() : white()); if (!red) { t.goal = false; const h = t.hit; t.hit = q => { h(q); r.fail = 'White Plate' } } }) }) } } },
@@ -46,14 +47,16 @@ export function CHALLENGES(K) {
 }
 /* the deal: home range and away ranges take turns, so the only wait is on the way to a new place, and no challenge comes up twice.
    Four away places a match keep the graphics memory down; one is always a foam stage and one always a long gun */
-export function deal(POOL, avoid = []) {
+export function deal(POOL, avoid = [], host = '') {
   const fresh = l => { const f = l.filter(c => !avoid.includes(c.k)); return f.length ? f : l }, home = shuf(POOL.filter(c => c.venue === 'bay')), away = POOL.filter(c => c.venue !== 'bay');
   if (!away.length) return shuf(home).slice(0, ROUNDS).map((c, i) => ({ ...c.make(i / ROUNDS), k: c.k, name: c.name, venue: c.venue, gun: c.gun, match: c.match, d: i / ROUNDS, last: i === ROUNDS - 1 }));
-  const one = f => pick(fresh(away.filter(f))), A = [one(c => c.gun === 'foam'), one(c => c.gun === 'shotgun' || c.gun === 'rifle')]; A.push(...shuf(fresh(away.filter(c => c.gun === 'pistol'))).slice(0, 2)); shuf(A);
+  /* host: a range that is always in the deal and also stages the last round */ const hc = away.find(c => c.k === host), one = f => hc && f(hc) ? hc : pick(fresh(away.filter(f))), A = [one(c => c.gun === 'foam'), one(c => c.gun === 'shotgun' || c.gun === 'rifle')], pi = shuf(fresh(away.filter(c => c.gun === 'pistol'))); if (hc && hc.gun === 'pistol') pi.unshift(...pi.splice(pi.indexOf(hc), 1)); A.push(...pi.slice(0, 2)); shuf(A);
   const H = home.sort((a, b) => avoid.includes(a.k) - avoid.includes(b.k)).slice(0, 6), out = []; shuf(H);
   /* round one is always an easy read */ const e = H.findIndex(c => ['rush', 'cans', 'tree'].includes(c.k)); if (e > 0) [H[0], H[e]] = [H[e], H[0]];
-  for (let i = 0; i < ROUNDS; i++) { const ch = [2, 4, 6, 8].includes(i + 1) ? A.shift() : H.shift(), d = i / (ROUNDS - 1), q = ch.make(d); out.push({ ...q, k: ch.k, name: ch.name, venue: ch.venue, gun: ch.gun, match: ch.match, d, last: i === ROUNDS - 1 }) }
+  for (let i = 0; i < ROUNDS; i++) { const ch = hc && i === ROUNDS - 1 ? hc : [2, 4, 6, 8].includes(i + 1) ? A.shift() : H.shift(), d = i / (ROUNDS - 1), q = ch.make(d); out.push({ ...q, k: ch.k, name: ch.name, venue: ch.venue, gun: ch.gun, match: ch.match, d, last: i === ROUNDS - 1 }) }
   return out }
+/* the same number, the same ten rounds: the mix, how each one is laid out, and (through q.seed, used by main.js when it builds the round) where every target stands */
+export function dealFrom(POOL, seed, host = '') { return seeded(seed, () => deal(POOL, [], host)).map((q, i) => ({ ...q, seed: seed * 16 + i + 1 })) }
 /* a cleared round: 500, up to 500 for time left, 200 for not wasting a shot; times the streak; the last round counts double. A lost one still pays a little for what you hit */
 export const multOf = streak => 1 + Math.min(4, streak) * 0.25;
 export function scoreOf(q, run, ok, left, shots, hits, streak) {

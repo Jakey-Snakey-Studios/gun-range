@@ -1,6 +1,7 @@
 // Running target: steel animals on a trolley cross the gap between two timber screens. The orange disc over the heart pays 10, the rest of the animal 5.
 import { THREE, rnd, cam } from './core.js';
 import { at } from './audio.js';
+import { chance } from './season.js';
 const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 /* where the heart sits on each animal, and how big it runs */
 const HEART = { pig: [-0.12, 0.25, 0.85], ram: [-0.14, 0.44, 0.62], turkey: [0.12, 0.42, 0.7], chicken: [0.02, 0.2, 1.1] };
@@ -21,4 +22,4 @@ export function runner(run, L, K) {
   run.tick = dt => { for (const o of [...live]) { o.step(dt); if (o.gone) live.splice(live.indexOf(o), 1) } if (!run.live) return; if (i < N && (wait -= dt) <= 0 && live.length < (L.pair ? 2 : 1)) { const r = L.runs[i]; send(r); wait = L.pair && i % 2 ? rnd(0.25, 0.7) : rnd(0.5, 1.2) } };
   run.pipList = () => res.map(r => r ? 1 : 0); run.isDone = () => i >= N && !live.length; run.val = () => run.score; run.bot = () => { const o = live.find(o => !o.hit && Math.abs(o.tr.position.x) < X - 0.9); /* the perfect test player trails a moving target by a tenth of a second, so it gets the lead it needs */ const p = o && o.t.mesh.getWorldPosition(V3()); if (p && !window.__steady) p.x += o.v * 0.091; return p || null }; const e0 = run.end.bind(run); run.end = () => { for (const o of live) if (o.snd) o.snd.stop(); e0() }; return run }
 /* a fair mix: n runs, speeds from a to b, taking turns from each side */
-export function runs(n, a, b, kinds, rails = 1) { let d = Math.random() < 0.5 ? 1 : -1; return Array.from({ length: n }, (_, i) => { d = Math.random() < 0.3 ? d : -d; return [kinds[i % kinds.length], d, a + (b - a) * (i / Math.max(1, n - 1)) + rnd(-0.15, 0.15), i % rails] }) }
+export function runs(n, a, b, kinds, rails = 1) { let d = chance() < 0.5 ? 1 : -1; return Array.from({ length: n }, (_, i) => { d = chance() < 0.3 ? d : -d; return [kinds[i % kinds.length], d, a + (b - a) * (i / Math.max(1, n - 1)) + rnd(-0.15, 0.15), i % rails] }) }
