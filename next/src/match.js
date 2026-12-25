@@ -48,6 +48,7 @@ export function CHALLENGES(K) {
    Four away places a match keep the graphics memory down; one is always a foam stage and one always a long gun */
 export function deal(POOL, avoid = []) {
   const fresh = l => { const f = l.filter(c => !avoid.includes(c.k)); return f.length ? f : l }, home = shuf(POOL.filter(c => c.venue === 'bay')), away = POOL.filter(c => c.venue !== 'bay');
+  if (!away.length) return shuf(home).slice(0, ROUNDS).map((c, i) => ({ ...c.make(i / ROUNDS), k: c.k, name: c.name, venue: c.venue, gun: c.gun, match: c.match, d: i / ROUNDS, last: i === ROUNDS - 1 }));
   const one = f => pick(fresh(away.filter(f))), A = [one(c => c.gun === 'foam'), one(c => c.gun === 'shotgun' || c.gun === 'rifle')]; A.push(...shuf(fresh(away.filter(c => c.gun === 'pistol'))).slice(0, 2)); shuf(A);
   const H = home.sort((a, b) => avoid.includes(a.k) - avoid.includes(b.k)).slice(0, 6), out = []; shuf(H);
   /* round one is always an easy read */ const e = H.findIndex(c => ['rush', 'cans', 'tree'].includes(c.k)); if (e > 0) [H[0], H[e]] = [H[e], H[0]];

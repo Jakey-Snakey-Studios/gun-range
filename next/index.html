@@ -131,6 +131,15 @@ body:has(.screen.on) #hud{opacity:0}
 .mdots{display:flex;gap:calc(.45*var(--u))}.mdots i{width:calc(1.5*var(--u));height:calc(1.5*var(--u));border-radius:calc(.2*var(--u));background:rgba(27,26,21,.28)}.mdots i.now{box-shadow:inset 0 0 0 calc(.3*var(--u)) var(--or)}.mdots i.ok{background:#3f8f3a}.mdots i.no{background:#c0261a}
 #mrow{margin-top:calc(.7*var(--u))}#mrow:empty{display:none}#mrow i{width:calc(1.2*var(--u));height:calc(1.2*var(--u));background:rgba(236,230,218,.75)}#mrow i.now{background:#fff}#mrow i.ok{background:#58c04f}#mrow i.no{background:#e2382a}#zSub{max-width:calc(30*var(--u));line-height:1.2}#timer b.hot{color:#ff8a3a}
 #rounds i.hide{display:none}#load.mt{justify-content:flex-end;padding-bottom:calc(8*var(--u))}#load.mt .logo{display:none}#select .shead .tabs+.btn{margin-right:calc(.7*var(--u))}
+/* Top 10 and initials: letters big enough to shoot */
+#ini .sign{width:calc(66*var(--u))}#iniP{font-weight:700;font-size:calc(1.8*var(--u));color:#4a4639}#iniL{display:flex;gap:calc(1.4*var(--u));margin:calc(1.4*var(--u)) 0}#iniL b{font-family:var(--fh);font-weight:400;font-size:calc(7*var(--u));line-height:1;min-width:calc(6*var(--u));text-align:center;border-bottom:calc(.5*var(--u)) solid var(--or)}
+#iniG{display:grid;grid-template-columns:repeat(8,1fr);gap:calc(.7*var(--u))}#iniG .btn{padding:0;min-height:calc(5.4*var(--u));font-size:calc(2.6*var(--u))}#iniG .w{grid-column:span 3;font-size:calc(2*var(--u))}
+#top .sign{width:calc(56*var(--u))}#topB{padding-right:0}#topB .hs{display:grid;grid-template-columns:calc(4*var(--u)) calc(9*var(--u)) 1fr auto;align-items:baseline;margin:0;max-width:none;padding:calc(.6*var(--u)) calc(.8*var(--u));font-size:calc(1.7*var(--u));line-height:1.2;border-bottom:2px solid rgba(27,26,21,.16)}#topB .hs i{font-style:normal;color:#4a4639}#topB .hs b{font-family:var(--fh);font-weight:400;font-size:calc(2.5*var(--u));letter-spacing:.08em;color:var(--dk)}#topB .hs em{font-style:normal;font-size:calc(2.3*var(--u));color:var(--dk);font-variant-numeric:tabular-nums}#topB .hs.me{background:var(--or)}#topB .hs.me *{color:#1a0d04}
+#att{position:fixed;left:50%;bottom:calc(5*var(--u));transform:translateX(-50%);z-index:90;display:none;font-family:var(--fh);font-size:calc(4*var(--u));line-height:1;color:#1a0d04;background:var(--or);padding:calc(1.1*var(--u)) calc(2.4*var(--u));border-radius:calc(.3*var(--u));white-space:nowrap;pointer-events:none}#att.on{display:block;animation:att 1.6s ease-in-out infinite}@keyframes att{50%{opacity:.55}}
+/* gun test */
+#cal{background:#1b1a15}#calT,#calT svg{position:absolute;inset:0}.ct{position:absolute;width:calc(13*var(--u));height:calc(13*var(--u));transform:translate(-50%,-50%);opacity:.35}.ct.now,.ct.done{opacity:1}.ct svg{width:100%;height:100%;fill:none;stroke:var(--paint);stroke-width:2}.ct .b{fill:var(--paint)}.ct.now svg{stroke:var(--or)}.ct.now .b{fill:var(--or)}.ct small{position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;font-weight:700;font-size:calc(1.4*var(--u));color:var(--paint)}
+.cm{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:#58c04f;box-shadow:0 0 0 2px #14130f}.calB{position:absolute;left:50%;top:66%;transform:translateX(-50%);text-align:center;color:var(--paint);width:min(80vw,calc(70*var(--u)))}.calB h2{font-family:var(--fh);font-weight:400;font-size:calc(3.6*var(--u));line-height:1}.calB p{font-weight:700;font-size:calc(1.6*var(--u));margin-top:calc(.8*var(--u))}#calHear{color:#ffd9a8}.calB .row{justify-content:center}
+#mcard.duo #mRound{display:inline-block;align-self:flex-start;padding:calc(.7*var(--u)) calc(1.1*var(--u));border-radius:calc(.25*var(--u));background:#c0261a;color:#fff}#mcard.duo.p2 #mRound{background:#1d5fae}#mcard.duo #mScore{white-space:pre}#title .sign{width:calc(52*var(--u))}
 /* results */
 .big{display:flex;align-items:center;justify-content:space-between;gap:calc(2*var(--u))}
 .big b#rTime{font-weight:700;font-size:calc(8.6*var(--u));line-height:.9;font-variant-numeric:tabular-nums}
@@ -210,8 +219,8 @@ html.touch #sbx{right:calc(12*var(--u));flex-wrap:wrap}
   <h1 class="logo">Gun<br> <em>Range</em></h1>
   <div class="tagline">Beat The Shot Timer</div>
   <div class="lane"><h3>Gun Range And Fantasy Range</h3><p>Fifty-One Trials, Ten Sandboxes, Match Mode</p></div>
-  <div class="row"><button class="btn go" id="bPlay" data-first>Start</button><button class="btn go" id="bMatch">Match Mode</button></div>
-  <div class="row nav"><button class="btn" id="bHow">How To Play</button><button class="btn" id="bSet">Settings</button><button class="btn" id="bChg">What's New</button><button class="btn" id="bCred">Credits</button></div>
+  <div class="row"><button class="btn go" id="bPlay" data-first>Start</button><button class="btn go" id="bMatch">Match Mode</button><button class="btn" id="bTwo">Two Players</button></div>
+  <div class="row nav"><button class="btn" id="bHow">How To Play</button><button class="btn" id="bSet">Settings</button><button class="btn" id="bTop">Top 10</button><button class="btn" id="bChg">What's New</button><button class="btn" id="bCred">Credits</button></div>
   <p class="soon" id="tally"></p>
 </div><div id="ver"></div></div>
 
@@ -227,7 +236,7 @@ html.touch #sbx{right:calc(12*var(--u));flex-wrap:wrap}
   <div class="newbest hide" id="rNew">New Best</div>
   <div class="stats"><div>Shots<b id="rShots">0</b></div><div>Hits<b id="rHits">0</b></div><div>Accuracy<b id="rAcc">0%</b></div><div>Best<b id="rBest">0.00</b></div></div>
   <div class="goals" id="rGoals"></div>
-  <div class="row"><button class="btn go" id="bNext" data-first>Next Level</button><button class="btn" id="bAgain">Shoot Again</button><button class="btn" id="bZones">All Ranges</button></div>
+  <div class="row"><button class="btn go" id="bNext" data-first>Next Level</button><button class="btn" id="bAgain">Shoot Again</button><button class="btn hide" id="bRTop">Top 10</button><button class="btn" id="bZones">All Ranges</button></div>
 </div></div>
 
 <div id="pause" class="screen"><div class="sign">
@@ -240,9 +249,16 @@ html.touch #sbx{right:calc(12*var(--u));flex-wrap:wrap}
   <div class="opt"><div><b>Sound</b></div><button class="btn" id="oVol" data-first>100%</button></div>
   <div class="opt"><div><b>Crosshair</b><span>Turn it off to aim with a light gun's own sights.</span></div><button class="btn" id="oXh">On</button></div>
   <div class="opt"><div><b>Light Gun Border</b><span>A white frame for guns that track the screen by camera, such as Sinden. B turns it on and off.</span></div><button class="btn" id="oBorder">Off</button></div>
+  <div class="opt"><div><b>Gun Test</b><span>Shoot five marks to see where your gun lands.</span></div><button class="btn" id="bCal">Start</button></div>
   <div class="opt"><div><b>Border Width</b></div><button class="btn" id="oBw">3</button></div></div>
   <div class="row"><button class="btn" data-back id="bSetDone">Back</button></div>
 </div></div>
+
+<div id="ini" class="screen sheet"><div class="sign"><h2>Top 10 Score</h2><p id="iniP"></p><div id="iniL"><b>A</b><b>A</b><b>A</b></div><div id="iniG"></div></div></div>
+
+<div id="top" class="screen sheet"><div class="sign"><h2>Match Mode Top 10</h2><div id="topB" class="chg scroll"></div><div class="row"><button class="btn" data-back data-first>Back</button></div></div></div>
+<div id="cal" class="screen sheet"><div id="calT"></div><div class="calB"><h2 id="calH"></h2><p id="calP"></p><p id="calHear"></p><div class="row"><button class="btn" id="calAgain">Start Over</button><button class="btn" data-back>Back</button></div></div></div>
+<div id="att">Pull The Trigger To Play</div>
 
 <div id="how" class="screen sheet"><div class="sign"><h2>How To Play</h2><div class="chg scroll"><div class="how">
   <svg viewBox="0 0 48 48" fill="none" stroke="#c8420a" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M24 5a19 19 0 1 0 .1 0M24 13v11l8 5M19 2h10"/></svg><div><b>Wait For The Beep</b><span>Nothing counts until it sounds. Beat the clock on steel, cans and quick draw; score points on paper, pop-ups and clays.</span></div>
@@ -269,16 +285,16 @@ html.touch #sbx{right:calc(12*var(--u));flex-wrap:wrap}
   <h4>Typefaces</h4><div>Saira Condensed, Saira Semi Condensed, Saira Stencil One and Barlow Semi Condensed, SIL Open Font License</div>
   <h4>Code</h4><div>three.js, MIT licence. Game by Jakey Snakey Studios. <a href="CREDITS.md" target="_blank" rel="noopener">All Credits</a></div>
 </div><div class="row"><button class="btn" data-back data-first>Back</button></div></div></div>
-<script>window.JSS_MENU={playing:function(){return !document.querySelector('.screen.on')||!!document.querySelector('#select.on')},back:function(){return window.__sheet?__sheet():false}};window.JSS_PAD={playing:window.JSS_MENU.playing,back:window.JSS_MENU.back}</script><script src="jss-menu.js?v=0.7.0"></script>
+<script>window.JSS_MENU={playing:function(){return !document.querySelector('.screen.on')||!!document.querySelector('#select.on')},back:function(){return window.__sheet?__sheet():false}};window.JSS_PAD={playing:window.JSS_MENU.playing,back:window.JSS_MENU.back}</script><script src="jss-menu.js?v=0.8.0"></script>
 
 <div id="load"><div class="logo">Gun <em>Range</em></div><div id="loadT"></div><div id="lbar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div></div>
 <div id="mcard"><div class="sign"><p id="mRound">Round 1 Of 10</p><h2 id="mName">Steel Rush</h2><p id="mGoal"></p><div class="mi"><span id="mTime"></span><span id="mGun"></span></div><div class="mf"><div id="mDots" class="mdots"></div><span id="mLife"></span><span id="mScore"></span></div></div></div>
 <div id="border"></div>
 <div id="xh"><svg viewBox="-22 -22 44 44"><circle class="s" r="13"/><circle class="r" r="13"/><path class="s" d="M-21 0h7M14 0h7M0 -21v7M0 14v7"/><path class="r" d="M-21 0h7M14 0h7M0 -21v7M0 14v7"/><circle class="d" r="2.2"/></svg></div>
 
-<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/","./lib/jss-look.js":"./lib/jss-look.js?v=0.7.0","./lib/jss-fx.js":"./lib/jss-fx.js?v=0.7.0","./next/src/lowmem.js":"./next/src/lowmem.js?v=0.7.0","./next/src/plan.js":"./next/src/plan.js?v=0.7.0","./next/src/sandbox.js":"./next/src/sandbox.js?v=0.7.0","./next/src/rifle.js":"./next/src/rifle.js?v=0.7.0","./next/src/match.js":"./next/src/match.js?v=0.7.0","./next/src/pins.js":"./next/src/pins.js?v=0.7.0","./next/src/runner.js":"./next/src/runner.js?v=0.7.0","./next/src/hold.js":"./next/src/hold.js?v=0.7.0","./next/src/core.js":"./next/src/core.js?v=0.7.0","./next/src/audio.js":"./next/src/audio.js?v=0.7.0","./next/src/sfx-list.js":"./next/src/sfx-list.js?v=0.7.0","./next/src/fx.js":"./next/src/fx.js?v=0.7.0","./next/src/venues.js":"./next/src/venues.js?v=0.7.0","./next/src/places.js":"./next/src/places.js?v=0.7.0","./next/src/courses.js":"./next/src/courses.js?v=0.7.0","./next/src/tour.js":"./next/src/tour.js?v=0.7.0","./next/src/arena.js":"./next/src/arena.js?v=0.7.0","./next/src/arcade.js":"./next/src/arcade.js?v=0.7.0","./next/src/main.js":"./next/src/main.js?v=0.7.0"}}</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/","./lib/jss-look.js":"./lib/jss-look.js?v=0.8.0","./lib/jss-fx.js":"./lib/jss-fx.js?v=0.8.0","./next/src/lowmem.js":"./next/src/lowmem.js?v=0.8.0","./next/src/plan.js":"./next/src/plan.js?v=0.8.0","./next/src/sandbox.js":"./next/src/sandbox.js?v=0.8.0","./next/src/rifle.js":"./next/src/rifle.js?v=0.8.0","./next/src/match.js":"./next/src/match.js?v=0.8.0","./next/src/pins.js":"./next/src/pins.js?v=0.8.0","./next/src/runner.js":"./next/src/runner.js?v=0.8.0","./next/src/board.js":"./next/src/board.js?v=0.8.0","./next/src/cal.js":"./next/src/cal.js?v=0.8.0","./next/src/hold.js":"./next/src/hold.js?v=0.8.0","./next/src/core.js":"./next/src/core.js?v=0.8.0","./next/src/audio.js":"./next/src/audio.js?v=0.8.0","./next/src/sfx-list.js":"./next/src/sfx-list.js?v=0.8.0","./next/src/fx.js":"./next/src/fx.js?v=0.8.0","./next/src/venues.js":"./next/src/venues.js?v=0.8.0","./next/src/places.js":"./next/src/places.js?v=0.8.0","./next/src/courses.js":"./next/src/courses.js?v=0.8.0","./next/src/tour.js":"./next/src/tour.js?v=0.8.0","./next/src/arena.js":"./next/src/arena.js?v=0.8.0","./next/src/arcade.js":"./next/src/arcade.js?v=0.8.0","./next/src/main.js":"./next/src/main.js?v=0.8.0"}}</script>
 <script src="jss-pad.js"></script>
-<script type="module" src="next/src/main.js?v=0.7.0"></script>
+<script type="module" src="next/src/main.js?v=0.8.0"></script>
 <script>window.JSS_CFG={slug:'gun-range',title:'#title.on',orient:'landscape',uiSfx:true,uiIn:'.screen'}</script>
 <!-- JSS-SHELL v2 (Jakey Snakey Studios, Dec 9 2026). The same block in every studio game; only JSS_CFG changes.
      1) Showcase chip: always top-right, title screen only, studio site only.
