@@ -1,5 +1,14 @@
 # Gun Range Changelog
 
+## 0.10.1 Steady Hands (25 Dec 2026, Test Page Only)
+Fixes only, for the eleven faults found in the 25 Dec code review of 0.8.0 to 0.10.0.
+- **Side By Side:** player 2's controller is claimed again after Rematch and Restart; Start pauses and resumes; a different controller can take over from one that dropped out; a gun or controller pulled out between rounds stops the next round.
+- **Mouse and one joystick gun** can play Side By Side: the gun is lent to player 2 and goes back afterwards. A gun set up as player 2 in Settings stays player 2.
+- **Joystick guns** no longer drive the controller menu kit, so setup survives the first trigger pull and a menu shot presses one button. The foam blaster stops when the trigger is let go. A gun ends the demo even with a controller plugged in.
+- **Take Turns:** with two joystick guns, each works on its own player's turn.
+- **Coins:** a second gun, Start 2 or a spare controller no longer burns a credit during a game; the credits line updates at once; Restart with no credit stays paused.
+- Tests: `tools/qa/pads.mjs` (one check per fault), `tools/qa/fps2.mjs` (frame rate with two pairs of hands).
+
 ## 0.10.0 Side By Side (25 Dec 2026, Test Page Only; Name Is A Working Name)
 - **Side By Side** (`next/src/side.js`): two players on one range at once, red against blue, each with a gun, crosshair, rounds and score. Ten pistol rounds; a target pays whoever drops it, a white one costs 200, the round winner gets 300 and the last round counts double. Nothing goes on the Top 10. The old two-player mode is now Take Turns.
 - **Cabinet layer** (`next/src/cabinet.js`, a copy of Steel Badge's with small additions marked in it): light guns in joystick mode with a five-shot setup in Settings, a controller as player 2, start keys 1 and 2, coin keys 5 and 6. Free Play is on until it is turned off in Settings. A coin buys a range or a match; Shoot Again and Next Level on a range are free.

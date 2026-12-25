@@ -30,7 +30,7 @@ export function createCabinet(opt, env = globalThis) {
   /* a saved gun that makes no sense is forgotten rather than trusted */
   { const ok = c => c && typeof c === 'object' && Array.isArray(c.ax) && c.ax.length === 2 && c.ax.every(Number.isInteger) && (!c.h || Array.isArray(c.h) && c.h.length === 9 && c.h.every(Number.isFinite)); const g = set.guns; set.guns = {}; if (g && typeof g === 'object') for (const k in g) if (ok(g[k])) set.guns[k] = Object.assign({}, DEF, g[k]) }
   const save = () => { try { env.localStorage.setItem(KEY, JSON.stringify(set)) } catch (e) {} };
-  const cab = { set, idle: set.idle, dev: [null, null], show: null }, prev = new Map(), pos = [[0.5, 0.55], [0.62, 0.55]], lastId = [null, null]; let idle = 0, showT = 0, turn = 0, swallow = 0, seq = null;
+  const cab = { set, idle: set.idle, dev: [null, null], show: null }, prev = new Map(), pos = [[0.5, 0.55], [0.62, 0.55]], lastId = [null, null]; /* mouse: a real mouse has moved. lent: the only gun was given to player 2 because player 1 has the mouse. had: player 2's last device */ let mouse = false, lent = false, had = null, idle = 0, showT = 0, turn = 0, swallow = 0, seq = null;
   const pads = () => { const l = env.navigator && env.navigator.getGamepads ? env.navigator.getGamepads() : [], o = []; for (const p of l) if (p && p.connected) o.push(p); return o };
   /* two guns of one make share a name, so the slot is part of it */
   const gid = p => p.id + '#' + p.index, isGun = p => !!set.guns[gid(p)] || p.mapping !== 'standard' && GUNS.test(p.id), cfgOf = p => set.guns[gid(p)] || DEF;
@@ -38,8 +38,8 @@ export function createCabinet(opt, env = globalThis) {
 
   // ---------- coins and start ----------
   cab.canPay = (n = 1) => set.free || set.credits >= n;
-  cab.pay = (n = 1) => { if (set.free) return true; if (set.credits < n) { call('notice', set.credits ? 'Insert Another Coin' : 'Insert Coin'); return false } set.credits -= n; save(); return true };
-  cab.coin = () => { if (set.free) return; set.credits = Math.min(99, set.credits + 1); save(); call('sound', 'coin'); touch() };
+  cab.pay = (n = 1) => { if (set.free) return true; if (set.credits < n) { call('notice', set.credits ? 'Insert Another Coin' : 'Insert Coin'); return false } set.credits -= n; save(); call('credits'); return true };
+  cab.coin = () => { if (set.free) return; set.credits = Math.min(99, set.credits + 1); save(); call('sound', 'coin'); call('credits'); touch() };
   /* player i pressed Start */
   cab.press = i => { if (touch(true) || seq) return; const s = opt.state();
     if (s === 'pause') { call('pause'); return } if ((s === 'cont' || s === 'play' && !opt.joined(i)) && call('held', i)) return;
@@ -47,13 +47,13 @@ export function createCabinet(opt, env = globalThis) {
     else if (s === 'cont') { if (ready(i) && cab.pay()) opt.join(i) }
     else if (s === 'title' && !call('busy') && ready(i) && cab.pay(i ? 2 : 1)) opt.start(i) };   /* Start 2 on the title puts both men in: a coin each */
   /* back on the title nobody owns a controller; a gun keeps its place */
-  cab.release = () => { if (cab.dev[1] !== null && !pads().some(p => p.index === cab.dev[1] && isGun(p))) { cab.dev[1] = null; lastId[1] = null } };
+  cab.release = () => { if (cab.dev[1] !== null && !pads().some(p => p.index === cab.dev[1] && isGun(p))) { had = cab.dev[1]; cab.dev[1] = null; lastId[1] = null } if (lent) { lent = false; if (cab.dev[0] === null) { cab.dev[0] = cab.dev[1]; lastId[0] = lastId[1]; cab.dev[1] = lastId[1] = null } } };
   /* player 2 needs something of his own to aim with */
-  function ready(i) { if (!i || cab.dev[1] !== null) return true; const mine = call('p1pad') ?? -1, f = pads().find(p => p.index !== cab.dev[0] && p.index !== mine); if (f) { claim(1, f); return true } call('notice', 'Connect A Second Gun Or Controller'); return false }
+  function ready(i) { if (!i || cab.dev[1] !== null) return true; const mine = call('p1pad') ?? -1, l = pads().filter(p => p.index !== cab.dev[0] && p.index !== mine), f = l.find(p => p.index === had) || l[0]; if (f) { claim(1, f); return true } /* a mouse and one gun: the gun is player 2's */ if (mouse && cab.dev[0] !== null) { cab.dev[1] = cab.dev[0]; lastId[1] = lastId[0]; cab.dev[0] = lastId[0] = null; lent = true; return true } call('notice', 'Connect A Second Gun Or Controller'); return false }
   cab.canJoin = i => ready(i);
   /* Gun Range: is there anything player 2 could hold, without a word about it. rest(): what is held down now is old news (the press that ended the demo) */
   cab.hasTwo = () => cab.dev[1] !== null || pads().some(p => p.index !== cab.dev[0]);
-  cab.rest = () => { for (const p of pads()) prev.set(p.index, p.buttons.map((b, i) => down(p, i))) };
+  cab.rest = () => { cab.hot = false; for (const p of pads()) { const was = prev.get(p.index) || [], now = p.buttons.map((b, i) => down(p, i)); if (now.some((b, i) => b && !was[i])) cab.hot = true; prev.set(p.index, now) } };
   function claim(i, p) { cab.dev[i] = p.index; lastId[i] = p.id }
 
   // ---------- the show between games: demo, best scores, title, round again ----------
@@ -67,23 +67,24 @@ export function createCabinet(opt, env = globalThis) {
     for (let n = 0; n < REEL.length; n++) { const [k, s] = REEL[turn++ % REEL.length]; if (k && call('attract', k) === false) continue; if (!k) call('attract', null); cab.show = k; showT = s; return } showT = 10 }
 
   // ---------- every frame ----------
-  cab.poll = dt => { const l = pads(); let ate = false; dt = Math.min(0.05, dt);
+  cab.poll = dt => { const l = pads(); let ate = false; cab.hot = false; dt = Math.min(0.05, dt);
     for (const i of [0, 1]) if (cab.dev[i] !== null && !l.some(p => p.index === cab.dev[i])) { cab.dev[i] = null; call('lost', i) }
     /* guns take the first free place; a controller only becomes player 2 when it asks (Start) or when it was his before */
-    for (const p of l) if (!cab.dev.includes(p.index)) { if (isGun(p)) { if (cab.dev[0] === null) claim(0, p); else if (cab.dev[1] === null) claim(1, p) } else if (cab.dev[1] === null && lastId[1] === p.id && opt.joined(1) && p.index !== (call('p1pad') ?? -1)) claim(1, p) }
-    for (const p of l) { const was = prev.get(p.index) || [], now = p.buttons.map((b, i) => down(p, i)), hit = i => now[i] && !was[i], any = now.some((b, i) => b && !was[i]); prev.set(p.index, now);
+    for (const p of l) if (!cab.dev.includes(p.index)) { if (isGun(p)) { /* a gun set up for player 2 goes back to him */ const w = lent || cfgOf(p).p === 1 ? 1 : 0, i = cab.dev[w] === null ? w : 1 - w; if (cab.dev[i] === null) claim(i, p) } else if (cab.dev[1] === null && lastId[1] === p.id && opt.joined(1) && p.index !== (call('p1pad') ?? -1)) claim(1, p) }
+    for (const p of l) { const was = prev.get(p.index) || [], now = p.buttons.map((b, i) => down(p, i)), hit = i => now[i] && !was[i], any = now.some((b, i) => b && !was[i]); prev.set(p.index, now); if (any) cab.hot = true;
       if (seq) { if (any) seqPad(p, now.findIndex((b, i) => b && !was[i])); continue }
       if (any && touch(true)) { ate = true; continue }
       const i = cab.dev.indexOf(p.index), gun = isGun(p); if (any || !gun && p.axes.some((a, k) => k < 4 && Math.abs(a) > 0.3)) touch();
-      if (i < 0) { /* a controller nobody owns: Start joins player 2 when player 1 is busy with something else */ if (hit(9) && opt.state() === 'play' && !opt.joined(1) && p.index !== (call('p1pad') ?? -1) && (set.mode || l.length > 1)) { claim(1, p); cab.press(1); ate = true } continue }
+      if (i < 0) { /* player 2's own is gone: Start on another one takes his place, and goes on if that is what the game waits for */ if (hit(9) && cab.dev[1] === null && opt.joined(1) && p.index !== (call('p1pad') ?? -1)) { claim(1, p); if (opt.state() === 'pause') cab.press(1); ate = true; continue }
+        /* a controller nobody owns: Start joins player 2 when player 1 is busy with something else */ if (hit(9) && opt.state() === 'play' && !opt.joined(1) && p.index !== (call('p1pad') ?? -1) && (set.mode || l.length > 1) && !call('held', 1)) { claim(1, p); cab.press(1); ate = true } continue }
       if (!gun) { if (i !== 1) continue; const [ax, ay] = stick(p.axes[0] || 0, p.axes[1] || 0), [bx, by] = stick(p.axes[2] || 0, p.axes[3] || 0), q = pos[1];
         if (ax || ay || bx || by) { q[0] = clamp(q[0] + (ax + bx) * dt * H() / W(), 0.002, 0.998); q[1] = clamp(q[1] + (ay + by) * dt, 0.002, 0.998) }
         call('aim', 1, q[0] * W(), q[1] * H(), false); if (hit(9)) { cab.press(1); ate = true } else if (hit(7)) { if (/^(play|cont)$/.test(opt.state())) shoot(1, false) } else if (hit(2) || hit(4)) call('reload', 1); continue }
       const c = cfgOf(p), g = readGun(p.axes, c); pos[i][0] = g.u; pos[i][1] = g.v; call('aim', i, g.u * W(), g.v * H(), g.out);
-      if (hit(c.t)) shoot(i, g.out); else if (hit(c.r)) call('reload', i); else if (hit(c.s ?? 9)) { cab.press(i); ate = true } }
+      if (was[c.t] && !now[c.t]) call('release', i); if (hit(c.t)) shoot(i, g.out); else if (hit(c.r)) call('reload', i); else if (hit(c.s ?? 9)) { cab.press(i); ate = true } }
     stepShow(dt); return ate };
   /* a trigger: off the screen reloads, in a fight it fires, in a menu it presses what it points at */
-  function shoot(i, out) { const s = opt.state(); if (out) { call('reload', i); return } if (s === 'play' && opt.joined(i)) { opt.fire(i); return } if (s === 'play' || s === 'cont') { cab.press(i); return }
+  function shoot(i, out) { const s = opt.state(); if (out) { call('reload', i); return } if (s === 'play' && (call('shoots', i) ?? opt.joined(i))) { opt.fire(i); return } if (s === 'play' && opt.shoots) return; if (s === 'play' || s === 'cont') { cab.press(i); return }
     const el = doc && doc.elementFromPoint(pos[i][0] * W(), pos[i][1] * H()), b = el && el.closest && el.closest('button,[role=button],.btn,[data-l]'); if (b && !b.disabled) b.click() }
 
   // ---------- keys and pointer: 5 and 6 are the coin slots, 1 and 2 the start buttons ----------
@@ -93,7 +94,7 @@ export function createCabinet(opt, env = globalThis) {
     env.addEventListener('keydown', e => { if (e.repeat || !e.isTrusted && !opt.test || inField(e)) return; if (seq) { if (e.key === 'Escape') { eat(e); endSeq() } else eat(e); return }
       const coin = e.key === '5' || e.key === '6'; if (coin) { eat(e); cab.coin(); return } if (touch(true)) { eat(e); return } if (e.key === '1' || e.key === '2') { /* Gun Range: a key the game wants for itself (sandbox sizes) stays the game's */ if (call('mine', e)) return; eat(e); cab.press(+e.key - 1) } }, true);
     env.addEventListener('pointerdown', e => { if (!e.isTrusted && !opt.test) return; if (seq) { if (!(e.target.closest && e.target.closest('.cabB'))) { eat(e); seqMouse(e) } return } if (touch(true)) { swallow = env.performance.now() + 500; eat(e) } }, true);
-    env.addEventListener('pointermove', e => { if (Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0) > 2) touch() }, true);
+    env.addEventListener('pointermove', e => { if (Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0) > 2) { if (e.isTrusted && e.pointerType === 'mouse') mouse = true; touch() } }, true);
     for (const k of ['click', 'pointerup']) env.addEventListener(k, e => { if (swallow > env.performance.now()) eat(e) }, true) }
 
   // ---------- the white frame some guns need round the picture ----------
@@ -115,12 +116,12 @@ export function createCabinet(opt, env = globalThis) {
   function mark(u, v) { const m = doc.createElement('div'); m.className = 'm'; m.style.left = u * 100 + '%'; m.style.top = v * 100 + '%'; m.style.background = COL[seq.i]; ui.append(m); const a = ui.querySelectorAll('.m'); if (a.length > 24) a[0].remove() }
   const tickOff = k => { if (!seq.tick[k]) { seq.tick[k] = true; paint() } };
   function seqPad(p, b) { const s = seq;
-    if (s.step === 'who') { const o = cab.dev.indexOf(p.index); if (p.mapping === 'standard' && !GUNS.test(p.id)) { s.bad = ''; ui.querySelector('p').textContent = 'That is a controller. It needs no setup: press Start on it to join.'; return } if (o >= 0 && o !== s.i) cab.dev[o] = null; if (cab.dev[s.i] !== p.index) claim(s.i, p); s.pad = p.index; s.t = b; s.step = 0; paint(); return }
+    if (s.step === 'who') { const o = cab.dev.indexOf(p.index); if (p.mapping === 'standard' && !GUNS.test(p.id)) { if (b === 1) { endSeq(); return } s.bad = ''; ui.querySelector('p').textContent = 'That is a controller. It needs no setup: press Start on it to join.'; return } if (o >= 0 && o !== s.i) cab.dev[o] = null; if (cab.dev[s.i] !== p.index) claim(s.i, p); s.pad = p.index; s.t = b; s.step = 0; paint(); return }
     if (p.index !== s.pad) return;
     if (s.step === 'test') { const g = readGun(p.axes, s.cfg); if (b === s.cfg.t) { if (g.out) tickOff('out'); else { const el = doc.elementFromPoint(g.u * W(), g.v * H()), q = el && el.closest && el.closest('.cabB button'); if (q) { q.click(); return } mark(g.u, g.v); tickOff('hit') } } else if (b !== (s.cfg.s ?? 9)) { s.cfg.r = b; save(); tickOff('btn') } return }
     if (b !== s.t) return; s.shots.push([...p.axes]); s.bad = '';
     if (s.step < 3) { s.step++; paint(); return }
-    if (s.step === 3) { const ax = findAxes(s.shots), H3 = ax && solveQuad(s.shots.map(q => [q[ax[0]], q[ax[1]]]), CORNERS); if (!H3) { s.shots = []; s.step = 0; s.bad = 'The gun is not sending where it points. Set it to joystick mode in its own software.'; paint(); return } s.cfg = { ax, h: H3, t: s.t, r: s.t === 1 ? 0 : 1 }; s.step = 4; paint(); return }
+    if (s.step === 3) { const ax = findAxes(s.shots), H3 = ax && solveQuad(s.shots.map(q => [q[ax[0]], q[ax[1]]]), CORNERS); if (!H3) { s.shots = []; s.step = 0; s.bad = 'The gun is not sending where it points. Set it to joystick mode in its own software.'; paint(); return } s.cfg = { ax, h: H3, t: s.t, r: s.t === 1 ? 0 : 1, p: s.i }; s.step = 4; paint(); return }
     { const g = readGun(p.axes, s.cfg), off = Math.hypot((g.u - 0.5) * W(), (g.v - 0.5) * H()) / H(); if (off > 0.07) { s.shots = []; s.step = 0; s.cfg = null; s.bad = 'The middle did not line up, so let\u2019s go again.'; paint(); return } set.guns[gid(p)] = s.cfg; save(); s.step = 'test'; mark(g.u, g.v); paint() } }
   function seqMouse(e) { const s = seq; if (s.step === 'who') { s.step = 'test'; paint(); return } if (s.step !== 'test' || s.pad !== null) return; const x = e.clientX, y = e.clientY; if (x <= 1 || y <= 1 || x >= W() - 2 || y >= H() - 2) { tickOff('out'); return } if (e.button) { tickOff('btn'); return } mark(x / W(), y / H()); tickOff('hit') }
   cab.calibrating = () => !!seq; cab.isGun = isGun; cab.save = save; if (set.border && doc && doc.body) cab.border(true);
