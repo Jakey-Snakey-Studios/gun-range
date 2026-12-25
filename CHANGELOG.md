@@ -1,5 +1,10 @@
 # Gun Range Changelog
 
+## 0.10.2 Quick Draw (25 Dec 2026, Test Page Only)
+Speed only: same picture, same hits.
+- **Faster hit tests** (`next/src/quickray.js`): each shot used to check every triangle of every solid thing in the place (up to 105,800 in one mesh). Big shapes now get a tree of boxes while their place loads, and a shot looks only at the triangles near its line. It covers bullets and the foam blaster's aim.
+- Tests: `tools/qa/rays.mjs` (the new hit test against three.js's own, 500 rays in every place), `tools/qa/shotcost.mjs` (processor time of a frame with shots in it, same shots before and after).
+
 ## 0.10.1 Steady Hands (25 Dec 2026, Test Page Only)
 Fixes only, for the eleven faults found in the 25 Dec code review of 0.8.0 to 0.10.0.
 - **Side By Side:** player 2's controller is claimed again after Rematch and Restart; Start pauses and resumes; a different controller can take over from one that dropped out; a gun or controller pulled out between rounds stops the next round.
