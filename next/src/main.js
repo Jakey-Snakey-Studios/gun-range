@@ -141,7 +141,7 @@ addEventListener('pointerdown', e => {
   if (inMenu()) return;
   if (G.gun === 'foam') { if (e.button === 0) AIM.fresh = AIM.hold = true; return }
   const ar = $('ammo').getBoundingClientRect();
-  if (e.button === 2 || AIM.out || (e.clientX >= ar.left - 30 && e.clientY <= ar.bottom + 30)) { startReload(); return }
+  if (e.button === 2 || AIM.out || (!SD.on && e.clientX >= ar.left - 30 && e.clientY <= ar.bottom + 30)) { startReload(); return }
   if (e.button === 0) AIM.fresh = true;
 });
 document.addEventListener('mouseleave', () => { AIM.out = true });
@@ -150,6 +150,7 @@ addEventListener('keydown', e => {
   if (e.repeat) return; const k = e.key.toLowerCase(); unlock(); if (ATT.on) { e.preventDefault(); attStop(); return } if ((k === 'escape' || k === 'p') && sheet()) return;
   if (k === 'b') { setBorder(!OPT.border); return }
   if (k === 'escape' || k === 'p') { if (PLAY() || (G.state === 'card' && G.mt.ready)) G.paused ? resume() : pause(); else if (G.state === 'select') toTitle(); return }
+  if (k === '2' && G.state === 'title' && !document.querySelector('.sheet.on')) { startTwo(false); return }
   if (!inMenu() && C().free && SBK[k]) { e.preventDefault(); sandbox(SBK[k]); return }
   if ((k === 'r' || k === ' ') && !inMenu()) { e.preventDefault(); startReload() }
 });
@@ -270,17 +271,17 @@ function sideEnd(M, q) { const { w, got } = settle(q.last); G.state = 'ending'; 
 function sideResults(M) { const [a, b] = M.P, w = a.score === b.score ? -1 : a.score > b.score ? 0 : 1, p = M.P[Math.max(0, w)], o = M.P[w === 1 ? 0 : 1]; sideOff(); $('rTitle').textContent = w < 0 ? 'A Tie' : `Player ${w + 1} Wins`; $('rTime').innerHTML = nCA(p.score) + '<small>Points</small>'; const mb = $('rMedal'); mb.textContent = w < 0 ? 'Tie' : `${p.score && Math.round(p.score - o.score) ? '+' + nCA(p.score - o.score) : ''}`; mb.className = 'medalBadge m-gold'; $('rShots').textContent = p.shots; $('rHits').textContent = p.hits; $('rAcc').textContent = Math.min(100, Math.round(100 * p.hits / Math.max(1, p.shots))) + '%'; $('rBest').textContent = nCA(p.score); $('rNew').classList.add('hide');
   $('rGoals').textContent = `Player 1: ${nCA(a.score)}, ${a.won || 0} Rounds Won. Player 2: ${nCA(b.score)}, ${b.won || 0} Rounds Won.`; $('bNext').classList.add('hide'); $('bRTop').classList.add('hide'); $('bAgain').textContent = 'Rematch'; $('bAgain').classList.add('go'); hud(false); screen('res'); buildMenus(); post($('rTitle').textContent) }
 /* player 2's half of every frame: his gun, his hands, his crosshair */
-function stepTwo(dt) { if (!SD.on) return; asTwo(G, AIM, VM, () => { if (!G.paused) { G.cd -= dt; if (G.rel > 0 && (G.rel -= dt) <= 0) { G.mag = magN(); G.rel = 0; hudAmmo() } if (AIM.fresh) { AIM.fresh = false; if (PLAY()) { if (AIM.out) startReload(); else fire() } } }
+function stepTwo(dt) { if (!SD.on) return; asTwo(G, AIM, VM, () => { if (!G.paused) { G.cd -= dt; if (G.rel > 0 && (G.rel -= dt) <= 0) { G.mag = magN(); G.rel = 0; hudAmmo() } if (AIM.fresh) { AIM.fresh = false; if (PLAY()) { if (AIM.out) startReload(); else fire() } } if (G.q && G.cd <= 0) { G.q = 0; if (PLAY() && !AIM.out) fire() } }
     if (SD.vm) { VM.mx.update(G.paused ? 0 : dt); for (let n = Math.ceil(dt / 0.004), h = dt / n; n-- > 0;) for (const [k, w, z] of [['p', 21, 0.62], ['y', 19, 0.6], ['r', 20, 0.55], ['z', 26, 0.7]]) { const s = VM.sp[k]; s[1] += (-s[0] * w * w - 2 * z * w * s[1]) * h; s[0] += s[1] * h }
       VM.hold.visible = G.gun === 'pistol'; stepHold(VM, 'pistol', dt, clamp(AIM.x / innerWidth * 2 - 1, -1, 1), clamp(1 - AIM.y / innerHeight * 2, -1, 1), G.t + 2); const sp = VM.sp; pose(VM.hold, 'pistol', sp.p[0], sp.y[0], sp.r[0] - 0.02, -sp.p[0] * 0.03, sp.z[0]) } });
   if (SD.hf > 0 && (SD.hf -= dt) <= 0) XH2.classList.remove('hit'); XH2.style.transform = `translate(${SD.aim.x}px,${SD.aim.y}px)`; XH2.classList.toggle('out', SD.aim.out) }
 /* the cabinet: guns in joystick mode, controllers for player 2, coin and start keys. Its own demo stays off: this game has one */
-let cabMsg = 0; function notice(t) { const e = $('cabN'); e.textContent = t; e.classList.add('on'); clearTimeout(cabMsg); cabMsg = setTimeout(() => e.classList.remove('on'), 2600) }
+const cabAt = [[0, 0], [0, 0]]; let cabMsg = 0; function notice(t) { const e = $('cabN'); e.textContent = t; e.classList.add('on'); clearTimeout(cabMsg); cabMsg = setTimeout(() => e.classList.remove('on'), 2600) }
 const live = () => PLAY() || (G.state === 'card' && G.mt && G.mt.ready);
 const paid = n => !CAB || CAB.pay(n), startTwo = side => { unlock(); if (side && !CAB.canJoin(1)) return; if (paid(2)) mtStart(2, null, side) };
-function setupCab() { CAB = createCabinet({ key: 'gr', state: () => live() ? G.paused ? 'pause' : 'play' : G.state, joined: i => !i || SD.on, busy: () => !!loading || !!ATT.on || !!document.querySelector('.sheet.on'), mine: e => live() && !G.paused && !!C().free,
-    start(i) { unlock(); if (!i) return toSelect(); mtStart(2, null, true) }, join() {}, pause() { G.paused ? resume() : pause() },
-    aim(i, x, y, out) { ATT.t = 0; const a = i ? SD.aim : AIM; a.x = x; a.y = y; a.out = out; if (i && !SD.on) { /* on a menu player 2's gun moves the one crosshair there is */ } },
+function setupCab() { CAB = createCabinet({ key: 'gr', state: () => ATT.on ? 'demo' : live() ? G.paused ? 'pause' : 'play' : G.state, joined: i => !i || SD.on, busy: () => !!loading || !!ATT.on || !!document.querySelector('.sheet.on'), /* keys the game keeps: anything during the demo, the sandbox sizes, and Start 2 with one gun in the house (two players in turn) */ mine: e => !!ATT.on || (PLAY() && !G.paused && !G.mt && !!C().free) || (G.state === 'title' && e.key === '2' && !CAB.hasTwo()),
+    start(i) { unlock(); mtStart(i ? 2 : 1, null, !!i) }, join() {}, pause() { G.paused ? resume() : pause() },
+    aim(i, x, y, out) { const m = cabAt[i], moved = Math.hypot(x - m[0], y - m[1]) > 3; if (moved) { m[0] = x; m[1] = y; ATT.t = 0 } /* on a menu there is one crosshair, and it follows the gun that moves */ const a = i && SD.on ? SD.aim : AIM; if (!SD.on && !moved) return; a.x = x; a.y = y; a.out = out },
     fire(i) { unlock(); if (G.paused) return; if (G.state === 'card') { G.mt.skip = true; return } if (i) SD.aim.fresh = true; else { AIM.fresh = true; if (G.gun === 'foam') AIM.hold = true } }, reload(i) { if (!PLAY() || G.paused) return; if (i) asTwo(G, AIM, VM, startReload); else startReload() },
     sound: () => play('ding1', { bus: AU.ui, vol: 0.5, vary: 0 }), notice, lost(i) { if (i ? SD.on && live() && !G.paused : live() && !G.paused) { pause(); notice(`Player ${i + 1} Is Unplugged`) } }, calibrated: applyCab }); CAB.idle = 0; applyCab() }
 function applyCab() { const s = CAB.set; $('oCoin').textContent = s.free ? 'Free Play' : 'One Coin Each'; $('coins').textContent = s.free ? '' : `Credits ${s.credits}. ${s.credits ? 'Press Start' : 'Insert Coin'}`; $('coins').classList.toggle('hide', s.free) }
@@ -303,7 +304,7 @@ function toSelect() { mtOff(); half = halfOf(C()); if (G.state !== 'title') { cl
 function showSet() { G.run = COURSES[0].levels[2].build(VEN.bay); homeTable(G.run, sentHome(), (b => Array.isArray(b) ? b.filter(h => Array.isArray(h)) : [])(store.get('card.bull', []))) }
 /* a medal of any colour on a range, or a finished season day there */
 function sentHome() { const S = seasonNow(), L = COURSES.filter(c => !c.free && c.levels.some((l, j) => { const m = medalOf(c, j, bestOf(c, j)); return m && m !== 'none' })).map(c => c.id); for (const k of S.home) if (!L.includes(RANGE[k])) L.push(RANGE[k]); return L }
-function pause() { G.paused = true; AIM.fresh = AIM.hold = false; /* a pull caught by the pause must not go off on resume */ $('mcard').classList.remove('on'); screen('pause') }
+function pause() { G.paused = true; AIM.fresh = AIM.hold = SD.aim.fresh = SD.aim.hold = false; /* a pull caught by the pause must not go off on resume */ $('mcard').classList.remove('on'); screen('pause') }
 function resume() { G.paused = false; screen(null); if (G.state === 'card') $('mcard').classList.add('on') }
 function startReload(loud) { if (SD.on && G.state === 'card') return; if (G.gun === 'foam' || !PLAY() || G.rel > 0) return; if (G.mt && G.mt.q.noRel) { if (loud || AIM.out) prompt('No Reload This Round', 800); return } if (G.mag === magN()) { if (loud) prompt('Already Full', 700); return } const T = RT[G.gun]; G.rel = T; vmReload(T); reloadSound(G.gun, T); $('reloadTip').classList.remove('on') }
 
@@ -365,7 +366,7 @@ let last = performance.now(); const CAP = +Q.get('cap') || 0, SPEED = +Q.get('sp
 function frame(now) {
   requestAnimationFrame(frame); if (WARM) { last = now; return } if (CAP && now - last < 1000 / CAP - 2) return;
   const dt = clamp((now - last) / 1000, 0, 0.05); last = now; const t0 = performance.now();
-  if (CAB) CAB.poll(dt); LIST.step(dt); attStep(dt);
+  if (CAB) ATT.on ? CAB.rest() : CAB.poll(dt); LIST.step(dt); attStep(dt);
   if (!G.paused) for (let k = 0; k < SPEED; k++) {
     G.t += dt; G.cd -= dt; if (G.rel > 0 && (G.rel -= dt) <= 0) { G.mag = magN(); G.rel = 0; hudAmmo() }
     if (G.state === 'stand' && G.t >= G.beepAt && (!G.run.ready || G.run.ready())) { G.state = 'play'; G.run.live = true; play('beep', { bus: AU.ui, vol: 0.8, vary: 0, send: 0.2 }); prompt(C().free ? 'Range Is Hot' : 'Go', C().free ? 800 : 450, true) }

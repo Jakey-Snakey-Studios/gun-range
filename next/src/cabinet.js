@@ -51,6 +51,9 @@ export function createCabinet(opt, env = globalThis) {
   /* player 2 needs something of his own to aim with */
   function ready(i) { if (!i || cab.dev[1] !== null) return true; const mine = call('p1pad') ?? -1, f = pads().find(p => p.index !== cab.dev[0] && p.index !== mine); if (f) { claim(1, f); return true } call('notice', 'Connect A Second Gun Or Controller'); return false }
   cab.canJoin = i => ready(i);
+  /* Gun Range: is there anything player 2 could hold, without a word about it. rest(): what is held down now is old news (the press that ended the demo) */
+  cab.hasTwo = () => cab.dev[1] !== null || pads().some(p => p.index !== cab.dev[0]);
+  cab.rest = () => { for (const p of pads()) prev.set(p.index, p.buttons.map((b, i) => down(p, i))) };
   function claim(i, p) { cab.dev[i] = p.index; lastId[i] = p.id }
 
   // ---------- the show between games: demo, best scores, title, round again ----------
