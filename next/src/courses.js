@@ -207,7 +207,7 @@ const TRIALS = [
   { id: 'pins', name: 'Bowling Pins', venue: 'bay', gun: 'pistol', how: 'Shoot Every Pin Off The Table', levels: [
     { sub: 'Five Pins. Hit The Middle Or They Only Fall Over', goals: [5, 8, 13], fov: 25, look: [0, 0.95, -7.5], build: R1(r => { pinTable(r, 0, -7.5, 5) }) },
     { sub: 'Two Tables, Twelve Pins', goals: [11, 16, 24], fov: 28, look: [0, 1, -8], build: R1(r => { pinTable(r, -1.75, -7.6, 6, { back: true }); pinTable(r, 1.75, -9.2, 6, { back: true }) }) },
-    { sub: 'Tables, Drums And A Rack Behind', goals: [15, 21, 31], fov: 30, look: [0, 1.15, -9], build: R1(r => { pinTable(r, -2.3, -8, 5); pinTable(r, 2.3, -8, 5); const D = [[-0.75, -7.4], [0, -8], [0.75, -7.4]]; TOUR.kit.drum(r, D); for (const [x, z] of D) pin(r, { x, z, y: TOUR.kit.DH, w: 0.56, d: 0.56 }, x, z); rack(r, 5, -12, 1.55) }) }] },
+    { sub: 'Tables, Drums And A Rack Behind', goals: [15, 21, 31], fov: 30, look: [0, 1.15, -9], build: R1(r => { pinTable(r, -2.55, -8, 5); pinTable(r, 2.55, -8, 5); const D = [[-0.66, -7.7], [0, -8.4], [0.66, -7.7]]; TOUR.kit.drum(r, D); for (const [x, z] of D) pin(r, { x, z, y: TOUR.kit.DH, w: 0.56, d: 0.56 }, x, z); rack(r, 5, -12, 1.55) }) }] },
   { id: 'runner', name: 'Running Target', venue: 'bay', gun: 'pistol', points: true, how: 'Hit The Orange Heart On The Run', levels: [
     { sub: 'Ten Boars At A Trot', goals: [85, 65, 45], rails: [-10], a: 1.9, b: 2.5, k: ['pig'] },
     { sub: 'Boars And Rams, Picking Up Speed', goals: [80, 60, 40], rails: [-10], a: 2.5, b: 3.9, k: ['pig', 'ram', 'pig', 'turkey'] },
